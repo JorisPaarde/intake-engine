@@ -12,8 +12,8 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
 /**
  * Stap-voor-stap uitleg voor «Laat zien hoe» (UX hertest 2, 10 dec 2026).
  *
- * Geclaimd profiel: eigenaar nodigt uit via Mensen en toegang → Toevoegen → Uitnodigen
- * (Google Help NL answer/3403100). Geen «Goedkeuren» tot Joris dat in Google ziet.
+ * Geclaimd profiel: klant nodigt Joris uit als Beheerder via Mensen en toegang → Toevoegen → Uitnodigen
+ * (Google Help NL answer/3403100). Klant blijft eigenaar. Geen «Goedkeuren» tot Joris dat in Google ziet.
  *
  * @phpstan-type InstructionBlock array{title: string, body: string, steps: list<string>}
  * @phpstan-type ScreenshotAsset array{key: string, label: string, asset_url: string|null}
@@ -79,8 +79,7 @@ final class AccessInstructionBuilder
         $base = [
             'presence' => ProfilePresence::HeeftProfiel->value,
             'title' => 'Geef mij toegang als beheerder',
-            // Eén zin: geen herhaling van eigenaar/afhalen in een aparte alinea (UX round 4).
-            'intro' => 'Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en je kunt me er altijd weer afhalen.',
+            'intro' => 'Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar van je profiel. Ik krijg alleen toegang om het bij te houden.',
             'manager_role_note' => null,
             'show_top_callback' => false,
             'customer_idle' => false,
@@ -135,8 +134,8 @@ final class AccessInstructionBuilder
             'presence' => ProfilePresence::NietGeclaimd->value,
             'route' => 'claim_then_manager',
             'title' => 'Eerst claim je je profiel',
-            'intro' => 'Er staat al een profiel voor je bedrijf op Google, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder.',
-            'manager_role_note' => 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.',
+            'intro' => 'Er staat al een profiel voor je bedrijf op Google, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder. Jij blijft eigenaar van je profiel. Ik krijg alleen toegang om het bij te houden.',
+            'manager_role_note' => null,
             'show_top_callback' => false,
             'customer_idle' => false,
             'waiting_message' => 'Doe eerst de stappen hierboven. Daarna kan Google er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
@@ -175,25 +174,27 @@ final class AccessInstructionBuilder
             'presence' => ProfilePresence::GeenProfiel->value,
             'route' => 'agency_create_client_owner',
             'title' => 'Ik maak je Google-profiel aan',
-            'intro' => 'Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder.',
+            'intro' => $profileReady
+                ? 'Je Google-profiel staat klaar. Je krijgt een uitnodiging om eigenaar te worden. Accepteer die. Ik blijf beheerder, zodat ik het profiel bij kan houden.'
+                : 'Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder, zodat ik het bij kan houden.',
             'manager_role_note' => null,
             'show_top_callback' => false,
             'customer_idle' => ! $profileReady,
             'waiting_message' => $profileReady
-                ? 'Je hebt een uitnodiging van Google gekregen. Tik op Accepteren. Daarna zie ik je staan en kan ik verder.'
+                ? 'Je hebt een uitnodiging van Google gekregen om eigenaar te worden. Tik op Accepteren. Daarna zie ik je staan en kan ik verder.'
                 : 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.',
             'primary' => [
                 'title' => 'Wat er gebeurt',
                 'body' => $profileReady
-                    ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google.'
+                    ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google om eigenaar te worden.'
                     : 'Ik doe het werk. Dit kun je verwachten:',
                 'steps' => $profileReady
                     ? [
-                        'Open de mail of melding van Google en tik op Accepteren.',
+                        'Open de mail of melding van Google en tik op Accepteren (je wordt eigenaar).',
                         'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post. Ik help je daarbij.',
                     ]
                     : [
-                        'Je krijgt een uitnodiging van Google. Tik dan op Accepteren.',
+                        'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
                         'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
                     ],
             ],

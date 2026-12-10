@@ -43,26 +43,17 @@
             };
         "
     >
-        <div class="mx-auto w-full max-w-lg px-4 py-2.5 sm:px-5">
-            <div class="flex items-center justify-between gap-2">
-                <p class="flex-1 text-sm font-semibold leading-snug text-[#18201d]" data-testid="help-heading">
+        <div class="mx-auto flex w-full max-w-lg items-start gap-2 px-3 py-2 sm:px-5">
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold leading-snug text-[#18201d]" data-testid="help-heading">
                     Lukt het niet? Ik help je graag.
                 </p>
-                <button
-                    type="button"
-                    wire:click="toggleHelp"
-                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl leading-none text-[#5e6862] hover:bg-[#f7f8f6]"
-                    data-testid="help-close"
-                    aria-label="Hulp sluiten"
-                >×</button>
-            </div>
 
-            @if ($callbackConfirmed)
-                <p class="mt-1.5 text-sm leading-relaxed text-[#414b45]" data-testid="bel-mij-terug-confirm">
-                    {{ $beltConfirm }}
-                </p>
-            @else
-                @if ($showCallback)
+                @if ($callbackConfirmed)
+                    <p class="mt-1 text-sm leading-snug text-[#414b45]" data-testid="bel-mij-terug-confirm">
+                        {{ $beltConfirm }}
+                    </p>
+                @elseif ($showCallback)
                     <div class="mt-2 space-y-2" data-testid="callback-panel">
                         <label class="block text-sm font-medium" for="callbackName">Naam</label>
                         <input
@@ -104,7 +95,7 @@
                         @enderror
                     </div>
                 @else
-                    <div class="mt-1.5 flex gap-2" data-testid="help-actions">
+                    <div class="mt-1 flex gap-2" data-testid="help-actions">
                         <button
                             type="button"
                             wire:click="toggleCallback"
@@ -118,16 +109,15 @@
                         >Stuur me een mailtje</a>
                     </div>
                 @endif
+            </div>
 
-                <p class="mt-1.5 text-sm leading-snug text-[#5e6862]" data-testid="help-phone-line">
-                    Of bel
-                    <a
-                        href="tel:{{ $phoneTel }}"
-                        class="font-semibold text-[var(--tenant-primary)] underline underline-offset-2"
-                        data-testid="help-phone"
-                    >{{ $phone }}</a>
-                </p>
-            @endif
+            <button
+                type="button"
+                wire:click="toggleHelp"
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl leading-none text-[#5e6862] hover:bg-[#f7f8f6]"
+                data-testid="help-close"
+                aria-label="Hulp sluiten"
+            >×</button>
         </div>
     </div>
 @endif

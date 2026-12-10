@@ -525,19 +525,28 @@
     });
 
     document.addEventListener('livewire:morph.updated', () => {
-        queueMicrotask(() => syncHelpBarObserver());
+        queueMicrotask(() => {
+            requestAnimationFrame(() => {
+                startHelpTimer();
+                syncHelpBarObserver();
+            });
+        });
     });
 
     // Re-arm after Livewire morph so access gets 180s (not the previous screen's 90s).
     $wire.$watch('helpStuckMs', () => {
-        queueMicrotask(() => startHelpTimer());
+        queueMicrotask(() => {
+            requestAnimationFrame(() => startHelpTimer());
+        });
     });
 
     $wire.$watch('screen', () => {
         queueMicrotask(() => {
             requestAnimationFrame(() => {
-                startHelpTimer();
-                syncHelpBarObserver();
+                requestAnimationFrame(() => {
+                    startHelpTimer();
+                    syncHelpBarObserver();
+                });
             });
         });
     });

@@ -11,8 +11,9 @@ Wil je doorgaan? Dan is het €79 per maand excl. btw, je zegt per maand op. Doe
 Ja, ik ga door:
 https://staging.intake-engine.nl/p/VOORBEELD-JAMIE
 
-Liever stoppen? Zeggen per maand op kan altijd:
+Liever stoppen?:
 https://staging.intake-engine.nl/p/VOORBEELD-JAMIE#opzeggen
+Zeggen per maand op kan altijd.
 
 Groet,
 Joris

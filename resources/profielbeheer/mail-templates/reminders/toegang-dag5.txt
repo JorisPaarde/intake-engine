@@ -8,7 +8,7 @@ Hoi {{voornaam}},
 
 Ik zie dat ik nog geen toegang heb. Geen probleem, bel me gerust: {{telefoon}}.
 
-Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
+Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar van je profiel. Ik krijg alleen toegang om het bij te houden. Nodig mij uit via Mensen en toegang: vul {{info_email}} in en kies ‘Beheerder’.
 
 [{{button_label}}]({{uitleg_url}})
 

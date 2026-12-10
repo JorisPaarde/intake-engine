@@ -36,11 +36,12 @@ BL-030 en BL-035 t/m BL-042 zijn in één uitbreidende implementatie geleverd. H
 
 Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid en veilige stapsgewijze migratie. `done`/`dropped` staan zonder volgnummer.
 
-**Nummering:** … **BL-180** Profielbeheer UX round 5. **BL-181** Profielbeheer UX round 6. Nieuwe items starten bij BL-182.
+**Nummering:** … **BL-181** Profielbeheer UX round 6. **BL-182** Profielbeheer UX round 7. Nieuwe items starten bij BL-183.
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-181 | Profielbeheer UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij | E5 | in_progress | high | 2026-12-10 · na BL-180 / hertoets 5 FAIL |
+| — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | in_progress | high | 2026-12-10 · na BL-181 / besluit Joris + hertoets 6 |
+| — | BL-181 | Profielbeheer UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij | E5 | done | high | 2026-12-10 · PR #333 · na BL-180 / hertoets 5 FAIL |
 | — | BL-180 | Profielbeheer UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail, plain URL | E5 | done | high | 2026-12-10 · PR #332 · na BL-179 / hertoets 4 FAIL |
 | — | BL-179 | Profielbeheer UX round 4: help/belverzoek, onbekend, geen_profiel-taak, mails | E5 | done | high | 2026-12-10 · PR #331 · na BL-178 |
 | — | BL-178 | Profielbeheer UX round 3: diensten/Klopt, access-mails, agreement, Jamie access_status | E5 | done | high | 2026-12-10 · PR #330 · na BL-177 |
@@ -739,11 +740,16 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
 
+### BL-182 — Profielbeheer UX round 7
+
+- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-181 · **Aanleiding:** besluit Joris 10 dec (Beheerder, niet eigenaar) + hertoets 6 restpunten
+- **Doel:** klant nodigt Joris alleen als Beheerder uit; geen_profiel → klant wordt eigenaar / Joris blijft beheerder; Dagbord «… en eigendom overdragen»; hulpbalk ~80 px zonder telefoonregel; HTML-mails linkteksten; timer 180 s na Livewire-stapwissel.
+- **Acceptatie:** Pest UxRound7; mail-previews-r7; 390/1440 screenshots (hulpbalk + toegang per route); CI groen → merge staging.
+
 ### BL-181 — Profielbeheer UX round 6
 
-- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-180 · **Aanleiding:** UX-hertoets 5 FAIL op PR #332
-- **Doel:** hulpbalk sluitknop + dynamische page-padding (`--help-bar-h`) + verbergen bij input-focus; onbekend zonder «Laat zien hoe» + wachtcopy; access-timer opnieuw 180 s na schermwissel; HTML «Bel mij terug»-link; review Klopt|Aanpassen naast elkaar.
-- **Acceptatie:** Pest UxRound6; mail-previews-r6; 390/1440 (+390×520) screenshots; CI groen → merge staging.
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #333 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-180 · **Aanleiding:** UX-hertoets 5 FAIL op PR #332
+- **Resultaat:** hulpbalk sluitknop + `--help-bar-h` + input-focus hide; onbekend zonder «Laat zien hoe» + wachtcopy; access-timer 180 s; HTML «Bel mij terug»; review Klopt|Aanpassen naast elkaar.
 
 ### BL-180 — Profielbeheer UX round 5
 

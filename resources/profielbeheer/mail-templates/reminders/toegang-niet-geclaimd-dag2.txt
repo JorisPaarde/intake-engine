@@ -8,7 +8,7 @@ Hoi {{voornaam}},
 
 Gisteren stuurde ik je een mail over je Google-profiel. Hier is hij nog een keer.
 
-Claim eerst je profiel in Google Maps (‘Dit bedrijf claimen’ → ‘Nu beheren’). Daarna nodig je mij uit als beheerder met {{info_email}}.
+Claim eerst je profiel in Google Maps (‘Dit bedrijf claimen’ → ‘Nu beheren’). Daarna nodig je mij uit als beheerder: vul {{info_email}} in, kies ‘Beheerder’, en tik op ‘Uitnodigen’.
 
 [{{button_label}}]({{uitleg_url}})
 

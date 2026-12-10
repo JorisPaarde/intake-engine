@@ -6,7 +6,7 @@ button_url: {{uitleg_url}}
 ---
 Hoi {{voornaam}},
 
-Bedankt voor je ja. Er staat al een Google-profiel voor je bedrijf, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder.
+Bedankt voor je ja. Er staat al een Google-profiel voor je bedrijf, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder. Jij blijft eigenaar van je profiel. Ik krijg alleen toegang om het bij te houden.
 
 Zo doe je dat:
 1. Open Google Maps en zoek je bedrijfsnaam. Tik op ‘Dit bedrijf claimen’ en dan op ‘Nu beheren’.

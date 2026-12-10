@@ -8,7 +8,7 @@ Hoi {{voornaam}},
 
 Ik zie dat de uitnodiging nog niet is geaccepteerd. Geen probleem, bel me gerust: {{telefoon}}.
 
-Tik in de mail van Google op Accepteren. Daarna houd ik je profiel bij.
+Tik in de mail van Google op Accepteren (je wordt eigenaar). Ik blijf beheerder en houd je profiel bij.
 
 [{{button_label}}]({{uitleg_url}})
 

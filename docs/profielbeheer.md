@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.9 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.10 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-181 (UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-182 (UX round 7: klant nodigt Joris uit als Beheerder; geen_profiel → klant wordt eigenaar; compacte hulpbalk; mail-linkteksten). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -47,10 +47,14 @@ Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogt
 
 ## geen_profiel
 
-- Scherm: «Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder.» Klant idle tot Joris klaar is.
-- Bij akkoord: Dagbord-taak `create_profile` («Google-profiel aanmaken voor …») met intakegegevens.
-- Day-0 mail: ik maak het; jij krijgt uitnodiging; verificatie video/post. **Geen** day-2/5 zolang taak open.
-- `profielbeheer:profile-created` / Bearer POST → follow-up «profiel staat klaar»; daarna day-2/5 tot uitnodiging geaccepteerd (`AccessMailGate`).
+- Scherm: «Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder…» Klant idle tot Joris klaar is.
+- Bij akkoord: Dagbord-taak `create_profile` («Google-profiel aanmaken voor … en eigendom overdragen aan de klant»).
+- Day-0 mail: ik maak het; klant krijgt uitnodiging om **eigenaar** te worden; Joris blijft beheerder; verificatie video/post. **Geen** day-2/5 zolang taak open.
+- `profielbeheer:profile-created` / Bearer POST → follow-up «profiel staat klaar» + accepteer eigenaar-uitnodiging; daarna day-2/5 tot geaccepteerd (`AccessMailGate`).
+
+## Beheerder (niet eigenaar) bij bestaande profielen
+
+Klant nodigt `info@jpwebcreation.nl` uit als **Beheerder** (Mensen en toegang → Toevoegen → Beheerder → Uitnodigen). Geen keuze Eigenaar/Beheerder. Geruststelling: «Jij blijft eigenaar van je profiel. Ik krijg alleen toegang om het bij te houden.»
 
 ## UX-schermen
 
