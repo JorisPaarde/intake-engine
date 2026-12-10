@@ -142,8 +142,9 @@ test('brief met aanvraag-ja toont voorwaarden-scherm zonder nieuw ja', function 
 
     Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
         ->set('screen', 'agreement')
-        ->assertSee('Ja, start mijn abonnement', false)
+        ->assertSee('Klopt, ga verder', false)
         ->assertDontSee('Ja, start mijn twee gratis maanden', false)
+        ->assertDontSee('Ja, start mijn abonnement', false)
         ->assertDontSee('gratis', false)
         ->assertSee('€79 per maand excl. btw', false)
         ->assertSee('Je krijgt elke maand een factuur per mail.', false)
