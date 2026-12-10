@@ -6,6 +6,7 @@ namespace App\Domains\Intake\Models;
 
 use App\Domains\AI\Models\AiRun;
 use App\Domains\Intake\Services\EpOnlineService;
+use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Enums\ContributionMode;
 use App\Enums\IntakeSource;
 use App\Enums\IntakeStatus;
@@ -164,6 +165,12 @@ class Intake extends Model
     public function uploads(): HasMany
     {
         return $this->hasMany(IntakeUpload::class);
+    }
+
+    /** @return HasOne<ProfielbeheerCase, $this> */
+    public function profielbeheerCase(): HasOne
+    {
+        return $this->hasOne(ProfielbeheerCase::class);
     }
 
     /** @return HasMany<IntakeNote, $this> */

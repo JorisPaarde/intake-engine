@@ -36,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
                 default => new NullAiClient,
             };
         });
+
     }
 
     /**

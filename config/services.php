@@ -108,4 +108,30 @@ return [
         'timeout_seconds' => (int) env('THREEDBAG_TIMEOUT_SECONDS', 5),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Google Places (New) — Profielbeheer bedrijfsprofiel-zoekopdracht
+    |--------------------------------------------------------------------------
+    */
+
+    'google_places' => [
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
+        'base_url' => env('GOOGLE_PLACES_BASE_URL', 'https://places.googleapis.com'),
+        'timeout_seconds' => (int) env('GOOGLE_PLACES_TIMEOUT_SECONDS', 8),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | DataForSEO — optioneel is_claimed op Google Bedrijfsprofiel
+    |--------------------------------------------------------------------------
+    */
+
+    'dataforseo' => [
+        'enabled' => (bool) env('DATAFORSEO_ENABLED', false),
+        'login' => env('DATAFORSEO_LOGIN'),
+        'password' => env('DATAFORSEO_PASSWORD'),
+        'base_url' => env('DATAFORSEO_BASE_URL', 'https://api.dataforseo.com'),
+        'timeout_seconds' => (int) env('DATAFORSEO_TIMEOUT_SECONDS', 15),
+    ],
+
 ];

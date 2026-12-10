@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+import path from 'node:path';
+
+const shotDir = process.env.SHOT_DIR || '/opt/cursor/artifacts';
+
+test.describe('Profielbeheer mail + brief (BL-175)', () => {
+  test('Jamie mail (trial) and MC van Galen brief (terms-only)', async ({ page, request }) => {
+    const prepare = await request.post('/__e2e__/profielbeheer/prepare');
+    const prepareBody = await prepare.text();
+    expect(prepare.ok(), `prepare failed ${prepare.status()}: ${prepareBody}`).toBeTruthy();
+    const data = JSON.parse(prepareBody);
+
+    expect(data.jamie.entry).toBe('mail');
+    expect(data.jamie.trial_months).toBe(2);
+    expect(data.mc_van_galen.entry).toBe('brief');
+    expect(data.mc_van_galen.trial_months).toBe(0);
+    expect(data.mc_van_galen.accepted_via).toBe('aanvraag');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    // Jamie: website first → confirm → Klopt dit?
+    await page.goto(data.jamie.url);
+    await expect(page.getByTestId('screen-website')).toBeVisible({ timeout: 15_000 });
+    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-jamie-website-390.png'), fullPage: true });
+    await page.getByTestId('confirm-website').click();
+    await expect(page.getByTestId('screen-review')).toBeVisible({ timeout: 10_000 });
+    for (const id of ['company', 'work', 'where_when']) {
+      await page.getByTestId(`ok-${id}`).click();
+    }
+    await page.getByTestId('review-ready').click();
+    await expect(page.getByTestId('screen-agreement')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('screen-agreement')).toHaveAttribute('data-trial-months', '2');
+    await expect(page.getByTestId('agreement-copy-trial')).toBeVisible();
+    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-jamie-agreement-trial-390.png'), fullPage: true });
+
+    // MC van Galen: geen website → tipkeuzes → review → voorwaarden zonder nieuw ja
+    await page.goto(data.mc_van_galen.url);
+    await expect(page.getByTestId('screen-no-website')).toBeVisible({ timeout: 15_000 });
+    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-mc-no-website-390.png'), fullPage: true });
+    await page.getByTestId('skip-no-website').click();
+    await expect(page.getByTestId('screen-review')).toBeVisible({ timeout: 10_000 });
+    for (const id of ['company', 'work', 'where_when']) {
+      await page.getByTestId(`ok-${id}`).click();
+    }
+    await page.getByTestId('review-ready').click();
+    await expect(page.getByTestId('screen-agreement')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('screen-agreement')).toHaveAttribute('data-terms-only', '1');
+    await expect(page.getByTestId('accept-offer')).toHaveText('Klopt, ga verder');
+    await expect(page.getByText('gratis', { exact: false })).toHaveCount(0);
+    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-mc-terms-only-390.png'), fullPage: true });
+  });
+});

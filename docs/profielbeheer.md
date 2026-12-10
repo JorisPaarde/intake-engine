@@ -1,0 +1,49 @@
+# Profielbeheer — persoonlijke keten
+
+> **Documentversie:** 1.0 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+
+Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
+
+## Doel
+
+Één keten voor Google Bedrijfsprofiel-beheer: feiten bevestigen → (eventueel) ja/voorwaarden → toegang → foto’s. Twee ingangen:
+
+| `entry` | Wie | Standaard trial |
+|---------|-----|-----------------|
+| `mail` | Jamie e.d. via persoonlijke maillink | 2 maanden (`trial_months`) |
+| `brief` | Schilders via QR/brief → bestaande landingspagina + `aanvraag.php` (ongewijzigd) | 0 |
+
+## Routes
+
+| Route | Doel |
+|-------|------|
+| `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
+| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes wél hier, niet in de UI) |
+| `POST /internal/profielbeheer/import` | Feitenblad-import (Bearer `PROFIELBEHEER_INTERNAL_TOKEN`, token nooit loggen) |
+
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`.
+
+## Import (brief)
+
+Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `website.url`, `maps.place_id`, `geclaimd.waarde`, …). Idempotent op `place_id` of `slug`.
+
+`aanvraag-keuze`:
+
+- `kennismaken` / `profiel-eerst` → `accepted_at` = `aanvraag-at`, `accepted_via` = `aanvraag`, formlink; laatste scherm alleen voorwaarden + **Klopt, ga verder** (`terms_confirmed_at`).
+- `terugbellen` → `case_status` = `terugbellen`, geen formlink (410); keten start na bel via opnieuw importeren met `kennismaken`.
+
+## UX-schermen (klant)
+
+Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`) → Gelukt → Laat zien hoe (toegang; default `request_access`) → Foto’s uploaden. Telefoon uit config (`PROFIELBEHEER_PHONE`).
+
+## Status / volgende stap
+
+`profielbeheer:status` / status.json: `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`).
+
+## Google-docs (geraadpleegd 2026-12-10)
+
+- Beheerder / Mensen en toegang: support.google.com/business/answer/3403100
+- Eigendom / claim / Geverifieerd worden: support.google.com/business/answer/4566671
+- Videoverificatie: support.google.com/business/answer/14271705
+
+Default bij bestaand profiel: `request_access` (ik vraag toegang; klant keurt Goedkeuren in Google-mail). Handmatige Beheerder-stappen als fallback.

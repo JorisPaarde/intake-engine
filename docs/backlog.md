@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.31 · **Laatste update:** 2026-11-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.32 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -40,6 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
+| — | BL-175 | Profielbeheer-keten: mail+brief entry, feitenblad-import, Klopt dit?/toegang/foto’s, trial per klant | E1/E5/E7 | done | high | 2026-12-10 · entry brief\|mail · `profielbeheer:import` + internal POST · zie `docs/profielbeheer.md` |
 | — | BL-172 | Eenvoudige klantopname: aanvraagtekst → kamerfoto + gevelkant → buitenunit → meterkast → wensen; overige vragen installateur | E1/E3/E7 | done | high | airco v34 · ADR-0017 · prompt request-prefill-v16 · 2026-11-27 · PR #323 |
 | — | BL-174 | Klantpagina “Dit hebben we gevonden” (luchtfoto, foto’s, bevindingen, correcties) + Versturen naar installateur | E1/E7 | done | high | airco v35 · prompt request-prefill-v17 · 2026-11-27 · gestapeld op PR #323 |
 | — | BL-173 | Gevelrichting per ruimte uit BAG-pandcontour + dichtstbijzijnde straat (luchtfoto alleen visuele check) | E3/E9 | backlog | medium | na BL-172 (`room_facade_side`) |
@@ -731,6 +732,12 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Status:** backlog · **Prioriteit:** medium · **Epic:** E3/E9 · **Volgt op:** BL-172
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
+
+### BL-175 — Profielbeheer-keten (mail + brief/QR)
+
+- **Status:** done · **Datum:** 2026-12-10 · **Prioriteit:** high · **Epic:** E1/E5/E7
+- **Resultaat:** template `profielbeheer` v1 + Livewire-flow `/profielbeheer/{code}`; `entry` mail|brief; `trial_months` per case (Jamie 2, schilders 0); feitenblad-import CLI + `POST /internal/profielbeheer/import` (Bearer); aanvraag-keuze kennismaken/profiel-eerst = `accepted_via=aanvraag` + voorwaardenknop «Klopt, ga verder»; `terugbellen` zonder formlink; status met `next_step`. UX B/C/D/E/G (geen SEPA, bronlabels twee woorden, telefoon uit config). Docs: `docs/profielbeheer.md`. Pest `tests/Feature/Profielbeheer/*`.
+- **Buiten scope:** aanbod-/toegang-/foto-/maandmails en Rompslomp (`jpwebcreation-scripts`); bestaande QR-landingspagina’s/`aanvraag.php` ongewijzigd.
 
 ### BL-174 — Klantpagina “Dit hebben we gevonden” + versturen
 

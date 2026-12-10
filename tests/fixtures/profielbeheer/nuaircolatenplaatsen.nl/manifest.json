@@ -1,0 +1,52 @@
+{
+  "site": "nuaircolatenplaatsen.nl",
+  "captured_at": "2026-12-10",
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "files": [
+    {
+      "file": "home.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "afspraak.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/afspraak-maken-om-airco-te-laten-plaatsen/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "product-haier.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/haier-airco/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "product-daikin.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/daikin-airco/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "product-mitsubishi.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/mitsubishi-airco/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "product-lg.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/lg-airco/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "product-valliant.html",
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/valliant-airco/",
+      "content_type": "text/html"
+    },
+    {
+      "file": "pages-sitemap.xml",
+      "source_url": "https://nuaircolatenplaatsen.nl/wp-sitemap-posts-page-1.xml",
+      "content_type": "application/xml"
+    },
+    {
+      "file": "products-sitemap.xml",
+      "source_url": "https://nuaircolatenplaatsen.nl/wp-sitemap-posts-product-1.xml",
+      "content_type": "application/xml"
+    }
+  ]
+}
