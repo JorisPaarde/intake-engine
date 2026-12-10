@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.15 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.16 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-183 (UX round 8/9: geen_profiel toestemmingsvinkje + verificatievideo; Beheerder-only; layout zonder dubbele Alpine). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-184 (round 10: `joris_e2e` + staging-mailguard + handmatig mail-sturen). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -26,9 +26,37 @@ Status: BL-175 + BL-177–BL-183 (UX round 8/9: geen_profiel toestemmingsvinkje 
 | `POST /internal/profielbeheer/cases/{code}/profile-created` | Markeer Google-profiel aangemaakt (idempotent) |
 | `GET /internal/profielbeheer/mail-previews` · `…/{file}` | Statische HTML+TXT-mailpreviews |
 
-Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:extract-compare`.
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:send-mail {code} {mail}`, `profielbeheer:mail-status`, `profielbeheer:extract-compare`.
 
-**Staging-pilots:** Jamie, De Kwast, **De Kwast klaar** (`de_kwast_klaar` → videoscherm), MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee** (`fresh=true`). Skip van access-mails alleen op case-data.
+**Staging-pilots:** Jamie, De Kwast, **De Kwast klaar** (`de_kwast_klaar` → videoscherm), MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee**, **joris_e2e** (brief + `onbekend`, `info@jpwebcreation.nl`). Skip van access-mails alleen op case-data.
+
+### Staging-mailveiligheid + handmatig sturen (BL-184)
+
+- Op `APP_ENV=staging` forceert `StagingMailGuard` **alle** uitgaande mail naar `info@jpwebcreation.nl` (`Mail::alwaysTo`; override via `MAIL_STAGING_ALWAYS_TO`). Production blijft onaangeroerd.
+- Day-0/2/5/maandelijks/aanbod zitten **niet** in de Laravel-scheduler van deze app (deels nog `jpwebcreation-scripts`). Wel dagelijks: `intakes:send-reminders` (intake-klantmails, niet Profielbeheer).
+- Eén mail nu sturen (na deploy):
+
+```bash
+gh workflow run staging-profielbeheer-send-mail.yml \
+  -f mode=send -f code=JOUWCODE -f mail=day0
+```
+
+Andere `mail`-keuzes: `day2`, `day5`, `profile-ready`, `claim`, `aanbod`, `start-brief`, `fotos`, `maandelijks`, `einde-proef`, `einde-proef-bedankt`.  
+SMTP-status (geen secrets): `-f mode=smtp-status`. SMTP aanzetten als credentials al in `shared/.env` staan: `-f mode=enable-smtp` (alleen staging).
+
+### Mailketen (triggers / timing)
+
+| Mail | Route / wanneer | Trigger in deze app |
+|------|-----------------|---------------------|
+| `start-brief` | brief-entry, start | handmatig / scripts |
+| `aanbod` | mail-entry aanbod | handmatig / scripts |
+| day-0 toegang | na akkoord (+ consent bij `geen_profiel`); niet bij `onbekend` | `AccessMailGate` + handmatig `send-mail day0`; claim-wissel → `SendClaimAccessMail` |
+| `profile-ready` | `geen_profiel` na `profile-created` | `MarkProfileCreated` / `send-mail profile-ready` |
+| day-2 / day-5 | herinnering toegang; `geen_profiel` pas ná profile-created | gate + handmatig / scripts (geen Laravel-cron) |
+| `fotos` | na toegang / fotostap | handmatig / scripts |
+| `maandelijks` | maandelijks beheer | handmatig / scripts |
+| `einde-proef` (+ bedankt) | einde trial (Jamie) | handmatig / scripts |
+| belverzoek | «Bel me terug» | `RequestCallback` → `notify_mail_to` (ook via staging-sink) |
 
 ## Route-logica (Places → presence)
 

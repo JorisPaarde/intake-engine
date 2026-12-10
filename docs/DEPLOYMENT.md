@@ -1,6 +1,6 @@
 # Deployment naar cPanel (staging + production)
 
-> **Documentversie:** 2.34 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.35 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 **Statusregel:** staging en production zijn fysiek en logisch gescheiden; open handmatige acties (env/host) staan in [§ Handmatige acties producteigenaar](#handmatige-acties-producteigenaar).
 
@@ -229,7 +229,7 @@ Alles hieronder staat **niet** in git en moet jij (of de host) per omgeving zett
 
 | # | Actie | Waar | Vars / stappen | Ontgrendelt |
 |---|--------|------|----------------|-------------|
-| 1 | **SMTP voor mails** (BL-004/014/015/027) | `shared/.env` | Zie [§ Mail](#mail-bl-004). Zonder dit blijft de app bij `MAIL_MAILER=log` en **stuurt geen** klant-/installateursmails met tokens of notificaties (bewust, ADR-0002). | Echte bezorging + smoke-tests BL-004/014/015/027 |
+| 1 | **SMTP voor mails** (BL-004/014/015/027 + BL-184) | `shared/.env` | Zie [§ Mail](#mail-bl-004). Zonder dit blijft de app bij `MAIL_MAILER=log` en **stuurt geen** klant-/installateursmails met tokens of notificaties (bewust, ADR-0002). Op staging forceert `StagingMailGuard` elke ontvanger naar `info@jpwebcreation.nl`. Status/enable: `gh workflow run staging-profielbeheer-send-mail.yml -f mode=smtp-status` of `-f mode=enable-smtp` (alleen als HOST/USER/PASS al gezet zijn). | Echte bezorging + smoke-tests BL-004/014/015/027 + Profielbeheer-keten |
 | 2 | **Interesseformulier intern melden** (BL-043) | `shared/.env` | Zet na SMTP ook `PRODUCT_INTEREST_MAIL_TO` op het interne opvolgadres; zie [§ Interesseformulier](#interesseformulier-bl-043). | Directe e-mailmelding naast de altijd opgeslagen inzending |
 | 3 | **EP-Online voor isolatie** (BL-048) | `shared/.env` | Vraag de RVO-webservicekey aan via `epbdwebservices.rvo.nl`; zet `EP_ONLINE_ENABLED=true` en `EP_ONLINE_KEY=…`, daarna `php artisan config:cache`. Gebruik bij een bestaand dossier **Adres opnieuw controleren**. Key nooit in git. | Geregistreerd energielabel, isolatie-indicatie/energiebehoefte en waar herkenbaar woningtype; de bijbehorende klantvragen vervallen |
 

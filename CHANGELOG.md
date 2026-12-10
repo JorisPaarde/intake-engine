@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer round 10 (BL-184):** staging-pilot `joris_e2e` (brief + `onbekend`, `info@jpwebcreation.nl`); `StagingMailGuard` (`Mail::alwaysTo` alleen op staging); artisan `profielbeheer:send-mail` / `profielbeheer:mail-status`; workflow `staging-profielbeheer-send-mail.yml` (send / smtp-status / enable-smtp). Pest StagingMailGuard + JorisE2e + SendMail.
 - **Profielbeheer UX round 9:** Playwright E2E `29-profielbeheer-access-stap` (verse load `?stap=toegang`, geen Alpine-dubbel).
 - **Staging Profielbeheer pilot `de_kwast_klaar`:** persona `de-kwast-klaar` (geen_profiel + consent + profile-created, geen mail); workflow schrijft key `de_kwast_klaar` met `?stap=toegang` voor het videoscherm.
 - **Profielbeheer UX round 8 (BL-183):** geen_profiel verplicht toestemmingsvinkje (`agency_create_consent_at`/`agency_create_consent_text`); verificatievideo-uitleg op scherm + profile-created-mail; Pest UxRound8.

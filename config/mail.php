@@ -117,4 +117,15 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Staging recipient sink (BL-184)
+    |--------------------------------------------------------------------------
+    |
+    | When APP_ENV=staging, StagingMailGuard forces every outbound message to
+    | this address via Mail::alwaysTo(). Production is never affected.
+    |
+    */
+    'staging_always_to' => env('MAIL_STAGING_ALWAYS_TO', 'info@jpwebcreation.nl'),
+
 ];

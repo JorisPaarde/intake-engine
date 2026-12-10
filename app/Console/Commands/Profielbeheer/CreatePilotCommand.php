@@ -15,7 +15,7 @@ use Throwable;
 final class CreatePilotCommand extends Command
 {
     protected $signature = 'profielbeheer:create-pilot
-                            {persona=jamie : jamie|de-kwast|de-kwast-klaar|…}
+                            {persona=jamie : jamie|de-kwast|de-kwast-klaar|joris-e2e|…}
                             {--trial= : Aantal gratis maanden (0 = geen proef; overschrijft persona)}
                             {--as= : E-mail van de installateur/creator (overschrijft PROFIELBEHEER_PILOT_CREATOR_EMAIL)}';
 

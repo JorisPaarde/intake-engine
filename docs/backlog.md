@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.43 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.44 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -36,12 +36,12 @@ BL-030 en BL-035 t/m BL-042 zijn in één uitbreidende implementatie geleverd. H
 
 Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid en veilige stapsgewijze migratie. `done`/`dropped` staan zonder volgnummer.
 
-**Nummering:** … **BL-182** Profielbeheer UX round 7. **BL-183** Profielbeheer UX round 8. Nieuwe items starten bij BL-184.
+**Nummering:** … **BL-183** Profielbeheer UX round 8. **BL-184** Profielbeheer round 10 (joris_e2e + staging-mailguard). Nieuwe items starten bij BL-185.
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-183 | Profielbeheer UX round 8: geen_profiel toestemmingsvinkje + verificatievideo | E5 | done | high | 2026-12-10 · na BL-182 / besluit Joris 15:19 |
-| — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
+| — | BL-184 | Profielbeheer round 10: joris_e2e + staging mail→info@ + send-mail workflow | E5 | in_progress | high | 2026-12-10 · na UX-hertoets 9 PASS / keten-test Joris |
+| — | BL-183 | Profielbeheer UX round 8: geen_profiel toestemmingsvinkje + verificatievideo | E5 | done | high | 2026-12-10 · na BL-182 / besluit Joris 15:19 || — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
 | — | BL-181 | Profielbeheer UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij | E5 | done | high | 2026-12-10 · PR #333 · na BL-180 / hertoets 5 FAIL |
 | — | BL-180 | Profielbeheer UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail, plain URL | E5 | done | high | 2026-12-10 · PR #332 · na BL-179 / hertoets 4 FAIL |
 | — | BL-179 | Profielbeheer UX round 4: help/belverzoek, onbekend, geen_profiel-taak, mails | E5 | done | high | 2026-12-10 · PR #331 · na BL-178 |
@@ -740,6 +740,11 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Status:** backlog · **Prioriteit:** medium · **Epic:** E3/E9 · **Volgt op:** BL-172
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
+
+### BL-184 — Profielbeheer round 10 (joris_e2e + staging-mail)
+
+- **Status:** in_progress · **Datum:** 2026-12-10 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-183 / UX-hertoets 9 PASS · **Aanleiding:** volledige keten-test door Joris (brief → einde) met echte mails naar info@
+- **Doel:** verse pilot `joris_e2e`; hard staging-mailguard → alleen info@; SMTP-status/enable via workflow; handmatig één latere mail afvuren zonder productie.
 
 ### BL-183 — Profielbeheer UX round 8
 
