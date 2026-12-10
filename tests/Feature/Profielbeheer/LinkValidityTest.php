@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
+use App\Domains\Profielbeheer\Support\CaseTasks;
+use App\Livewire\Customer\ProfielbeheerFlow;
 use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(IntakeTemplateSeeder::class);
@@ -61,6 +66,32 @@ test('create-pilot de-kwast is geen_profiel zonder place_id', function () {
     expect($case->place_id)->toBeNull()
         ->and($case->profile_presence->value)->toBe('geen_profiel')
         ->and($case->intake->address_city)->toBe('Purmerend');
+});
+
+test('create-pilot de-kwast-klaar landt op videoscherm (consent + profile-created)', function () {
+    Mail::fake();
+
+    expect(Artisan::call('profielbeheer:create-pilot', ['persona' => 'de-kwast-klaar', '--trial' => '0']))->toBe(0);
+    $out = Artisan::output();
+    $case = ProfielbeheerCase::query()->latest('id')->first();
+
+    expect($case)->not->toBeNull()
+        ->and($case->profile_presence->value)->toBe('geen_profiel')
+        ->and($case->agency_create_consent_at)->not->toBeNull()
+        ->and($case->agency_create_consent_text)->toBe(AgencyCreateConsent::TEXT)
+        ->and($case->accepted_at)->not->toBeNull()
+        ->and(CaseTasks::isProfileCreated($case))->toBeTrue()
+        ->and($out)->toContain('?stap=toegang')
+        ->and($out)->toContain($case->code);
+
+    Mail::assertNothingSent();
+
+    Livewire::withQueryParams(['stap' => 'toegang'])
+        ->test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'access')
+        ->assertSee('Je Google-profiel staat klaar')
+        ->assertSee('Je doet twee dingen:')
+        ->assertSee('Zo maak je de verificatievideo');
 });
 
 test('status route en artisan status geven dezelfde code terug', function () {

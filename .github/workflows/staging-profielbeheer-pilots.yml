@@ -1,9 +1,10 @@
 name: Staging profielbeheer pilots
 
-# Alleen staging: maakt Jamie / De Kwast / MC van Galen / Bibalie / onbekend-schilder /
-# route-nee / claim-nee via SSH + artisan.
+# Alleen staging: maakt Jamie / De Kwast / De Kwast klaar (video) / MC van Galen /
+# Bibalie / onbekend-schilder / route-nee / claim-nee via SSH + artisan.
 # Geen production-secrets, geen tag, geen mail.
-# Input fresh=true → elke pilot een nieuwe code in eerste staat (geen terms/access).
+# Input fresh=true → elke pilot een nieuwe code in eerste staat (geen terms/access),
+# behalve de-kwast-klaar (consent + profile-created → videoscherm).
 
 on:
   workflow_dispatch:
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   create-pilots:
-    name: Create Jamie, De Kwast, MC, Bibalie, onbekend, route-nee, claim-nee on staging
+    name: Create Jamie, De Kwast (+klaar), MC, Bibalie, onbekend, route-nee, claim-nee on staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -113,6 +114,8 @@ jobs:
             $ART profielbeheer:create-pilot jamie --trial=2 --as="\$AS_EMAIL"
             echo '=== de-kwast ==='
             $ART profielbeheer:create-pilot de-kwast --trial=0 --as="\$AS_EMAIL"
+            echo '=== de-kwast-klaar ==='
+            $ART profielbeheer:create-pilot de-kwast-klaar --trial=0 --as="\$AS_EMAIL"
             echo '=== onbekend-schilder ==='
             $ART profielbeheer:create-pilot onbekend-schilder --trial=0 --as="\$AS_EMAIL"
             echo '=== route-nee ==='
@@ -152,6 +155,7 @@ jobs:
           sections = {
               "jamie": "",
               "de-kwast": "",
+              "de-kwast-klaar": "",
               "onbekend-schilder": "",
               "route-nee": "",
               "claim-nee": "",
@@ -191,6 +195,11 @@ jobs:
           result = {
               "jamie": {**parse(sections["jamie"]), "entry": "mail"},
               "de_kwast": {**parse(sections["de-kwast"]), "entry": "mail"},
+              "de_kwast_klaar": {
+                  **parse(sections["de-kwast-klaar"]),
+                  "entry": "mail",
+                  "note": "geen_profiel na profile-created; link opent videoscherm (?stap=toegang)",
+              },
               "onbekend_schilder": {**parse(sections["onbekend-schilder"]), "entry": "mail"},
               "route_nee": {**parse(sections["route-nee"]), "entry": "mail", "note": "begint onbekend; voor Nee op routevraag"},
               "claim_nee": {**parse(sections["claim-nee"]), "entry": "mail", "note": "heeft_profiel claimvraag; voor Nee nog niet van mij"},

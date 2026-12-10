@@ -10,6 +10,8 @@ use App\Domains\Profielbeheer\Enums\EntryChannel;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Enums\VerificationStatus;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
+use App\Domains\Profielbeheer\Support\CaseTasks;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,7 +35,7 @@ final class CreateProfielbeheerPilotCase
         /** @var array<string, array<string, mixed>> $personas */
         $personas = config('profielbeheer.personas', []);
         if (! isset($personas[$persona])) {
-            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie, de-kwast, onbekend-schilder, route-nee of claim-nee.");
+            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie, de-kwast, de-kwast-klaar, onbekend-schilder, route-nee of claim-nee.");
         }
 
         $definition = $personas[$persona];
@@ -113,11 +115,41 @@ final class CreateProfielbeheerPilotCase
                 }
             }
 
+            $case = $case->fresh(['intake']) ?? $case;
+            if (($definition['seed_state'] ?? null) === 'profile_ready') {
+                $case = $this->seedProfileReady($case);
+            }
+
             return [
                 'case' => $case->fresh(['intake']) ?? $case,
                 'persona' => $persona,
             ];
         });
+    }
+
+    /**
+     * UX-pilot: akkoord + toestemming + profile-created (geen klaar-mail).
+     */
+    private function seedProfileReady(ProfielbeheerCase $case): ProfielbeheerCase
+    {
+        $case = app(AcceptProfielbeheerAgreement::class)->handle($case);
+        $case = $case->fresh() ?? $case;
+
+        $case->agency_create_consent_at = now();
+        $case->agency_create_consent_text = AgencyCreateConsent::TEXT;
+        $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
+        $fields['_agency_create_ok'] = true;
+        $fields['_agency_create_consent_version'] = AgencyCreateConsent::VERSION;
+        $fields['_website_confirmed'] = true;
+        $fields['_no_website_done'] = true;
+        $fields['_decisions'] = ['company' => 'ok', 'work' => 'ok', 'where_when' => 'ok'];
+        $case->confirmed_fields = $fields;
+        $case->save();
+
+        $case = CaseTasks::ensureCreateProfileTask($case->fresh() ?? $case);
+        $marked = CaseTasks::markProfileCreated($case);
+
+        return $marked['case'];
     }
 
     private function resolveCreator(): User
