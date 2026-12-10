@@ -12,7 +12,8 @@ Nodig mij uit als beheerder via Mensen en toegang. Vul {{info_email}} in en kies
 
 [{{button_label}}]({{uitleg_url}})
 
-Of [bel mij terug]({{terugbel_url}}).
+Of bel mij terug:
+{{terugbel_url}}
 
 Groet,
 Joris

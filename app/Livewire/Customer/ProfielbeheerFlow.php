@@ -10,6 +10,7 @@ use App\Domains\Profielbeheer\Actions\AcceptProfielbeheerAgreement;
 use App\Domains\Profielbeheer\Actions\ConfirmProfielbeheerTerms;
 use App\Domains\Profielbeheer\Actions\OverrideProfilePresence;
 use App\Domains\Profielbeheer\Actions\RequestCallback;
+use App\Domains\Profielbeheer\Actions\SendClaimAccessMail;
 use App\Domains\Profielbeheer\Enums\CaseStatus;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
@@ -74,12 +75,23 @@ final class ProfielbeheerFlow extends Component
 
     public string $copyFlash = '';
 
+    /** Soft note after «Weet ik niet» (review). */
+    public string $routeUnknownNote = '';
+
+    /** Confirmation after «Dit profiel is nog niet van mij». */
+    public string $routeSwitchStatus = '';
+
+    /** Unix ms; ignore clear from the same tap that set the status. */
+    public int $routeSwitchStatusSetAt = 0;
+
+    public int $validationFailCount = 0;
+
     /** @var list<TemporaryUploadedFile> */
     public array $photoUploads = [];
 
     public bool $photosSent = false;
 
-    public int $helpStuckMs = 180_000;
+    public int $helpStuckMs = 90_000;
 
     public function mount(string $code): void
     {
@@ -105,7 +117,7 @@ final class ProfielbeheerFlow extends Component
 
         $this->callbackName = trim((string) ($case->intake->customer_name ?? ''));
         $this->callbackPhone = trim((string) ($case->intake->customer_phone ?? ''));
-        $this->helpStuckMs = HelpPanel::STUCK_SECONDS * 1000;
+        $this->helpStuckMs = HelpPanel::stuckSecondsForScreen('review') * 1000;
 
         $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
         $decisions = is_array($fields['_decisions'] ?? null) ? $fields['_decisions'] : [];
@@ -134,6 +146,14 @@ final class ProfielbeheerFlow extends Component
         if ($case->profile_presence === ProfilePresence::Onbekend
             && ! (bool) ($fields['_profile_presence_answered'] ?? false)) {
             $this->enterScreen('profile_question');
+
+            return;
+        }
+
+        if ($case->profile_presence === ProfilePresence::HeeftProfiel
+            && $case->is_claimed === null
+            && ! (bool) ($fields['_profile_presence_answered'] ?? false)) {
+            $this->enterScreen('claim_question');
 
             return;
         }
@@ -211,6 +231,7 @@ final class ProfielbeheerFlow extends Component
 
     public function answerHasProfile(): void
     {
+        $this->recordCustomerTick();
         $case = $this->case();
         $lookup = is_array($case->profile_lookup_raw) ? $case->profile_lookup_raw : [];
         $claimed = $lookup['is_claimed'] ?? null;
@@ -218,21 +239,23 @@ final class ProfielbeheerFlow extends Component
         app(OverrideProfilePresence::class)->handle(
             $case,
             ProfilePresence::HeeftProfiel,
-            is_bool($claimed) ? $claimed : true,
+            is_bool($claimed) ? $claimed : null,
         );
-        $case = $this->markProfileAnswered($this->case());
 
         if ($claimed === null) {
+            // Claimvraag volgt; nog niet «beantwoord» tot Ja/Nee/Weet ik niet daar.
             $this->enterScreen('claim_question');
 
             return;
         }
 
+        $this->markProfileAnswered($this->case());
         $this->enterScreen('review');
     }
 
     public function answerNoProfile(): void
     {
+        $this->recordCustomerTick();
         app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::GeenProfiel, null);
         $this->markProfileAnswered($this->case());
         $this->enterScreen('review');
@@ -240,15 +263,18 @@ final class ProfielbeheerFlow extends Component
 
     public function answerUnknownProfile(): void
     {
-        // Route blijft onbekend; help opent meteen (extra trigger).
-        $this->markProfileAnswered($this->case(), answered: false);
-        $this->helpOpen = true;
-        $this->enterScreen('profile_question', skipAutoHelp: true);
-        $this->helpOpen = true;
+        $this->recordCustomerTick();
+        $this->markProfileAnswered($this->case(), answered: true);
+        CaseTasks::ensureRouteUnknownTask($this->case());
+        $this->routeUnknownNote = 'Geen probleem. Ik zoek het voor je uit. Jij kunt gewoon verder.';
+        $this->helpOpen = false;
+        $this->enterScreen('review', skipAutoHelp: true);
+        $this->helpOpen = false;
     }
 
     public function answerClaimedYes(): void
     {
+        $this->recordCustomerTick();
         app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::HeeftProfiel, true);
         $this->markProfileAnswered($this->case());
         $this->enterScreen('review');
@@ -256,9 +282,21 @@ final class ProfielbeheerFlow extends Component
 
     public function answerClaimedNo(): void
     {
+        $this->recordCustomerTick();
         app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::NietGeclaimd, false);
         $this->markProfileAnswered($this->case());
         $this->enterScreen('review');
+    }
+
+    public function answerUnknownClaim(): void
+    {
+        $this->recordCustomerTick();
+        $this->markProfileAnswered($this->case(), answered: true);
+        CaseTasks::ensureRouteUnknownTask($this->case());
+        $this->routeUnknownNote = 'Geen probleem. Ik zoek het voor je uit. Jij kunt gewoon verder.';
+        $this->helpOpen = false;
+        $this->enterScreen('review', skipAutoHelp: true);
+        $this->helpOpen = false;
     }
 
     public function markBlockOk(string $blockId): void
@@ -302,21 +340,41 @@ final class ProfielbeheerFlow extends Component
 
     public function markProfileNotMine(): void
     {
-        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::NietGeclaimd, false);
+        $this->recordCustomerTick();
+        $case = $this->case();
+        $wasHeeftProfiel = $case->profile_presence === ProfilePresence::HeeftProfiel;
+        $accessMailAlreadySent = $wasHeeftProfiel && (
+            $case->terms_confirmed_at !== null
+            || ($case->accepted_at !== null && ! $case->needsTermsOnlyConfirmation())
+        );
+
+        app(OverrideProfilePresence::class)->handle($case, ProfilePresence::NietGeclaimd, false);
+        $this->routeSwitchStatus = 'Duidelijk. Dan claim je het eerst. Ik heb de stappen voor je aangepast.';
+        $this->routeSwitchStatusSetAt = (int) floor(microtime(true) * 1000);
+        $this->routeUnknownNote = '';
+
+        if ($accessMailAlreadySent) {
+            try {
+                app(SendClaimAccessMail::class)->handle($this->case());
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         $case = $this->case();
         if ($case->terms_confirmed_at !== null || ($case->accepted_at !== null && ! $case->needsTermsOnlyConfirmation())) {
             $this->enterScreen('access');
         }
-        $this->dispatch('notify', message: 'Ik pas de stappen aan: eerst claimen, daarna toegang.');
     }
 
     public function goAgreement(): void
     {
+        $this->recordCustomerTick();
         $case = $this->persistDecisions();
         $blocks = ReviewBlocks::forCase($case);
         if (! ReviewBlocks::allDecided($blocks)) {
             $this->addError('blocks', 'Tik eerst bij elk blok op Klopt, Aanpassen of Overslaan.');
-            $this->openHelpForValidation();
+            $this->openHelpForValidation(onlyOnSecondAttempt: true);
 
             return;
         }
@@ -329,9 +387,10 @@ final class ProfielbeheerFlow extends Component
 
     public function acceptOffer(): void
     {
+        $this->recordCustomerTick();
         if (! $this->termsAccepted) {
             $this->addError('termsAccepted', 'Vink dit aan om te starten.');
-            $this->openHelpForValidation();
+            $this->openHelpForValidation(onlyOnSecondAttempt: true);
 
             return;
         }
@@ -380,6 +439,7 @@ final class ProfielbeheerFlow extends Component
 
     public function toggleHelp(): void
     {
+        $this->recordCustomerTick();
         if ($this->helpOpen) {
             $this->helpOpen = false;
             $this->showCallback = false;
@@ -394,6 +454,9 @@ final class ProfielbeheerFlow extends Component
     public function openHelpFromTimer(): void
     {
         $case = $this->case();
+        if (! HelpPanel::timerAllowed($case, $this->screen)) {
+            return;
+        }
         if (HelpPanel::isDismissed($case, $this->screen)) {
             return;
         }
@@ -407,8 +470,24 @@ final class ProfielbeheerFlow extends Component
         HelpPanel::markDismissed($case, $this->screen);
     }
 
+    public function recordCustomerTick(): void
+    {
+        HelpPanel::recordTick($this->case(), $this->screen);
+        if ($this->routeSwitchStatus === '') {
+            return;
+        }
+        $now = (int) floor(microtime(true) * 1000);
+        // Same tap that set the status also fires the document tick listener.
+        if ($this->routeSwitchStatusSetAt > 0 && ($now - $this->routeSwitchStatusSetAt) < 1500) {
+            return;
+        }
+        $this->routeSwitchStatus = '';
+        $this->routeSwitchStatusSetAt = 0;
+    }
+
     public function toggleCallback(): void
     {
+        $this->recordCustomerTick();
         $this->callbackConfirmed = false;
         $this->showCallback = ! $this->showCallback;
         if ($this->showCallback) {
@@ -540,6 +619,8 @@ final class ProfielbeheerFlow extends Component
     {
         $this->screen = $screen;
         $this->showCallback = false;
+        $this->validationFailCount = 0;
+        $this->helpStuckMs = HelpPanel::stuckSecondsForScreen($screen) * 1000;
         if (! $this->callbackConfirmed) {
             // keep confirmation visible across screens until dismissed via toggle
         }
@@ -549,8 +630,8 @@ final class ProfielbeheerFlow extends Component
             $case = HelpPanel::ensureAccessRequestedAt($case);
         }
 
+        // Page load alone does not mark seen; first customer tick does.
         $shouldOpen = ! $skipAutoHelp && HelpPanel::shouldAutoOpenOnEnter($case, $screen);
-        HelpPanel::markSeen($case, $screen);
 
         if ($shouldOpen) {
             $this->helpOpen = true;
@@ -560,13 +641,14 @@ final class ProfielbeheerFlow extends Component
         }
     }
 
-    private function openHelpForValidation(): void
+    private function openHelpForValidation(bool $onlyOnSecondAttempt = false): void
     {
-        $case = $this->case();
-        if (HelpPanel::isDismissed($case, $this->screen)) {
-            // Validation may reopen even after dismiss? User: open on failed attempt.
-            // "Open it at most once per step on its own" — validation is a trigger, allow open.
+        $this->validationFailCount++;
+        if ($onlyOnSecondAttempt && $this->validationFailCount < 2) {
+            return;
         }
+
+        $case = $this->case();
         $this->helpOpen = true;
         HelpPanel::markDismissed($case, $this->screen);
     }

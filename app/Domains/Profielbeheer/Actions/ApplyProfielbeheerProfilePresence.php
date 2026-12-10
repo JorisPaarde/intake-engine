@@ -14,7 +14,8 @@ final class ApplyProfielbeheerProfilePresence
     {
         $case->profile_presence = $presence;
         $case->is_claimed = match ($presence) {
-            ProfilePresence::HeeftProfiel => $isClaimed ?? true,
+            // null = claimvraag («Beheer jij dit profiel al zelf?»)
+            ProfilePresence::HeeftProfiel => $isClaimed,
             ProfilePresence::NietGeclaimd => false,
             ProfilePresence::GeenProfiel, ProfilePresence::Onbekend => null,
         };
@@ -23,7 +24,7 @@ final class ApplyProfielbeheerProfilePresence
             ProfilePresence::GeenProfiel => VerificationStatus::NotNeeded,
             ProfilePresence::Onbekend => VerificationStatus::Unknown,
             ProfilePresence::NietGeclaimd => VerificationStatus::WaitingClient,
-            ProfilePresence::HeeftProfiel => $case->is_claimed
+            ProfilePresence::HeeftProfiel => $case->is_claimed === true
                 ? VerificationStatus::Verified
                 : VerificationStatus::Pending,
         };

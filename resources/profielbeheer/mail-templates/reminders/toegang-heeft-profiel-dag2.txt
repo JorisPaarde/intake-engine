@@ -12,7 +12,10 @@ Nodig mij uit als beheerder via Mensen en toegang. Vul {{info_email}} in en kies
 
 [{{button_label}}]({{uitleg_url}})
 
-Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+Liever dat ik het met je doe? Bel mij terug:
+{{terugbel_url}}
+
+Of bel {{telefoon}}.
 
 Groet,
 Joris

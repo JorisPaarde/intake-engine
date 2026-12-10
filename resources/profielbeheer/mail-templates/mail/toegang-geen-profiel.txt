@@ -14,7 +14,10 @@ Dit kun je verwachten:
 
 [{{button_label}}]({{uitleg_url}})
 
-Heb je vragen? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+Heb je vragen? Bel mij terug:
+{{terugbel_url}}
+
+Of bel {{telefoon}}.
 
 Groet,
 Joris

@@ -10,7 +10,7 @@ Laat zien hoe:
 https://staging.intake-engine.nl/p/VOORBEELD-KWAST?stap=toegang
 
 Of bel mij terug:
-https://staging.intake-engine.nl/p/VOORBEELD-KWAST#terugbellen.
+https://staging.intake-engine.nl/p/VOORBEELD-KWAST#terugbellen
 
 Groet,
 Joris

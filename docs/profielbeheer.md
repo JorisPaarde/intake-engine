@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.7 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.8 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-179 (UX round 4: help, routes, geen_profiel-taak). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-180 (UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -28,7 +28,7 @@ Status: BL-175 + BL-177–BL-179 (UX round 4: help, routes, geen_profiel-taak). 
 
 Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:extract-compare`.
 
-**Staging-pilots:** Jamie, De Kwast, MC van Galen, Bibalie, **onbekend-schilder** (`fresh=true`). Skip van access-mails alleen op case-data.
+**Staging-pilots:** Jamie, De Kwast, MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee** (`fresh=true`). Skip van access-mails alleen op case-data.
 
 ## Route-logica (Places → presence)
 
@@ -39,11 +39,11 @@ Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `prof
 | Sterke match + claimed true/null | `heeft_profiel` (klant kan «Dit profiel is nog niet van mij») |
 | Feitenblad zonder place_id / persona De Kwast | `geen_profiel` (bewust) |
 
-Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» → Ja / Nee / Weet ik niet. Weet ik niet opent meteen hulp. Ja + claimed onbekend → korte claim-vraag.
+Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» (uitleg Google-kaartje) → Ja / Nee / Weet ik niet. «Weet ik niet» gaat door naar review + Dagbord-taak `route_unknown` («route onbekend, bel de klant»); geen automatische hulp. Ja + claimed onbekend → claimvraag met «Weet ik niet» (zelfde taak).
 
 ## Help («Lukt het niet?»)
 
-Onderaan elke stap, dichtgeklapt. Auto-open (max 1× per stap tot dichtgeklikt): validatiefout; 3 min op dezelfde onvoltooide stap (JS); terugkomen op eerder geziene onvoltooide stap (`_steps_seen`); access «Nog niet binnen» > 24 u; «Weet ik niet» op onbekend. Panel: mailtje + Bel me terug (naam/telefoon) + 06 21 22 88 84. Ik-vorm.
+Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogte): timer (90 s review/route/akkoord, 180 s toegang; reset bij elke tik); terugkeer alleen als laatste tik > 10 min geleden (`_steps_tick`, niet paginalaad); access «Nog niet binnen» > 24 u; tweede mislukte poging (akkoord-vinkje / review). Geen timer/terugkeer-hulp op `geen_profiel`-toegang. «Bel me terug» = groene hoofdknop; «Stuur me een mailtje» omlijnd; bevestigingszin pas na belverzoek.
 
 ## geen_profiel
 

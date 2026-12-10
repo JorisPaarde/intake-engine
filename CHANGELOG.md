@@ -6,12 +6,14 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer UX round 5 (BL-180):** sticky hulpbalk (max 40% hoogte); timer 90/180 s met reset bij tik; «gezien» pas na eerste tik; terugkeer-hulp >10 min; geen timer op geen_profiel-toegang; akkoord 2e mislukte poging; «Weet ik niet» → review + taak `route_unknown`; claimvraag + uitleg; routewissel-status + claim-mail opnieuw; pilots `route-nee` / `claim-nee`.
 - **Profielbeheer UX round 4 (BL-179):** bottom «Lukt het niet?» + belverzoek (name/phone, throttle, Mail::fake); Bearer `open_callbacks` / `open_tasks` / dagbord; `profile_presence=onbekend` + klantvraag; geen_profiel Dagbord-taak `create_profile` + `POST …/profile-created` + `profielbeheer:profile-created`; access-mails per route + De Kwast/MC/Bibalie previews; 5e pilot `onbekend-schilder`.
 - **Profielbeheer UX round 4 (BL-179):** schilder/Bibalie fotomail-previews; Jamie-fotomail zonder toegang-zin.
 - **Profielbeheer UX round 3 (BL-178):** `CustomerFacingText` (max 5 diensten, NL-telefoon); `AccessMailGate` (access-mails/stap skip op case-data); Jamie-pilot `access_status.manager_confirmed` sinds 2026-11-29; mail-previews HTML+TXT + Bearer `.txt`; agreement-zin «Je krijgt elke maand een factuur per mail».
 
 ### Fixed
 
+- **Profielbeheer UX round 5 (BL-180):** hulpbalk in beeld; Bel me terug als hoofdknop; wachttekst «Nog niet binnen» / Doe eerst de stappen; geen_profiel zonder «Gelukt als…»; plain-text toegangsmails URL op eigen regel; maandelijkse HTML «Opzeggen» als linktekst.
 - **Profielbeheer UX round 4 (BL-179):** help niet meer bovenaan; Places-fail → onbekend i.p.v. stille geen_profiel; «Dit profiel is nog niet van mij» → claim-route; geen_profiel idle-scherm (Joris maakt profiel); MC/Bibalie knop «Ja, start mijn abonnement»; «je gegevens»; MC claim-stappen; Bibalie intro; plain URL’s; «1 nieuwe review».
 - **Profielbeheer UX round 3 (BL-178):** geen «geen website»-scherm; Klopt dit? lege blokken/Overslaan + groene bevestiging; Bijna klaar CTA «Ja, start mijn abonnement» (trial behoudt gratis-CTA); access default `invite_manager` zonder Goedkeuren (`.env.example` align); mail CTA 44px + «Groet, Joris»; plain URLs `/p/{code}`; Kwast aanbod noemt Google-bedrijfsprofiel. Pest AccessUx/MailPreview/TrialMonths/FactSheet.
 - **Profielbeheer fresh pilots + Bibalie + mail-previews (#328 follow-up):** workflow_dispatch input `fresh` op `staging-profielbeheer-pilots.yml` (nieuwe codes, bestaande cases onaangeroerd); 4e pilot Bibalie (feitenblad 09, `heeft_profiel`, geen website, trial 0, `accepted_via=aanvraag`); `profielbeheer:import --fresh`; statische mail-previews (`resources/profielbeheer/mail-previews/`, bron mirror `jpwebcreation-scripts`) + Bearer-routes `/internal/profielbeheer/mail-previews`; artisan `profielbeheer:render-mail-previews`.
