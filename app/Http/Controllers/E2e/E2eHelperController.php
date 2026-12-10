@@ -109,41 +109,51 @@ final class E2eHelperController
     ): JsonResponse {
         $this->guard();
 
-        $email = (string) config('profielbeheer.pilot_creator_email', 'installateur@example.com');
-        $user = User::query()->where('email', $email)->first()
-            ?? User::factory()->create(['email' => $email]);
+        try {
+            $email = (string) config('profielbeheer.pilot_creator_email', 'installateur@example.com');
+            $user = User::query()->where('email', $email)->first()
+                ?? User::factory()->create(['email' => $email]);
 
-        $jamie = $createPilot->handle('jamie', $user, 2);
-        $sheetPath = base_path('tests/fixtures/profielbeheer/feitenbladen/01-mc-van-galen-heemstede.json');
-        $sheet = json_decode((string) file_get_contents($sheetPath), true, 512, JSON_THROW_ON_ERROR);
-        $mc = $import->handle($sheet, [
-            'entry' => 'brief',
-            'aanvraag_naam' => 'Mark van Galen',
-            'aanvraag_telefoon' => '06 38113397',
-            'aanvraag_keuze' => 'kennismaken',
-            'aanvraag_at' => '2026-12-01T10:00:00+01:00',
-            'trial_months' => 0,
-        ], $user);
+            config(['profielbeheer.pilot_creator_email' => $user->email]);
 
-        $jamieCase = $jamie['case'];
-        $mcCase = $mc['case'];
-
-        return response()->json([
-            'ok' => true,
-            'jamie' => [
-                'code' => $jamieCase->code,
-                'url' => $jamieCase->profielbeheerUrl(),
-                'entry' => 'mail',
-                'trial_months' => $jamieCase->trialMonths(),
-            ],
-            'mc_van_galen' => [
-                'code' => $mcCase->code,
-                'url' => $mcCase->profielbeheerUrl(),
+            $jamie = $createPilot->handle('jamie', $user, 2);
+            $sheetPath = base_path('tests/fixtures/profielbeheer/feitenbladen/01-mc-van-galen-heemstede.json');
+            $sheet = json_decode((string) file_get_contents($sheetPath), true, 512, JSON_THROW_ON_ERROR);
+            $mc = $import->handle($sheet, [
                 'entry' => 'brief',
-                'trial_months' => $mcCase->trialMonths(),
-                'accepted_via' => $mcCase->accepted_via?->value,
-            ],
-        ]);
+                'aanvraag_naam' => 'Mark van Galen',
+                'aanvraag_telefoon' => '06 38113397',
+                'aanvraag_keuze' => 'kennismaken',
+                'aanvraag_at' => '2026-12-01T10:00:00+01:00',
+                'trial_months' => 0,
+            ], $user);
+
+            $jamieCase = $jamie['case'];
+            $mcCase = $mc['case'];
+
+            return response()->json([
+                'ok' => true,
+                'jamie' => [
+                    'code' => $jamieCase->code,
+                    'url' => $jamieCase->profielbeheerUrl(),
+                    'entry' => 'mail',
+                    'trial_months' => $jamieCase->trialMonths(),
+                ],
+                'mc_van_galen' => [
+                    'code' => $mcCase->code,
+                    'url' => $mcCase->profielbeheerUrl(),
+                    'entry' => 'brief',
+                    'trial_months' => $mcCase->trialMonths(),
+                    'accepted_via' => $mcCase->accepted_via?->value,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => $e->getMessage(),
+                'fixtures_path' => config('profielbeheer.fixtures_path'),
+            ], 500);
+        }
     }
 
     private function guard(): void

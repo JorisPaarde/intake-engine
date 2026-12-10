@@ -4,6 +4,10 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Profielbeheer fixtures_path:** lege `PROFIELBEHEER_FIXTURES_PATH=` (zoals in `.env.example` / CI `cp .env.example .env`) wist de default niet meer; valt terug op `tests/fixtures/profielbeheer`.
+
 ### Added
 
 - **Profielbeheer-keten (BL-175):** persoonlijke flow `/profielbeheer/{code}` (ook `/p/{code}`) met Klopt dit? → Bijna klaar → Gelukt → Laat zien hoe → Foto’s. Twee entries: `mail` (Jamie, trial 2 maanden) en `brief` (schilders via feitenblad + QR-aanvraag). Import: `profielbeheer:import` en `POST /internal/profielbeheer/import` (Bearer `PROFIELBEHEER_INTERNAL_TOKEN`). Aanvraag `kennismaken`/`profiel-eerst` telt als ja (`accepted_via=aanvraag`); laatste scherm alleen voorwaarden + «Klopt, ga verder». `terugbellen` zonder formlink. `trial_months` + `first_invoice_at` + `next_step` in status. Pest `tests/Feature/Profielbeheer`; fixtures Jamie + MC van Galen. Zie `docs/profielbeheer.md`.

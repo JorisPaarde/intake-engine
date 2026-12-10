@@ -38,7 +38,8 @@ return [
 
     'max_website_pages' => (int) env('PROFIELBEHEER_MAX_WEBSITE_PAGES', 10),
 
-    'fixtures_path' => env('PROFIELBEHEER_FIXTURES_PATH', base_path('tests/fixtures/profielbeheer')),
+    // Lege env (zoals PROFIELBEHEER_FIXTURES_PATH= in .env.example) mag de default niet wissen.
+    'fixtures_path' => env('PROFIELBEHEER_FIXTURES_PATH') ?: base_path('tests/fixtures/profielbeheer'),
 
     'fixture_hosts' => [
         'nuaircolatenplaatsen.nl',
@@ -47,7 +48,7 @@ return [
         'www.schildersbedrijf-de-kwast.example',
     ],
 
-    'fixtures_root' => env('PROFIELBEHEER_FIXTURES_PATH', base_path('tests/fixtures/profielbeheer')),
+    'fixtures_root' => env('PROFIELBEHEER_FIXTURES_PATH') ?: base_path('tests/fixtures/profielbeheer'),
 
     /*
     | Default toegang-route bij bestaand profiel.

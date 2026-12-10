@@ -6,8 +6,9 @@ const shotDir = process.env.SHOT_DIR || '/opt/cursor/artifacts';
 test.describe('Profielbeheer mail + brief (BL-175)', () => {
   test('Jamie mail (trial) and MC van Galen brief (terms-only)', async ({ page, request }) => {
     const prepare = await request.post('/__e2e__/profielbeheer/prepare');
-    expect(prepare.ok()).toBeTruthy();
-    const data = await prepare.json();
+    const prepareBody = await prepare.text();
+    expect(prepare.ok(), `prepare failed ${prepare.status()}: ${prepareBody}`).toBeTruthy();
+    const data = JSON.parse(prepareBody);
 
     expect(data.jamie.entry).toBe('mail');
     expect(data.jamie.trial_months).toBe(2);
