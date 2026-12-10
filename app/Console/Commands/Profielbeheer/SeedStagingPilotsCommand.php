@@ -98,7 +98,7 @@ final class SeedStagingPilotsCommand extends Command
         $this->line('entry: '.$case->entry->value);
         $this->line('profile_presence: '.$case->profile_presence->value);
         $this->line('trial_months: '.$case->trialMonths());
-        $this->line('accepted_via: '.($case->accepted_via?->value ?? 'null'));
+        $this->line('accepted_via: '.($case->accepted_via === null ? 'null' : $case->accepted_via->value));
     }
 
     /**
@@ -112,7 +112,7 @@ final class SeedStagingPilotsCommand extends Command
             'url' => $case->profielbeheerUrl(),
             'profile_presence' => $case->profile_presence->value,
             'trial_months' => $case->trialMonths(),
-            'accepted_via' => $case->accepted_via?->value,
+            'accepted_via' => $case->accepted_via === null ? null : $case->accepted_via->value,
         ];
     }
 }
