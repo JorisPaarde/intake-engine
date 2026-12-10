@@ -7,6 +7,7 @@ use App\Domains\Profielbeheer\Actions\MarkProfileCreated;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
 use App\Domains\Profielbeheer\Support\CaseTasks;
 use App\Livewire\Customer\ProfielbeheerFlow;
 use App\Mail\ProfielbeheerProfileReady;
@@ -17,12 +18,13 @@ beforeEach(function () {
     config(['profielbeheer.internal_token' => 'test-token-pb']);
 });
 
-test('agreement creates create_profile task for geen_profiel', function () {
+test('consent creates create_profile task for geen_profiel', function () {
     $case = ProfielbeheerCase::factory()->create([
         'company_name' => 'Schildersbedrijf De Kwast',
         'profile_presence' => ProfilePresence::GeenProfiel,
         'accepted_at' => null,
         'terms_confirmed_at' => null,
+        'agency_create_consent_at' => null,
         'confirmed_fields' => [
             'services' => "Binnen\nBuiten",
             'opening_hours' => 'Ma–vr 08:00–17:00',
@@ -31,16 +33,25 @@ test('agreement creates create_profile task for geen_profiel', function () {
 
     app(AcceptProfielbeheerAgreement::class)->handle($case);
     $case->refresh();
+    expect(CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE))->toBeFalse();
+
+    $case->agency_create_consent_at = now();
+    $case->agency_create_consent_text = AgencyCreateConsent::TEXT;
+    $case->save();
+    CaseTasks::ensureCreateProfileTask($case->fresh());
+    $case->refresh();
 
     expect(CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE))->toBeTrue()
         ->and(CaseTasks::open($case)[0]['label'] ?? null)->toBe('Google-profiel aanmaken voor Schildersbedrijf De Kwast en eigendom overdragen aan de klant')
-        ->and(CaseTasks::open($case)[0]['data']['services'] ?? null)->toContain('Binnen');
+        ->and(CaseTasks::open($case)[0]['data']['services'] ?? null)->toContain('Binnen')
+        ->and(CaseTasks::open($case)[0]['data']['agency_create_consent_version'] ?? null)->toBe(AgencyCreateConsent::VERSION);
 
     $this->withToken('test-token-pb')
         ->getJson('/internal/profielbeheer/tasks')
         ->assertOk()
         ->assertJsonPath('open_tasks.0.type', 'create_profile')
-        ->assertJsonPath('open_tasks.0.code', $case->code);
+        ->assertJsonPath('open_tasks.0.code', $case->code)
+        ->assertJsonPath('open_tasks.0.agency_create_consent_text', AgencyCreateConsent::TEXT);
 
     $this->withToken('test-token-pb')
         ->getJson('/internal/profielbeheer/dagbord')
@@ -54,10 +65,18 @@ test('geen reminders before profile-created; profile-created sends follow-up mai
     $case = ProfielbeheerCase::factory()->create([
         'profile_presence' => ProfilePresence::GeenProfiel,
         'company_name' => 'Schildersbedrijf De Kwast',
+        'agency_create_consent_at' => null,
     ]);
     $case->intake->update(['customer_email' => 'mark@example.test', 'customer_name' => 'Mark de Kwast']);
 
     app(AcceptProfielbeheerAgreement::class)->handle($case);
+    $case->refresh();
+    expect(AccessMailGate::shouldSendDay0($case))->toBeFalse();
+
+    $case->agency_create_consent_at = now();
+    $case->agency_create_consent_text = AgencyCreateConsent::TEXT;
+    $case->save();
+    CaseTasks::ensureCreateProfileTask($case->fresh());
     $case->refresh();
 
     expect(AccessMailGate::shouldSendDay0($case))->toBeTrue()
@@ -96,6 +115,8 @@ test('geen_profiel access screen shows idle copy without customer actions', func
         'profile_presence' => ProfilePresence::GeenProfiel,
         'terms_confirmed_at' => now(),
         'accepted_at' => now(),
+        'agency_create_consent_at' => now(),
+        'agency_create_consent_text' => AgencyCreateConsent::TEXT,
     ]);
 
     Livewire::withQueryParams(['stap' => 'toegang'])
@@ -105,7 +126,7 @@ test('geen_profiel access screen shows idle copy without customer actions', func
         ->assertSee('uitnodiging van Google om eigenaar te worden')
         ->assertSee('video of een code per post')
         ->assertDontSee('voeg jou toe als beheerder')
-        ->assertDontSee('Ja, maak mijn profiel aan');
+        ->assertDontSee('Ja, maak mijn Google-profiel aan');
 });
 
 test('onbekend skips access mails', function () {

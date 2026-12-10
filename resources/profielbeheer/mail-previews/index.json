@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-10T14:53:29+01:00",
+    "generated_at": "2026-12-10T15:43:39+01:00",
     "source": "resources/profielbeheer/mail-templates/",
     "note": "Dry-run HTML+TXT. No send. Bearer required. Plain URLs use /p/{code}. AccessMailGate: onbekend=geen mail; geen_profiel day2/5 pas n\u00e1 profile-created; Jamie skip via access_status.",
     "previews": [

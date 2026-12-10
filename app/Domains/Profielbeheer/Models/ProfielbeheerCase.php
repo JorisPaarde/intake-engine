@@ -37,6 +37,8 @@ use Illuminate\Support\Str;
  * @property Carbon|null $accepted_at
  * @property AcceptedVia|null $accepted_via
  * @property Carbon|null $terms_confirmed_at
+ * @property Carbon|null $agency_create_consent_at
+ * @property string|null $agency_create_consent_text
  * @property array<string, mixed>|null $aanvraag
  * @property array<string, mixed>|null $fact_sheet
  * @property array<string, mixed>|null $confirmed_fields
@@ -80,6 +82,8 @@ class ProfielbeheerCase extends Model
         'accepted_at',
         'accepted_via',
         'terms_confirmed_at',
+        'agency_create_consent_at',
+        'agency_create_consent_text',
         'aanvraag',
         'fact_sheet',
         'confirmed_fields',
@@ -109,6 +113,7 @@ class ProfielbeheerCase extends Model
             'trial_months' => 'integer',
             'accepted_at' => 'datetime',
             'terms_confirmed_at' => 'datetime',
+            'agency_create_consent_at' => 'datetime',
             'aanvraag' => 'array',
             'fact_sheet' => 'array',
             'confirmed_fields' => 'array',

@@ -259,27 +259,69 @@
             @endif
 
             @if (! empty($instructions['show_create_consent']))
-                <button
-                    type="button"
-                    wire:click="confirmAgencyCreate"
-                    class="{{ $btnPrimary }} mt-4"
-                    data-testid="confirm-agency-create"
-                >{{ $instructions['create_consent_label'] ?? 'Ja, maak mijn profiel aan' }}</button>
+                <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="agency-create-consent">
+                    <label class="flex min-h-11 cursor-pointer items-start gap-3 text-base text-[#18201d]" data-testid="agency-create-consent-label">
+                        <input
+                            type="checkbox"
+                            id="agency-create-consent-checkbox"
+                            wire:model.live="agencyCreateConsent"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-[#dde2da] text-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
+                            data-testid="agency-create-consent-checkbox"
+                        >
+                        <span>{{ $instructions['create_consent_text'] }}</span>
+                    </label>
+                    @error('agencyCreateConsent')
+                        <p class="mt-2 flex min-h-11 items-center gap-2 text-sm text-[#8a1f1f]" role="alert" data-testid="agency-create-consent-error">
+                            <span aria-hidden="true">!</span>
+                            <span>{{ $message }}</span>
+                        </p>
+                    @enderror
+                    <button
+                        type="button"
+                        wire:click="confirmAgencyCreate"
+                        class="{{ $btnPrimary }} mt-3"
+                        data-testid="confirm-agency-create"
+                    >{{ $instructions['create_consent_label'] ?? 'Ja, maak mijn Google-profiel aan' }}</button>
+                </div>
             @endif
 
-            <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="access-primary">
-                <h2 class="text-base font-semibold">{{ $instructions['primary']['title'] }}</h2>
-                @if ($instructions['primary']['body'] !== '')
-                    <p class="mt-1 text-base text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
-                @endif
-                @if (! empty($instructions['primary']['steps']))
+            @if ($instructions['primary']['title'] !== '' || $instructions['primary']['body'] !== '' || ! empty($instructions['primary']['steps']))
+                <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="access-primary">
+                    @if ($instructions['primary']['title'] !== '')
+                        <h2 class="text-base font-semibold">{{ $instructions['primary']['title'] }}</h2>
+                    @endif
+                    @if ($instructions['primary']['body'] !== '')
+                        <p class="mt-1 text-base text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
+                    @endif
+                    @if (! empty($instructions['primary']['steps']))
+                        <ol class="mt-3 list-decimal space-y-2 pl-5 text-base text-[#18201d]">
+                            @foreach ($instructions['primary']['steps'] as $step)
+                                <li class="min-h-11 leading-snug">{{ $step }}</li>
+                            @endforeach
+                        </ol>
+                    @endif
+                </div>
+            @endif
+
+            @if (! empty($instructions['verification_video']))
+                <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="verification-video">
+                    <h2 class="text-base font-semibold">{{ $instructions['verification_video']['title'] }}</h2>
                     <ol class="mt-3 list-decimal space-y-2 pl-5 text-base text-[#18201d]">
-                        @foreach ($instructions['primary']['steps'] as $step)
+                        @foreach ($instructions['verification_video']['steps'] as $step)
                             <li class="min-h-11 leading-snug">{{ $step }}</li>
                         @endforeach
                     </ol>
-                @endif
-            </div>
+                    <p class="mt-3">
+                        <a
+                            href="{{ $instructions['verification_video']['help_url'] }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
+                            data-testid="verification-video-help"
+                        >{{ $instructions['verification_video']['help_label'] }}</a>
+                    </p>
+                </div>
+            @endif
 
             @if ($instructions['fallback'])
                 <details
@@ -339,10 +381,12 @@
                 ></p>
             @endif
 
-            <p class="mt-4 flex min-h-11 items-center gap-2 text-base font-medium {{ $gbpReceived ? 'text-[#1f6b4a]' : 'text-[#5e6862]' }}" data-testid="access-status-gbp">
-                <span aria-hidden="true">{{ $gbpReceived ? '✓' : '○' }}</span>
-                <span>{{ $gbpReceived ? 'Gelukt, ik heb toegang' : ($accessStatus['gbp']['label'] ?? 'Nog niet binnen') }}</span>
-            </p>
+            @if (! empty($instructions['show_access_status']) && empty($instructions['show_create_consent']))
+                <p class="mt-4 flex min-h-11 items-center gap-2 text-base font-medium {{ $gbpReceived ? 'text-[#1f6b4a]' : 'text-[#5e6862]' }}" data-testid="access-status-gbp">
+                    <span aria-hidden="true">{{ $gbpReceived ? '✓' : '○' }}</span>
+                    <span>{{ $gbpReceived ? 'Gelukt, ik heb toegang' : ($accessStatus['gbp']['label'] ?? 'Nog niet binnen') }}</span>
+                </p>
+            @endif
 
             @if (! $gbpReceived && ! empty($instructions['waiting_message']))
                 <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="access-waiting-message">{{ $instructions['waiting_message'] }}</p>
@@ -354,6 +398,10 @@
 
             @if ($instructions['verification_note'])
                 <p class="mt-3 text-base text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
+            @endif
+
+            @if (! empty($instructions['closing_message']))
+                <p class="mt-4 text-base leading-relaxed text-[#414b45]" data-testid="access-closing-message">{{ $instructions['closing_message'] }}</p>
             @endif
 
             @if ($case->profile_presence->value === 'heeft_profiel')
@@ -570,5 +618,17 @@
     };
     syncAccessPoll();
     $wire.$watch('screen', () => syncAccessPoll());
+
+    $wire.on('focus-agency-create-consent', () => {
+        queueMicrotask(() => {
+            const el = document.getElementById('agency-create-consent-checkbox')
+                || document.querySelector('[data-testid="agency-create-consent-checkbox"]');
+            if (! el) {
+                return;
+            }
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus({ preventScroll: true });
+        });
+    });
 </script>
 @endscript

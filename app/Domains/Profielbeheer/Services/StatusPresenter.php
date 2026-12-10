@@ -59,6 +59,8 @@ final class StatusPresenter
             'accepted_at' => $case->accepted_at?->toIso8601String(),
             'accepted_via' => $case->accepted_via?->value,
             'terms_confirmed_at' => $case->terms_confirmed_at?->toIso8601String(),
+            'agency_create_consent_at' => $case->agency_create_consent_at?->toIso8601String(),
+            'agency_create_consent_text' => $case->agency_create_consent_text,
             'next_step' => $this->nextStepResolver->forCase($case),
             'has_search_console' => $case->has_search_console,
             'has_analytics' => $case->has_analytics,

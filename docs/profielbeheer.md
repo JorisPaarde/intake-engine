@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.10 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.13 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-182 (UX round 7: klant nodigt Joris uit als Beheerder; geen_profiel → klant wordt eigenaar; compacte hulpbalk; mail-linkteksten). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-183 (UX round 8/8b/8c: geen_profiel toestemmingsvinkje + verificatievideo; Beheerder-only). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -47,10 +47,10 @@ Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogt
 
 ## geen_profiel
 
-- Scherm: «Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder…» Klant idle tot Joris klaar is.
-- Bij akkoord: Dagbord-taak `create_profile` («Google-profiel aanmaken voor … en eigendom overdragen aan de klant»).
-- Day-0 mail: ik maak het; klant krijgt uitnodiging om **eigenaar** te worden; Joris blijft beheerder; verificatie video/post. **Geen** day-2/5 zolang taak open.
-- `profielbeheer:profile-created` / Bearer POST → follow-up «profiel staat klaar» + accepteer eigenaar-uitnodiging; daarna day-2/5 tot geaccepteerd (`AccessMailGate`).
+- Scherm vóór toestemming: kop «Ik maak je Google-profiel aan» + «Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder…»
+- **Toestemming (verplicht):** vinkje «Ik geef JP Web Creation toestemming om mijn Google-bedrijfsprofiel aan te maken en bij te houden.» → `agency_create_consent_at` + `agency_create_consent_text` (versie `agency-create-v1`). Zonder vinkje geen voortgang (server-side). Pas daarna Dagbord-taak `create_profile` en day-0-mail.
+- Idle tot Joris klaar is. Dagbord-label: «Google-profiel aanmaken voor … en eigendom overdragen aan de klant» (+ consent-velden in Bearer/Dagbord).
+- `profielbeheer:profile-created` / Bearer POST → videoscherm-kop «Je Google-profiel staat klaar»; beheerder-zin; «Je doet twee dingen» (accepteer uitnodiging + maak video); **verificatievideo**-stappen (Nu laten verifiëren / Zakelijke video / drie dingen); afsluitzin zonder doorlooptijd («Klaar met de video?…»); daaronder alleen «Lukt het niet?». Zelfde copy in `toegang-profiel-klaar` (geen herhaalde klaar-zin onder begroeting). Consent-fout focus/scroll naar vinkje. Daarna day-2/5 tot geaccepteerd (`AccessMailGate`).
 
 ## Beheerder (niet eigenaar) bij bestaande profielen
 

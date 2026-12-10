@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer UX round 8 (BL-183):** geen_profiel verplicht toestemmingsvinkje (`agency_create_consent_at`/`agency_create_consent_text`); verificatievideo-uitleg op scherm + profile-created-mail; Pest UxRound8.
 - **Profielbeheer UX round 7 (BL-182):** klant nodigt Joris uit als Beheerder (niet eigenaar); geen_profiel → klant wordt eigenaar, Joris blijft beheerder; Dagbord «… en eigendom overdragen aan de klant»; Pest UxRound7.
 - **Profielbeheer UX round 6 (BL-181):** hulpbalk-sluitknop (× «Hulp sluiten»), dynamische page-padding via `--help-bar-h` + ResizeObserver, balk verborgen bij input-focus; onbekend-bevestiging zonder «Laat zien hoe» («Ik zoek uit hoe jouw Google-profiel ervoor staat…»); access-wachtcopy; Pest UxRound6 (access-timer 180 s).
 - **Profielbeheer UX round 5 (BL-180):** sticky hulpbalk (max 40% hoogte); timer 90/180 s met reset bij tik; «gezien» pas na eerste tik; terugkeer-hulp >10 min; geen timer op geen_profiel-toegang; akkoord 2e mislukte poging; «Weet ik niet» → review + taak `route_unknown`; claimvraag + uitleg; routewissel-status + claim-mail opnieuw; pilots `route-nee` / `claim-nee`.
@@ -15,6 +16,9 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Profielbeheer UX round 8c (BL-183):** videoscherm «Je doet twee dingen» + bijgewerkte videostappen + afsluitzin zonder doorlooptijd; mail zonder herhaalde klaar-zin; consent-fout focus/scroll naar vinkje.
+- **Profielbeheer UX round 8b (BL-183):** videoscherm na aanmaken — kop «Je Google-profiel staat klaar»; eigenaar-uitnodiging één keer («… Tik op Accepteren.»); afsluitzin «Klaar? Dan zie ik je staan en doe ik de rest.»; zelfde de-dupe in `toegang-profiel-klaar`.
+- **Profielbeheer UX round 8 (BL-183):** create_profile-taak en day-0-mail pas ná toestemming; Dagbord/status.json tonen consent.
 - **Profielbeheer UX round 7 (BL-182):** hulpbalk ~80 px (geen telefoonregel in de balk); HTML-mails zonder kale URL’s («Liever stoppen?», Opzeggen, Reviewlink); timer herzet ook op `livewire:morph.updated`.
 - **Profielbeheer UX round 6 (BL-181):** hulpbalk compacter (CTAs naast elkaar); HTML-toegangsmails «Bel mij terug» als `text-link` (≥44 px); review Klopt|Aanpassen in één rij; JS herzet help-timer na Livewire `screen`/`helpStuckMs`.
 

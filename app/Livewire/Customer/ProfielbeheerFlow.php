@@ -17,6 +17,7 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Services\AccessInstructionBuilder;
 use App\Domains\Profielbeheer\Services\StatusPresenter;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
 use App\Domains\Profielbeheer\Support\CalmHelpLinks;
 use App\Domains\Profielbeheer\Support\CaseTasks;
 use App\Domains\Profielbeheer\Support\DutchPhone;
@@ -62,6 +63,9 @@ final class ProfielbeheerFlow extends Component
     public array $editValues = [];
 
     public bool $termsAccepted = false;
+
+    /** Consent to create Google profile (geen_profiel only). */
+    public bool $agencyCreateConsent = false;
 
     public bool $helpOpen = false;
 
@@ -429,11 +433,31 @@ final class ProfielbeheerFlow extends Component
 
     public function confirmAgencyCreate(): void
     {
+        $this->recordCustomerTick();
         $case = $this->case();
-        $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
-        $fields['_agency_create_ok'] = true;
-        $case->confirmed_fields = $fields;
-        $case->save();
+        if ($case->profile_presence !== ProfilePresence::GeenProfiel) {
+            return;
+        }
+
+        if (! $this->agencyCreateConsent) {
+            $this->addError('agencyCreateConsent', AgencyCreateConsent::ERROR);
+            $this->dispatch('focus-agency-create-consent');
+
+            return;
+        }
+
+        if ($case->agency_create_consent_at === null) {
+            $case->agency_create_consent_at = now();
+            $case->agency_create_consent_text = AgencyCreateConsent::TEXT;
+            $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
+            $fields['_agency_create_ok'] = true;
+            $fields['_agency_create_consent_version'] = AgencyCreateConsent::VERSION;
+            $case->confirmed_fields = $fields;
+            $case->save();
+            CaseTasks::ensureCreateProfileTask($case->fresh() ?? $case);
+        }
+
+        $this->resetErrorBag('agencyCreateConsent');
         $this->enterScreen('access');
     }
 
