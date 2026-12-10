@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.47 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.48 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -16,6 +16,7 @@ Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / 
 | Profielbeheer UX-fix (#328) | todo | — | Na merge + verse pilots-codes: 390+1440 review/agreement/done/access — geen PROFIELBEHEER-label, geen TODO-shots, «Lukt het niet?», website niet dubbel, Gelukt zonder mailbelofte, «Uitleg van Google», ‘In behandeling’. |
 | Profielbeheer UX-hertest access + fresh (#328 follow-up) | todo | — | Na merge: `gh workflow run staging-profielbeheer-pilots.yml -f fresh=true`; codes in run-log/artifact; Jamie/De Kwast/MC/Bibalie vóór formulier; access 390+1440: claim-woorden, top Bel mij terug, De Kwast-stappen, help-labels 44px, ✓ Gekopieerd aria-live, Toevoegen-callback. Mail-previews Bearer `/internal/profielbeheer/mail-previews`. |
 | Profielbeheer UX round 3 (BL-178) | todo | — | Na merge + verse pilots: Jamie landt ná ja op foto’s (geen access/day0/2/5); Klopt dit? max 5 diensten + NL-telefoon + Overslaan lege blokken; Bijna klaar «factuur per mail» + «Ja, start mijn abonnement» (geen SEPA); access Uitnodigen/Bel mij terug; mail-previews HTML+TXT Bearer + Jamie toegang `present_send_skipped`; 390+1440. |
+| Profielbeheer UX round 6 (BL-181) | todo | — | Na merge 390+1440 (+390×520): hulpbalk open op review → «Klaar» zichtbaar boven balk + × sluit; onbekend na Weet ik niet → Gelukt zonder «Laat zien hoe»; toegang 180s-hulp; HTML-mail «Bel mij terug»; review Klopt|Aanpassen naast elkaar. |
 | Profielbeheer UX round 4 (BL-179) | todo | — | Na merge: «Lukt het niet?» dicht; belverzoek → Dagbord callbacks; onbekend-vraag; geen_profiel idle + create_profile; profile-created follow-up; De Kwast/MC/Bibalie access-previews; 5e pilot. |
 | Profielbeheer UX round 4 (BL-179) | todo | — | Na merge + verse pilots 390+1440: MC/Bibalie knop «Ja, start mijn abonnement»; Bibalie access zonder herhaling; MC 4 claim-stappen; mail-previews: je gegevens, Jamie-fotos zonder toegang-zin, bibalie/de-kwast-fotos, 1 nieuwe review, opzeg-URL zonder punt. |
 | Profielbeheer status.json Bearer (BL-176) | todo | — | Na merge: zonder Bearer 401; met token 200. Bevestig staging token SET (nooit printen). CLI `profielbeheer:status` blijft. |

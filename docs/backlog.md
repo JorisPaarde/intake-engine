@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.38 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.39 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -36,11 +36,12 @@ BL-030 en BL-035 t/m BL-042 zijn in één uitbreidende implementatie geleverd. H
 
 Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid en veilige stapsgewijze migratie. `done`/`dropped` staan zonder volgnummer.
 
-**Nummering:** … **BL-179** Profielbeheer UX round 4. **BL-180** Profielbeheer UX round 5. Nieuwe items starten bij BL-181.
+**Nummering:** … **BL-180** Profielbeheer UX round 5. **BL-181** Profielbeheer UX round 6. Nieuwe items starten bij BL-182.
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-180 | Profielbeheer UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail, plain URL | E5 | in_progress | high | 2026-12-10 · na BL-179 / hertoets 4 FAIL |
+| — | BL-181 | Profielbeheer UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij | E5 | in_progress | high | 2026-12-10 · na BL-180 / hertoets 5 FAIL |
+| — | BL-180 | Profielbeheer UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail, plain URL | E5 | done | high | 2026-12-10 · PR #332 · na BL-179 / hertoets 4 FAIL |
 | — | BL-179 | Profielbeheer UX round 4: help/belverzoek, onbekend, geen_profiel-taak, mails | E5 | done | high | 2026-12-10 · PR #331 · na BL-178 |
 | — | BL-178 | Profielbeheer UX round 3: diensten/Klopt, access-mails, agreement, Jamie access_status | E5 | done | high | 2026-12-10 · PR #330 · na BL-177 |
 | — | BL-177 | Profielbeheer: fresh pilots + Bibalie + access UX-hertest + mail-previews | E5 | done | high | 2026-12-10 · #328 follow-up · na BL-176 |
@@ -738,11 +739,16 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
 
+### BL-181 — Profielbeheer UX round 6
+
+- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-180 · **Aanleiding:** UX-hertoets 5 FAIL op PR #332
+- **Doel:** hulpbalk sluitknop + dynamische page-padding (`--help-bar-h`) + verbergen bij input-focus; onbekend zonder «Laat zien hoe» + wachtcopy; access-timer opnieuw 180 s na schermwissel; HTML «Bel mij terug»-link; review Klopt|Aanpassen naast elkaar.
+- **Acceptatie:** Pest UxRound6; mail-previews-r6; 390/1440 (+390×520) screenshots; CI groen → merge staging.
+
 ### BL-180 — Profielbeheer UX round 5
 
-- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-179 · **Aanleiding:** UX-hertoets 4 FAIL op PR #331
-- **Doel:** sticky hulpbalk in beeld (90/180 s, tick-reset, gezien pas na tik, terugkeer >10 min, geen timer op geen_profiel-toegang, 2e akkoordfout); «Weet ik niet» → review + `route_unknown`; wachttekst heeft/niet_geclaimd; routewissel-status + claim-mail; plain URL mails; pilots route-nee/claim-nee.
-- **Acceptatie:** Pest UxRound5/HelpPanel; lokale 390/1440-screenshots; CI groen → merge staging.
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #332 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-179 · **Aanleiding:** UX-hertoets 4 FAIL op PR #331
+- **Resultaat:** sticky hulpbalk (90/180 s, tick-reset, gezien pas na tik, terugkeer >10 min, geen timer op geen_profiel-toegang, 2e akkoordfout); «Weet ik niet» → review + `route_unknown`; wachttekst heeft/niet_geclaimd; routewissel-status + claim-mail; plain URL mails; pilots route-nee/claim-nee.
 
 ### BL-179 — Profielbeheer UX round 4
 

@@ -19,8 +19,7 @@ Zo doe je dat:
 
 Op die pagina kun je mijn e-mailadres met één tik kopiëren.
 
-Liever dat ik het met je doe? Bel mij terug:
-{{terugbel_url}}
+Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}})
 
 Of bel {{telefoon}}.
 

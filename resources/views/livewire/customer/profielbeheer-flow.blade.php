@@ -4,13 +4,11 @@
     data-screen="{{ $screen }}"
     data-help-open="{{ $helpOpen ? '1' : '0' }}"
     data-help-stuck-ms="{{ (int) $helpStuckMs }}"
-    @class([
-        'pb-48' => $helpOpen,
-    ])
 >
     @php
         $btnPrimary = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-base font-semibold text-[var(--tenant-on-primary)] disabled:cursor-not-allowed disabled:opacity-40';
-        $btnOutline = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
+        $btnOutline = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
+        $btnOutlineBlock = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
         $btnYes = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-sm font-semibold text-[var(--tenant-on-primary)]';
         $link = 'inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2';
     @endphp
@@ -47,8 +45,8 @@
             </p>
             <div class="mt-4 space-y-3">
                 <button type="button" wire:click="answerHasProfile" class="{{ $btnPrimary }}" data-testid="profile-yes">Ja</button>
-                <button type="button" wire:click="answerNoProfile" class="{{ $btnOutline }}" data-testid="profile-no">Nee</button>
-                <button type="button" wire:click="answerUnknownProfile" class="{{ $btnOutline }}" data-testid="profile-unknown">Weet ik niet</button>
+                <button type="button" wire:click="answerNoProfile" class="{{ $btnOutlineBlock }}" data-testid="profile-no">Nee</button>
+                <button type="button" wire:click="answerUnknownProfile" class="{{ $btnOutlineBlock }}" data-testid="profile-unknown">Weet ik niet</button>
             </div>
             @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
@@ -62,8 +60,8 @@
             </p>
             <div class="mt-4 space-y-3">
                 <button type="button" wire:click="answerClaimedYes" class="{{ $btnPrimary }}" data-testid="claimed-yes">Ja, ik beheer het</button>
-                <button type="button" wire:click="answerClaimedNo" class="{{ $btnOutline }}" data-testid="claimed-no">Nee, nog niet van mij</button>
-                <button type="button" wire:click="answerUnknownClaim" class="{{ $btnOutline }}" data-testid="claimed-unknown">Weet ik niet</button>
+                <button type="button" wire:click="answerClaimedNo" class="{{ $btnOutlineBlock }}" data-testid="claimed-no">Nee, nog niet van mij</button>
+                <button type="button" wire:click="answerUnknownClaim" class="{{ $btnOutlineBlock }}" data-testid="claimed-unknown">Weet ik niet</button>
             </div>
             @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
@@ -147,11 +145,13 @@
                                 </p>
                             @endif
 
-                            <div class="mt-3 flex flex-wrap gap-2">
+                            <div class="mt-3 flex flex-wrap items-center gap-2" data-testid="block-actions-{{ $block['id'] }}">
                                 @unless ($allEmpty)
                                     <button type="button" class="{{ $btnYes }}" wire:click="markBlockOk('{{ $block['id'] }}')" data-testid="ok-{{ $block['id'] }}">Klopt</button>
                                 @endunless
                                 <button type="button" class="{{ $allEmpty ? $btnYes : $btnOutline }}" wire:click="startEdit('{{ $block['id'] }}')" data-testid="edit-{{ $block['id'] }}">Aanpassen</button>
+                            </div>
+                            <div class="mt-1">
                                 <button type="button" class="{{ $link }}" wire:click="skipBlock('{{ $block['id'] }}')" data-testid="skip-{{ $block['id'] }}">Overslaan</button>
                             </div>
                         @endif
@@ -230,7 +230,7 @@
             </p>
             @if ($accessDone)
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
-            @else
+            @elseif ($case->profile_presence->value !== 'onbekend')
                 <button type="button" wire:click="openAccess" class="{{ $btnPrimary }} mt-4" data-testid="goto-access">Laat zien hoe</button>
             @endif
             @include('livewire.customer.partials.profielbeheer-calm-help')
@@ -248,6 +248,11 @@
         >
             <h1 class="text-xl font-bold tracking-tight">{{ $instructions['title'] }}</h1>
             <p class="mt-3 text-base leading-relaxed text-[#414b45]">{{ $instructions['intro'] }}</p>
+
+            @if ($case->profile_presence->value === 'onbekend')
+                @include('livewire.customer.partials.profielbeheer-calm-help')
+            @else
+
 
             @if (! empty($instructions['manager_role_note']))
                 <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="manager-role-note">{{ $instructions['manager_role_note'] }}</p>
@@ -378,6 +383,7 @@
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
             @endif
             @include('livewire.customer.partials.profielbeheer-calm-help')
+            @endif
         </section>
     @endif
 
@@ -422,45 +428,123 @@
 @script
 <script>
     let helpTimer = null;
+    let helpBarObserver = null;
+
+    const readStuckMs = () => {
+        const root = document.querySelector('[data-testid=profielbeheer-flow]');
+        const fromDom = Number(root?.getAttribute('data-help-stuck-ms') || 0);
+        if (fromDom > 0) {
+            return fromDom;
+        }
+        const fromWire = Number($wire.helpStuckMs || 0);
+
+        return fromWire > 0 ? fromWire : 90000;
+    };
 
     const startHelpTimer = () => {
         clearTimeout(helpTimer);
-        const ms = Number($wire.helpStuckMs || 90000);
+        const ms = readStuckMs();
         helpTimer = setTimeout(() => {
             $wire.openHelpFromTimer();
         }, ms);
     };
 
-    // Timer reset only (no Livewire call) so wire:click is never cancelled.
-    // «Gezien»/tick goes through Livewire actions (toggleHelp, answers, …).
+    const setHelpBarPadding = (heightPx) => {
+        const page = document.getElementById('profielbeheer-page');
+        if (! page) {
+            return;
+        }
+        page.style.setProperty('--help-bar-h', `${Math.max(0, Math.ceil(heightPx))}px`);
+    };
+
+    const helpBarVisible = (panel) => {
+        if (! panel) {
+            return false;
+        }
+        // position:fixed → offsetParent is often null; use computed style instead.
+        const style = window.getComputedStyle(panel);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+            return false;
+        }
+
+        return panel.getBoundingClientRect().height > 0;
+    };
+
+    const syncHelpBarObserver = () => {
+        if (helpBarObserver) {
+            helpBarObserver.disconnect();
+            helpBarObserver = null;
+        }
+        const panel = document.getElementById('profielbeheer-help-bar');
+        if (! helpBarVisible(panel)) {
+            setHelpBarPadding(0);
+
+            return;
+        }
+        setHelpBarPadding(panel.getBoundingClientRect().height);
+        helpBarObserver = new ResizeObserver(() => {
+            if (! helpBarVisible(panel)) {
+                setHelpBarPadding(0);
+
+                return;
+            }
+            setHelpBarPadding(panel.getBoundingClientRect().height);
+        });
+        helpBarObserver.observe(panel);
+    };
+
     const onCustomerTick = () => {
         startHelpTimer();
     };
 
     startHelpTimer();
+    syncHelpBarObserver();
+    document.addEventListener('alpine:initialized', () => {
+        queueMicrotask(() => {
+            requestAnimationFrame(() => syncHelpBarObserver());
+        });
+    });
     document.addEventListener('pointerdown', onCustomerTick);
     document.addEventListener('keydown', onCustomerTick);
 
     $wire.$watch('helpOpen', (open) => {
-        if (open) {
-            queueMicrotask(() => {
-                const panel = document.querySelector('[data-testid=help-panel]');
-                if (panel) {
-                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
+        // Wait for Livewire morph to insert/remove the fixed bar before measuring.
+        queueMicrotask(() => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    syncHelpBarObserver();
+                    if (open) {
+                        const panel = document.querySelector('[data-testid=help-panel]');
+                        if (panel) {
+                            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    }
+                });
             });
-        }
+        });
     });
 
+    document.addEventListener('livewire:morph.updated', () => {
+        queueMicrotask(() => syncHelpBarObserver());
+    });
+
+    // Re-arm after Livewire morph so access gets 180s (not the previous screen's 90s).
     $wire.$watch('helpStuckMs', () => {
-        startHelpTimer();
+        queueMicrotask(() => startHelpTimer());
     });
 
     $wire.$watch('screen', () => {
-        startHelpTimer();
+        queueMicrotask(() => {
+            requestAnimationFrame(() => {
+                startHelpTimer();
+                syncHelpBarObserver();
+            });
+        });
     });
 
-    // Soft poll on access without cancelling wire:click (Livewire poll can drop concurrent actions).
+    document.addEventListener('focusin', () => queueMicrotask(syncHelpBarObserver));
+    document.addEventListener('focusout', () => queueMicrotask(syncHelpBarObserver));
+
     let accessPoll = null;
     const syncAccessPoll = () => {
         if (accessPoll) {
