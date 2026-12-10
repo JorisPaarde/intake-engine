@@ -40,7 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-178 | Profielbeheer UX round 3: diensten/Klopt, access-mails, agreement, Jamie access_status | E5 | done | high | 2026-12-10 · na BL-177 |
+| — | BL-178 | Profielbeheer UX round 3: diensten/Klopt, access-mails, agreement, Jamie access_status | E5 | done | high | 2026-12-10 · PR #330 · na BL-177 |
 | — | BL-177 | Profielbeheer: fresh pilots + Bibalie + access UX-hertest + mail-previews | E5 | done | high | 2026-12-10 · #328 follow-up · na BL-176 |
 | — | BL-176 | Profielbeheer status.json: Bearer verplicht (geen publieke bedrijfs-PII) | E5 | done | high | 2026-12-10 · PR #328 · na BL-175 · zelfde token als import |
 | — | BL-175 | Profielbeheer-keten: mail+brief entry, feitenblad-import, Klopt dit?/toegang/foto’s, trial per klant | E1/E5/E7 | done | high | 2026-12-10 · entry brief\|mail · `profielbeheer:import` + internal POST · zie `docs/profielbeheer.md` |
@@ -738,7 +738,7 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-178 — Profielbeheer UX round 3
 
-- **Status:** done · **Datum:** 2026-12-10 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-177
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #330 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-177
 - **Resultaat:** Klopt dit? toont max 5 schone diensten + NL-telefoon (`CustomerFacingText`); geen apart «geen website»-scherm; Bijna klaar CTA «Ja, start mijn abonnement» + zin «Je krijgt elke maand een factuur per mail» (geen SEPA/incasso); access-mails/uitleg = uitnodigen-beheerder (default `invite_manager`); mail CTA 44px + «Groet, Joris»; HTML+TXT previews via `/p/{code}`; `AccessMailGate` skip op case-data (`manager_confirmed` / `gbp.received`); Jamie-pilot `access_status` sinds 2026-11-29 → access-stap + day0/2/5 overgeslagen. Pest AccessUx/MailPreview/TrialMonths/FactSheet. Zie `docs/profielbeheer.md`.
 
 ### BL-177 — Profielbeheer fresh pilots + access UX-hertest + mail-previews
