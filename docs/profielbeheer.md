@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.13 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.14 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: BL-175 + BL-177–BL-183 (UX round 8/8b/8c: geen_profiel toestemmingsvinkje + verificatievideo; Beheerder-only). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
@@ -28,7 +28,7 @@ Status: BL-175 + BL-177–BL-183 (UX round 8/8b/8c: geen_profiel toestemmingsvin
 
 Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:extract-compare`.
 
-**Staging-pilots:** Jamie, De Kwast, MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee** (`fresh=true`). Skip van access-mails alleen op case-data.
+**Staging-pilots:** Jamie, De Kwast, **De Kwast klaar** (`de_kwast_klaar` → videoscherm), MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee** (`fresh=true`). Skip van access-mails alleen op case-data.
 
 ## Route-logica (Places → presence)
 

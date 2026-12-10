@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Staging Profielbeheer pilot `de_kwast_klaar`:** persona `de-kwast-klaar` (geen_profiel + consent + profile-created, geen mail); workflow schrijft key `de_kwast_klaar` met `?stap=toegang` voor het videoscherm.
 - **Profielbeheer UX round 8 (BL-183):** geen_profiel verplicht toestemmingsvinkje (`agency_create_consent_at`/`agency_create_consent_text`); verificatievideo-uitleg op scherm + profile-created-mail; Pest UxRound8.
 - **Profielbeheer UX round 7 (BL-182):** klant nodigt Joris uit als Beheerder (niet eigenaar); geen_profiel → klant wordt eigenaar, Joris blijft beheerder; Dagbord «… en eigendom overdragen aan de klant»; Pest UxRound7.
 - **Profielbeheer UX round 6 (BL-181):** hulpbalk-sluitknop (× «Hulp sluiten»), dynamische page-padding via `--help-bar-h` + ResizeObserver, balk verborgen bij input-focus; onbekend-bevestiging zonder «Laat zien hoe» («Ik zoek uit hoe jouw Google-profiel ervoor staat…»); access-wachtcopy; Pest UxRound6 (access-timer 180 s).
