@@ -9,13 +9,10 @@ use App\Domains\Profielbeheer\Enums\VerificationStatus;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 
 /**
- * Stap-voor-stap uitleg voor «Laat zien hoe» (UX C + hertest 10 dec 2026).
+ * Stap-voor-stap uitleg voor «Laat zien hoe» (UX hertest 2, 10 dec 2026).
  *
- * Bron Google Help NL (10 dec 2026): ‘Meer’, ‘Instellingen voor bedrijfsprofiel’,
- * ‘Mensen en toegang’, ‘Toevoegen’, ‘Toegang’, ‘Beheerder’, ‘Uitnodigen’, ‘In behandeling’,
- * ‘Geverifieerd worden’, ‘Dit bedrijf claimen’, ‘Nu beheren’.
- * Claim/aanmaken: support.google.com/business/answer/2911778
- * Beheerder toevoegen: support.google.com/business/answer/3403100
+ * Geclaimd profiel: eigenaar nodigt uit via Mensen en toegang → Toevoegen → Uitnodigen
+ * (Google Help NL answer/3403100). Geen «Goedkeuren» tot Joris dat in Google ziet.
  *
  * @phpstan-type InstructionBlock array{title: string, body: string, steps: list<string>}
  * @phpstan-type ScreenshotAsset array{key: string, label: string, asset_url: string|null}
@@ -35,8 +32,8 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
  *   manager_email: string,
  *   help_url: string,
  *   help_label: string,
- *   toevoegen_help_url: string,
- *   toevoegen_help_label: string,
+ *   toevoegen_help_url: string|null,
+ *   toevoegen_help_label: string|null,
  *   show_create_consent: bool,
  *   create_consent_label: string|null
  * }
@@ -77,18 +74,30 @@ final class AccessInstructionBuilder
     {
         $manualSteps = $this->manualManagerSteps($managerEmail);
         $managerNote = 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.';
+        $base = [
+            'presence' => ProfilePresence::HeeftProfiel->value,
+            'title' => 'Geef mij toegang als beheerder',
+            'intro' => 'Je hebt je wachtwoord niet nodig voor mij. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.',
+            'manager_role_note' => $managerNote,
+            'show_top_callback' => true,
+            'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
+            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
+            'verification_note' => $this->verificationNoteFor($case),
+            'screenshots' => $this->visibleScreenshots([]),
+            'manager_email' => $managerEmail,
+            'help_url' => self::HELP_ADD_MANAGER,
+            'help_label' => 'Zo voeg je iemand toe',
+            // Eén keer: niet opnieuw onder «Zie je Toevoegen niet?»
+            'toevoegen_help_url' => null,
+            'toevoegen_help_label' => null,
+            'show_create_consent' => false,
+            'create_consent_label' => null,
+        ];
 
-        // Default: ik vraag toegang; klant keurt ‘Goedkeuren’ in Google-mail.
-        // Fallback: zelf ‘Beheerder’ toevoegen (Google Help-woorden letterlijk).
+        // request_access blijft ondersteund, maar default/primary = zelf uitnodigen (Google Help).
         if ($route === 'request_access') {
-            return [
-                'presence' => ProfilePresence::HeeftProfiel->value,
+            return array_merge($base, [
                 'route' => $route,
-                'title' => 'Geef mij toegang als beheerder',
-                'intro' => 'Je hebt je wachtwoord niet nodig voor mij. Jij blijft eigenaar.',
-                'manager_role_note' => $managerNote,
-                'show_top_callback' => false,
-                'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
                 'primary' => [
                     'title' => 'Je krijgt een mail van Google',
                     'body' => 'Tik daarin op ‘Goedkeuren’. Daarna zie je mij staan onder je mensen.',
@@ -99,44 +108,18 @@ final class AccessInstructionBuilder
                     'body' => 'Volg deze stappen op je telefoon of computer.',
                     'steps' => $manualSteps,
                 ],
-                'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
-                'verification_note' => $this->verificationNoteFor($case),
-                'screenshots' => $this->visibleScreenshots([]),
-                'manager_email' => $managerEmail,
-                'help_url' => self::HELP_ADD_MANAGER,
-                'help_label' => 'Zo voeg je iemand toe',
-                'toevoegen_help_url' => self::HELP_ADD_MANAGER,
-                'toevoegen_help_label' => 'Zo voeg je iemand toe',
-                'show_create_consent' => false,
-                'create_consent_label' => null,
-            ];
+            ]);
         }
 
-        return [
-            'presence' => ProfilePresence::HeeftProfiel->value,
-            'route' => $route,
-            'title' => 'Geef mij toegang als beheerder',
-            'intro' => 'Je hebt je wachtwoord niet nodig voor mij. Jij blijft eigenaar.',
-            'manager_role_note' => $managerNote,
-            'show_top_callback' => false,
-            'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
+        return array_merge($base, [
+            'route' => $route === 'invite_manager' ? 'invite_manager' : $route,
             'primary' => [
                 'title' => 'Zo nodig je mij uit als beheerder',
                 'body' => 'Volg deze stappen. Jij blijft eigenaar.',
                 'steps' => $manualSteps,
             ],
             'fallback' => null,
-            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
-            'verification_note' => $this->verificationNoteFor($case),
-            'screenshots' => $this->visibleScreenshots([]),
-            'manager_email' => $managerEmail,
-            'help_url' => self::HELP_ADD_MANAGER,
-            'help_label' => 'Zo voeg je iemand toe',
-            'toevoegen_help_url' => self::HELP_ADD_MANAGER,
-            'toevoegen_help_label' => 'Zo voeg je iemand toe',
-            'show_create_consent' => false,
-            'create_consent_label' => null,
-        ];
+        ]);
     }
 
     /**
@@ -156,16 +139,15 @@ final class AccessInstructionBuilder
                 'title' => 'Zo claim je je profiel',
                 'body' => 'Google vraagt je één keer te bevestigen dat het jouw bedrijf is.',
                 'steps' => [
-                    'Zoek je bedrijfsnaam in Google of Google Maps en open je bedrijfsprofiel.',
+                    'Open Google Maps op je telefoon.',
                     'Open Google Maps en zoek je bedrijfsnaam. Tik op Dit bedrijf claimen en dan op Nu beheren. (In de Maps-app: tik eerst op Over.)',
                     'Kies hoe Google je bedrijf wil bevestigen, bijvoorbeeld per sms, e-mail, video of briefkaart.',
-                    'Na verificatie: Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
+                    'Als je bedrijf van jou is, tik je op Meer en dan op Instellingen voor bedrijfsprofiel.',
                     'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’. Vul '.$managerEmail.' in, kies bij ‘Toegang’: ‘Beheerder’, tik op ‘Uitnodigen’.',
                 ],
             ],
             'fallback' => null,
             'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
-            // Verificatie staat al in stap 3 — niet dubbel tonen.
             'verification_note' => null,
             'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
@@ -200,7 +182,7 @@ final class AccessInstructionBuilder
             'title' => 'Nieuw profiel met jou als eigenaar',
             'intro' => 'Je hebt nog geen Bedrijfsprofiel op Google. Ik maak het aan. Jij wordt eigenaar en bevestigt dat het jouw bedrijf is. Daarna houd ik je profiel bij als beheerder.',
             'manager_role_note' => 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.',
-            'show_top_callback' => false,
+            'show_top_callback' => true,
             'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
             'primary' => [
                 'title' => 'Wat jij doet',
@@ -209,7 +191,6 @@ final class AccessInstructionBuilder
             ],
             'fallback' => null,
             'success' => 'Gelukt als jij eigenaar bent en ik als beheerder onder ‘Mensen en toegang’ sta.',
-            // Verificatie staat in stap 2 — niet dubbel.
             'verification_note' => null,
             'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
@@ -223,8 +204,6 @@ final class AccessInstructionBuilder
     }
 
     /**
-     * Vijf handmatige stappen (Google Help-woorden letterlijk, met aanhalingstekens).
-     *
      * @return list<string>
      */
     private function manualManagerSteps(string $managerEmail): array
@@ -248,8 +227,6 @@ final class AccessInstructionBuilder
     }
 
     /**
-     * Alleen assets met een echte URL mogen in de UI. TODO/placeholders → weglaten.
-     *
      * @param  list<ScreenshotAsset>  $assets
      * @return list<ScreenshotAsset>
      */

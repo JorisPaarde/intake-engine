@@ -5,20 +5,18 @@ declare(strict_types=1);
 namespace App\Domains\Profielbeheer\Support;
 
 /**
- * Dry-run renderer for jpwebcreation-scripts Profielbeheer mail templates.
- * No send flow — only {{placeholders}} and {{#if}} blocks.
+ * Dry-run renderer for Profielbeheer mail templates. No send.
  */
 final class MailTemplateRenderer
 {
     /**
      * @param  array<string, mixed>  $data
-     * @return array{meta: array<string, string>, body: string, subject: string|null, html: string}
+     * @return array{meta: array<string, string>, body: string, subject: string|null, html: string, plain: string}
      */
     public function render(string $rawTemplate, array $data): array
     {
         [$meta, $body] = $this->parseMailFile($rawTemplate);
         $merged = $this->mergeDefaults($data);
-        // Meta-velden (button_label/url) mogen ook in de body als placeholder voorkomen.
         if (isset($meta['button_label'])) {
             $merged['button_label'] = $this->fillText($meta['button_label'], $merged);
         }
@@ -30,20 +28,12 @@ final class MailTemplateRenderer
         $buttonLabel = isset($merged['button_label']) ? (string) $merged['button_label'] : null;
         $buttonUrl = isset($merged['button_url']) ? (string) $merged['button_url'] : null;
 
-        $html = $this->toHtmlPreview(
-            subject: $subject,
-            body: $filledBody,
-            buttonLabel: $buttonLabel,
-            buttonUrl: $buttonUrl,
-            id: $meta['id'] ?? null,
-            exampleNote: is_string($merged['_example_note'] ?? null) ? (string) $merged['_example_note'] : null,
-        );
-
         return [
             'meta' => $meta,
             'body' => $filledBody,
             'subject' => $subject,
-            'html' => $html,
+            'html' => $this->toHtmlPreview($subject, $filledBody, $buttonLabel, $buttonUrl, $meta['id'] ?? null, is_string($merged['_example_note'] ?? null) ? (string) $merged['_example_note'] : null),
+            'plain' => $this->toPlainPreview($subject, $filledBody, $buttonLabel, $buttonUrl),
         ];
     }
 
@@ -204,34 +194,44 @@ final class MailTemplateRenderer
         $safeSubject = e($subject ?? '(geen onderwerp)');
         $paragraphs = preg_split("/\n{2,}/", trim($body)) ?: [];
         $parts = [];
+        $primaryUsed = false;
         foreach ($paragraphs as $p) {
+            $trimmed = trim($p);
+            // Primary CTA paragraph: only [Label](url) → button once
+            if (
+                ! $primaryUsed
+                && $buttonLabel !== null
+                && $buttonUrl !== null
+                && preg_match('/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/u', $trimmed, $m) === 1
+                && $m[1] === $buttonLabel
+            ) {
+                $parts[] = '<p><a class="btn" href="'.e($m[2]).'">'.e($m[1]).'</a></p>';
+                $primaryUsed = true;
+
+                continue;
+            }
+
             $lines = array_map(
                 static fn (string $line): string => e($line),
                 explode("\n", $p),
             );
             $html = implode('<br>', $lines);
-            // Simple markdown-ish links [label](url)
             $html = (string) preg_replace(
                 '/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/',
-                '<a href="$2">$1</a>',
+                '<a class="text-link" href="$2">$1</a>',
                 $html,
             );
             $parts[] = '<p>'.$html.'</p>';
         }
-        $joined = implode("\n", $parts);
-        if (
-            $buttonLabel !== null
-            && $buttonUrl !== null
-            && $buttonUrl !== ''
-            && ! str_contains($joined, e($buttonUrl))
-        ) {
-            $parts[] = '<p><a class="btn" href="'.e($buttonUrl).'">'.e($buttonLabel).'</a></p>';
+
+        if (! $primaryUsed && $buttonLabel !== null && $buttonUrl !== null && $buttonUrl !== '') {
+            array_unshift($parts, '<p><a class="btn" href="'.e($buttonUrl).'">'.e($buttonLabel).'</a></p>');
         }
+
         $note = $exampleNote !== null
             ? '<p class="note">'.e($exampleNote).' Geen live verzending.</p>'
             : '<p class="note">Voorbeeldweergave. Geen live verzending.</p>';
         $idLine = $id !== null ? '<p class="meta">template: '.e($id).'</p>' : '';
-
         $bodyHtml = implode("\n", $parts);
 
         return <<<HTML
@@ -246,8 +246,9 @@ body{font-family:Georgia,serif;line-height:1.5;max-width:40rem;margin:1.5rem aut
 .meta,.note{font-family:system-ui,sans-serif;font-size:.85rem;color:#5e6862}
 .card{background:#fff;border:1px solid #dde2da;border-radius:12px;padding:1.25rem}
 h1{font-size:1.15rem;margin:0 0 .75rem}
-.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 1rem;background:#18201d;color:#fff;text-decoration:none;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
-a{color:#1f6b4a}
+.btn{display:block;box-sizing:border-box;width:100%;min-height:44px;line-height:44px;padding:0 1rem;background:#1f6b4a;color:#fff!important;text-decoration:none;border-radius:10px;font-family:system-ui,sans-serif;font-size:1rem;font-weight:600;text-align:center}
+@media (min-width:768px){.btn{display:inline-block;width:auto;min-width:12rem}}
+a.text-link{color:#1f6b4a;font-size:1rem}
 </style>
 </head>
 <body>
@@ -260,5 +261,46 @@ a{color:#1f6b4a}
 </body>
 </html>
 HTML;
+    }
+
+    private function toPlainPreview(
+        ?string $subject,
+        string $body,
+        ?string $buttonLabel,
+        ?string $buttonUrl,
+    ): string {
+        $lines = [];
+        if ($subject !== null && $subject !== '') {
+            $lines[] = 'Onderwerp: '.$subject;
+            $lines[] = '';
+        }
+
+        $plainBody = preg_replace_callback(
+            '/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/',
+            static function (array $m) use ($buttonLabel): string {
+                $label = $m[1];
+                $url = $m[2];
+                if ($buttonLabel !== null && $label === $buttonLabel) {
+                    return $label.":\n".$url;
+                }
+
+                return $label.":\n".$url;
+            },
+            $body,
+        ) ?? $body;
+
+        $lines[] = trim($plainBody);
+        if (
+            $buttonLabel !== null
+            && $buttonUrl !== null
+            && $buttonUrl !== ''
+            && ! str_contains($plainBody, $buttonUrl)
+        ) {
+            $lines[] = '';
+            $lines[] = $buttonLabel.':';
+            $lines[] = $buttonUrl;
+        }
+
+        return implode("\n", $lines)."\n";
     }
 }

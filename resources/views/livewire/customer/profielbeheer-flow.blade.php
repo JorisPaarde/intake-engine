@@ -9,7 +9,7 @@
     @php
         $btnPrimary = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-base font-semibold text-[var(--tenant-on-primary)] disabled:cursor-not-allowed disabled:opacity-40';
         $btnOutline = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
-        $btnFilled = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[#18201d] px-4 text-sm font-semibold text-white';
+        $btnYes = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-sm font-semibold text-[var(--tenant-on-primary)]';
         $link = 'inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2';
     @endphp
 
@@ -25,26 +25,10 @@
         </section>
     @endif
 
-    @if ($screen === 'no_website')
-        <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-no-website">
-            <h1 class="text-xl font-bold tracking-tight">Vertel kort wat je doet</h1>
-            <p class="mt-2 text-sm text-[#5e6862]">Alles mag je overslaan. Ik vul het later aan.</p>
-            <label class="mt-4 block text-sm font-medium" for="servicesText">Wat je doet</label>
-            <textarea id="servicesText" rows="3" wire:model="servicesText" class="mt-1 block w-full rounded-xl border-[#dde2da] shadow-sm" data-testid="services-text"></textarea>
-            <label class="mt-3 block text-sm font-medium" for="workAreaText">Waar je werkt</label>
-            <input id="workAreaText" type="text" wire:model="workAreaText" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm">
-            <label class="mt-3 block text-sm font-medium" for="specialitiesText">Specialiteiten (mag leeg)</label>
-            <input id="specialitiesText" type="text" wire:model="specialitiesText" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm">
-            <button type="button" wire:click="saveNoWebsite" class="{{ $btnPrimary }} mt-4" data-testid="save-no-website">Verder</button>
-            <button type="button" wire:click="skipNoWebsite" class="{{ $link }} mt-2" data-testid="skip-no-website">Overslaan, dat vul ik later aan</button>
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
-        </section>
-    @endif
-
     @if ($screen === 'review')
         <section data-testid="screen-review">
             <h1 class="text-xl font-bold tracking-tight">Klopt dit?</h1>
-            <p class="mt-2 text-sm text-[#5e6862]">Dit heb ik gevonden. Tik per blok op Klopt of Aanpassen.</p>
+            <p class="mt-2 text-sm text-[#5e6862]">Dit heb ik gevonden. Tik per blok op Klopt, Aanpassen of Overslaan.</p>
 
             @error('blocks')
                 <p class="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-[#d7c48a] bg-[#fff8e1] px-3 text-sm text-[#3d3420]" role="alert" data-testid="review-error">
@@ -55,9 +39,14 @@
 
             <div class="mt-4 space-y-3">
                 @foreach ($blocks as $block)
+                    @php
+                        $decision = $blockDecisions[$block['id']] ?? $block['decision'] ?? null;
+                        $allEmpty = (bool) ($block['all_empty'] ?? false);
+                        $title = $allEmpty ? 'Niet gevonden' : $block['title'];
+                    @endphp
                     <article class="rounded-2xl border border-[#dde2da] bg-white p-4 shadow-sm" data-testid="block-{{ $block['id'] }}" wire:key="block-{{ $block['id'] }}">
                         <div class="flex items-start justify-between gap-3">
-                            <h2 class="text-base font-semibold">{{ $block['title'] }}</h2>
+                            <h2 class="text-base font-semibold">{{ $title }}</h2>
                             <span class="shrink-0 text-xs text-[#5e6862]">{{ $block['source_label'] }}</span>
                         </div>
 
@@ -66,7 +55,11 @@
                                 @foreach ($block['fields'] as $field)
                                     <div>
                                         <label class="text-sm text-[#5e6862]" for="edit-{{ $field['key'] }}">{{ $field['label'] }}</label>
-                                        <input id="edit-{{ $field['key'] }}" type="text" wire:model="editValues.{{ $field['key'] }}" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm">
+                                        @if (! empty($field['multiline']))
+                                            <textarea id="edit-{{ $field['key'] }}" rows="4" wire:model="editValues.{{ $field['key'] }}" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm"></textarea>
+                                        @else
+                                            <input id="edit-{{ $field['key'] }}" type="text" wire:model="editValues.{{ $field['key'] }}" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm">
+                                        @endif
                                         @if ($field['skippable'])
                                             <button type="button" class="{{ $link }} mt-1 text-xs" wire:click="$set('editValues.{{ $field['key'] }}', '')">Overslaan</button>
                                         @endif
@@ -81,7 +74,9 @@
                                         <dt class="text-xs text-[#5e6862]">{{ $field['label'] }}</dt>
                                         <dd class="text-sm font-medium {{ $field['empty'] ? 'text-[#5e6862]' : 'text-[#18201d]' }}">
                                             @if ($field['empty'])
-                                                Dit kon ik niet vinden. Vul het in, of sla het over.
+                                                {{ $field['empty_hint'] ?? 'Niet gevonden. Weet je het? Tik op Aanpassen. Anders tik je op Overslaan.' }}
+                                            @elseif (! empty($field['multiline']))
+                                                {!! nl2br(e($field['value'])) !!}
                                             @else
                                                 {{ $field['value'] }}
                                             @endif
@@ -90,13 +85,13 @@
                                 @endforeach
                             </dl>
 
-                            @if (($blockDecisions[$block['id']] ?? null) === 'ok' || ($blockDecisions[$block['id']] ?? null) === 'edited' || ($blockDecisions[$block['id']] ?? null) === 'skipped')
+                            @if ($decision === 'ok' || $decision === 'edited' || $decision === 'skipped')
                                 <p class="mt-3 flex min-h-11 items-center gap-2 text-sm font-medium text-[#1f6b4a]" data-testid="decision-{{ $block['id'] }}">
                                     <span aria-hidden="true">✓</span>
                                     <span>
-                                        @if (($blockDecisions[$block['id']] ?? null) === 'skipped')
+                                        @if ($decision === 'skipped')
                                             Overgeslagen
-                                        @elseif (($blockDecisions[$block['id']] ?? null) === 'edited')
+                                        @elseif ($decision === 'edited')
                                             Aangepast
                                         @else
                                             Klopt
@@ -106,12 +101,12 @@
                             @endif
 
                             <div class="mt-3 flex flex-wrap gap-2">
-                                <button type="button" class="{{ $btnFilled }}" wire:click="markBlockOk('{{ $block['id'] }}')" data-testid="ok-{{ $block['id'] }}">Klopt</button>
-                                <button type="button" class="{{ $btnOutline }}" wire:click="startEdit('{{ $block['id'] }}')" data-testid="edit-{{ $block['id'] }}">Aanpassen</button>
+                                @unless ($allEmpty)
+                                    <button type="button" class="{{ $btnYes }}" wire:click="markBlockOk('{{ $block['id'] }}')" data-testid="ok-{{ $block['id'] }}">Klopt</button>
+                                @endunless
+                                <button type="button" class="{{ $allEmpty ? $btnYes : $btnOutline }}" wire:click="startEdit('{{ $block['id'] }}')" data-testid="edit-{{ $block['id'] }}">Aanpassen</button>
+                                <button type="button" class="{{ $link }}" wire:click="skipBlock('{{ $block['id'] }}')" data-testid="skip-{{ $block['id'] }}">Overslaan</button>
                             </div>
-                            @if (collect($block['fields'])->contains(fn ($f) => $f['empty']))
-                                <button type="button" class="{{ $link }} mt-1" wire:click="skipBlock('{{ $block['id'] }}')" data-testid="skip-{{ $block['id'] }}">Overslaan</button>
-                            @endif
                         @endif
                     </article>
                 @endforeach
@@ -128,6 +123,9 @@
                 class="{{ $btnPrimary }} mt-5"
                 data-testid="review-ready"
             >Klaar</button>
+            @unless ($allDecided)
+                <p class="mt-2 text-sm text-[#5e6862]" data-testid="review-ready-hint">Tik eerst bij elk blok op Klopt, Aanpassen of Overslaan.</p>
+            @endunless
             <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
@@ -137,15 +135,15 @@
             <h1 class="text-xl font-bold tracking-tight">Bijna klaar</h1>
             @if ($termsOnly)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-terms-only">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @elseif ($hasTrial)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-trial">
-                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt dan elke maand een factuur. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
+                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt dan elke maand een factuur per mail. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
                 </p>
             @else
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-no-trial">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @endif
             <label class="mt-4 flex min-h-11 items-start gap-3 text-sm">
@@ -153,11 +151,12 @@
                 <span>Ik ga akkoord met de <a href="{{ $termsUrl }}" target="_blank" rel="noopener" class="underline">algemene voorwaarden</a>.</span>
             </label>
             @error('termsAccepted')
-                <p class="mt-2 text-sm text-[#8a1f1f]" role="alert">{{ $message }}</p>
+                <p class="mt-2 flex min-h-11 items-center gap-2 text-sm text-[#8a1f1f]" role="alert" data-testid="terms-error">
+                    <span aria-hidden="true">!</span>
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
-            @if ($termsOnly)
-                <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Klopt, ga verder</button>
-            @elseif ($hasTrial)
+            @if ($hasTrial && ! $termsOnly)
                 <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">
                     @if ($trialMonths === 2)
                         Ja, start mijn twee gratis maanden
@@ -168,7 +167,7 @@
                     @endif
                 </button>
             @else
-                <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Ja, ik doe mee</button>
+                <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Ja, start mijn abonnement</button>
             @endif
             <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
@@ -178,9 +177,13 @@
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-done">
             <h1 class="text-xl font-bold tracking-tight">Gelukt, bedankt</h1>
             <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="done-copy">
-                Ik heb je gegevens. De volgende stap is mij toegang geven tot je Google-profiel.
+                {{ $doneCopy }}
             </p>
-            <button type="button" wire:click="openAccess" class="{{ $btnPrimary }} mt-4" data-testid="goto-access">Laat zien hoe</button>
+            @if ($accessDone)
+                <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
+            @else
+                <button type="button" wire:click="openAccess" class="{{ $btnPrimary }} mt-4" data-testid="goto-access">Laat zien hoe</button>
+            @endif
             <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
@@ -190,7 +193,7 @@
             class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm"
             data-testid="screen-access"
             id="toegang"
-            x-data="{ copiedFlash: '', copiedTimer: null }"
+            x-data="{ copiedFlash: '', copiedTimer: null, fallbackOpen: false }"
         >
             <h1 class="text-xl font-bold tracking-tight">{{ $instructions['title'] }}</h1>
             <p class="mt-3 text-base leading-relaxed text-[#414b45]">{{ $instructions['intro'] }}</p>
@@ -199,21 +202,19 @@
                 <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="manager-role-note">{{ $instructions['manager_role_note'] }}</p>
             @endif
 
-            @if (! empty($instructions['show_top_callback']))
-                <div class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-top-callback">
-                    <p class="text-base font-semibold text-[#18201d]">Liever dat ik het met je doe?</p>
-                    <button
-                        type="button"
-                        wire:click="toggleCallback"
-                        class="{{ $btnOutline }} mt-3 w-full sm:w-auto"
-                        data-testid="bel-mij-terug-top"
-                    >Bel mij terug</button>
-                    <p class="mt-2 text-base text-[#414b45]">
-                        of bel direct:
-                        <a href="tel:{{ $phoneTel }}" class="font-semibold text-[var(--tenant-primary)] underline underline-offset-2" data-testid="access-top-phone">{{ $phone }}</a>
-                    </p>
-                </div>
-            @endif
+            <div class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-top-callback">
+                <p class="text-base font-semibold text-[#18201d]">Liever dat ik het met je doe?</p>
+                <button
+                    type="button"
+                    wire:click="toggleCallback"
+                    class="{{ $btnOutline }} mt-3 min-h-11 w-full sm:w-auto"
+                    data-testid="bel-mij-terug-top"
+                >Bel mij terug</button>
+                <p class="mt-2 text-base text-[#414b45]">
+                    of bel direct:
+                    <a href="tel:{{ $phoneTel }}" class="inline-flex min-h-11 items-center font-semibold text-[var(--tenant-primary)] underline underline-offset-2" data-testid="access-top-phone">{{ $phone }}</a>
+                </p>
+            </div>
 
             @if (! empty($instructions['show_create_consent']))
                 <button
@@ -237,7 +238,12 @@
             </div>
 
             @if ($instructions['fallback'])
-                <details class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-fallback">
+                <details
+                    class="mt-4 rounded-xl border border-[#dde2da] p-4"
+                    data-testid="access-fallback"
+                    x-bind:open="fallbackOpen"
+                    x-on:toggle="fallbackOpen = $el.open"
+                >
                     <summary class="min-h-11 cursor-pointer text-base font-semibold">{{ $instructions['fallback']['title'] }}</summary>
                     <ol class="mt-3 list-decimal space-y-2 pl-5 text-base">
                         @foreach ($instructions['fallback']['steps'] as $step)
@@ -247,12 +253,12 @@
                     <button
                         type="button"
                         class="{{ $btnOutline }} mt-3"
-                        x-on:click="
+                        x-on:click.stop="
                             navigator.clipboard.writeText(@js($managerEmail));
                             copiedFlash = '✓ Gekopieerd: ' + @js($managerEmail);
                             clearTimeout(copiedTimer);
                             copiedTimer = setTimeout(() => copiedFlash = '', 3000);
-                            $wire.copyManagerEmail()
+                            fallbackOpen = true;
                         "
                         data-testid="copy-manager-email"
                     >Kopieer e-mailadres</button>
@@ -275,7 +281,6 @@
                         copiedFlash = '✓ Gekopieerd: ' + @js($managerEmail);
                         clearTimeout(copiedTimer);
                         copiedTimer = setTimeout(() => copiedFlash = '', 3000);
-                        $wire.copyManagerEmail()
                     "
                     data-testid="copy-manager-email"
                 >Kopieer e-mailadres</button>

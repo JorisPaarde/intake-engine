@@ -9,20 +9,22 @@ body{font-family:Georgia,serif;line-height:1.5;max-width:40rem;margin:1.5rem aut
 .meta,.note{font-family:system-ui,sans-serif;font-size:.85rem;color:#5e6862}
 .card{background:#fff;border:1px solid #dde2da;border-radius:12px;padding:1.25rem}
 h1{font-size:1.15rem;margin:0 0 .75rem}
-.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 1rem;background:#18201d;color:#fff;text-decoration:none;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
-a{color:#1f6b4a}
+.btn{display:block;box-sizing:border-box;width:100%;min-height:44px;line-height:44px;padding:0 1rem;background:#1f6b4a;color:#fff!important;text-decoration:none;border-radius:10px;font-family:system-ui,sans-serif;font-size:1rem;font-weight:600;text-align:center}
+@media (min-width:768px){.btn{display:inline-block;width:auto;min-width:12rem}}
+a.text-link{color:#1f6b4a;font-size:1rem}
 </style>
 </head>
 <body>
 <p class="note">Voorbeeld Schildersbedrijf De Kwast (geen trial). Geen live verzending.</p>
-<p class="meta">template: toegang-dag5-invitation</p>
+<p class="meta">template: toegang-dag5</p>
 <div class="card">
 <h1>Nog één ding: geef me toegang tot je Google-profiel</h1>
 <p>Hoi Mark,</p>
-<p>Ik zie dat je nog geen toegang hebt gegeven. Geen probleem, bel me gerust: 06 21 22 88 84.</p>
-<p><a href="https://staging.intake-engine.nl/profielbeheer/VOORBEELD-KWAST#toegang">Laat zien hoe</a></p>
-<p>Liever dat ik je bel? Tik hier: https://staging.intake-engine.nl/profielbeheer/VOORBEELD-KWAST#terugbellen</p>
-<p>Groet,</p>
+<p>Ik zie dat ik nog geen toegang heb. Geen probleem, bel me gerust: 06 21 22 88 84.</p>
+<p>Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.</p>
+<p><a class="btn" href="https://staging.intake-engine.nl/p/VOORBEELD-KWAST?stap=toegang">Laat zien hoe</a></p>
+<p>Liever dat ik het met je doe? <a class="text-link" href="https://staging.intake-engine.nl/p/VOORBEELD-KWAST#terugbellen">Bel mij terug</a>.</p>
+<p>Groet,<br>Joris</p>
 </div>
 </body>
 </html>

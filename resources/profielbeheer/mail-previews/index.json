@@ -1,105 +1,133 @@
 {
-    "generated_at": "2026-12-10T11:29:54+01:00",
-    "source": "jpwebcreation-scripts templates/profielbeheer (branch cursor/profielbeheer-ad68), mirrored under resources/profielbeheer/mail-templates/",
-    "note": "Dry-run HTML only. No send flow in intake-engine. Bearer PROFIELBEHEER_INTERNAL_TOKEN required for staging URLs (never log the token).",
+    "generated_at": "2026-12-10T11:55:08+01:00",
+    "source": "resources/profielbeheer/mail-templates/ (mirror jpwebcreation-scripts + UX round 3 copy)",
+    "note": "Dry-run HTML+TXT. No send. Bearer required on staging. Plain URLs use /p/{code} (no \"profielbeheer\" path segment). AccessMailGate::shouldSend(case) = false wanneer access_status.manager_confirmed of gbp.received true is.",
     "previews": [
         {
-            "name": "jamie-aanbod.html",
+            "name": "jamie-aanbod",
             "template": "mail/aanbod.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-aanbod.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-aanbod.html"
+            "path_html": "resources/profielbeheer/mail-previews/jamie-aanbod.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-aanbod.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-aanbod.html",
+            "send_note": null
         },
         {
-            "name": "de-kwast-aanbod.html",
+            "name": "de-kwast-aanbod",
             "template": "mail/aanbod.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-aanbod.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-aanbod.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-aanbod.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-aanbod.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-aanbod.html",
+            "send_note": null
         },
         {
-            "name": "de-kwast-start-brief.html",
+            "name": "de-kwast-start-brief",
             "template": "mail/start-brief.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-start-brief.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-start-brief.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-start-brief.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-start-brief.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-start-brief.html",
+            "send_note": null
         },
         {
-            "name": "jamie-toegang.html",
+            "name": "jamie-toegang",
+            "template": "mail/toegang.txt",
+            "status": "present_send_skipped",
+            "path_html": "resources/profielbeheer/mail-previews/jamie-toegang.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang.html",
+            "send_note": "Access mails worden niet verstuurd als case-data access al gedaan heeft (manager_confirmed of gbp.received)."
+        },
+        {
+            "name": "de-kwast-toegang",
             "template": "mail/toegang.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-toegang.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang.html",
+            "send_note": null
         },
         {
-            "name": "de-kwast-toegang.html",
-            "template": "mail/toegang.txt",
-            "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang.html"
+            "name": "jamie-toegang-dag2",
+            "template": "reminders/toegang-dag2.txt",
+            "status": "present_send_skipped",
+            "path_html": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag2.html",
+            "send_note": "Access mails worden niet verstuurd als case-data access al gedaan heeft (manager_confirmed of gbp.received)."
         },
         {
-            "name": "jamie-toegang-dag2.html",
-            "template": "reminders/toegang-dag2-request-access.txt",
-            "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag2.html"
-        },
-        {
-            "name": "de-kwast-toegang-dag2.html",
+            "name": "de-kwast-toegang-dag2",
             "template": "reminders/toegang-dag2.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag2.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag2.html",
+            "send_note": null
         },
         {
-            "name": "jamie-toegang-dag5.html",
-            "template": "reminders/toegang-dag5-request-access.txt",
-            "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag5.html"
+            "name": "jamie-toegang-dag5",
+            "template": "reminders/toegang-dag5.txt",
+            "status": "present_send_skipped",
+            "path_html": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag5.html",
+            "send_note": "Access mails worden niet verstuurd als case-data access al gedaan heeft (manager_confirmed of gbp.received)."
         },
         {
-            "name": "de-kwast-toegang-dag5.html",
+            "name": "de-kwast-toegang-dag5",
             "template": "reminders/toegang-dag5.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag5.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag5.html",
+            "send_note": null
         },
         {
-            "name": "jamie-maandelijks.html",
+            "name": "jamie-maandelijks",
             "template": "mail/maandelijks.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-maandelijks.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-maandelijks.html"
+            "path_html": "resources/profielbeheer/mail-previews/jamie-maandelijks.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-maandelijks.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-maandelijks.html",
+            "send_note": null
         },
         {
-            "name": "de-kwast-maandelijks.html",
+            "name": "de-kwast-maandelijks",
             "template": "mail/maandelijks.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-maandelijks.html"
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-maandelijks.html",
+            "send_note": null
         },
         {
-            "name": "jamie-fotos.html",
+            "name": "jamie-fotos",
             "template": "mail/fotos.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-fotos.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-fotos.html"
+            "path_html": "resources/profielbeheer/mail-previews/jamie-fotos.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-fotos.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-fotos.html",
+            "send_note": null
         },
         {
-            "name": "jamie-einde-proef.html",
+            "name": "jamie-einde-proef",
             "template": "mail/einde-proef.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-einde-proef.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef.html"
+            "path_html": "resources/profielbeheer/mail-previews/jamie-einde-proef.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-einde-proef.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef.html",
+            "send_note": null
         },
         {
-            "name": "jamie-einde-proef-bedankt.html",
+            "name": "jamie-einde-proef-bedankt",
             "template": "mail/einde-proef-bedankt.txt",
             "status": "present",
-            "path": "resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html",
-            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html"
+            "path_html": "resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html",
+            "path_txt": "resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html",
+            "send_note": null
         }
     ],
     "missing": []

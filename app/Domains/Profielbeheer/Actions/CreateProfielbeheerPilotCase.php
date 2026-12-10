@@ -65,6 +65,11 @@ final class CreateProfielbeheerPilotCase
                 $prefill['kvk'] = $definition['kvk_number'];
             }
 
+            /** @var array<string, mixed>|null $accessStatus */
+            $accessStatus = is_array($definition['access_status'] ?? null)
+                ? $definition['access_status']
+                : null;
+
             $case = ProfielbeheerCase::query()->create([
                 'intake_id' => $intake->id,
                 'code' => ProfielbeheerCase::generateCode(),
@@ -79,10 +84,11 @@ final class CreateProfielbeheerPilotCase
                 'is_claimed' => $definition['is_claimed'] ?? null,
                 'verification_status' => VerificationStatus::Unknown,
                 'access_route' => $presence === ProfilePresence::HeeftProfiel
-                    ? (string) config('profielbeheer.default_access_route', 'request_access')
+                    ? (string) config('profielbeheer.default_access_route', 'invite_manager')
                     : null,
                 'trial_months' => $resolvedTrial,
                 'confirmed_fields' => $prefill,
+                'access_status' => $accessStatus,
             ]);
 
             $this->applyProfilePresence->handle(
@@ -90,6 +96,12 @@ final class CreateProfielbeheerPilotCase
                 $presence,
                 is_bool($definition['is_claimed'] ?? null) ? $definition['is_claimed'] : null,
             );
+
+            // applyProfilePresence overschrijft access_route; access_status uit persona behouden.
+            if ($accessStatus !== null) {
+                $case->access_status = $accessStatus;
+                $case->save();
+            }
 
             $fixtureSlug = (string) ($definition['fixture_slug'] ?? '');
             if ($fixtureSlug !== '') {

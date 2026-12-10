@@ -17,3 +17,4 @@ Wil je doorgaan? Dan is het {{prijs_maand_excl}} per maand {{btw}}, je zegt per 
 Liever stoppen? [Zeg hier op]({{opzeg_url}}). Dat kan altijd, zonder gedoe.
 
 Groet,
+Joris

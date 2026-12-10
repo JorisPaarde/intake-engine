@@ -6,15 +6,11 @@ button_url: {{uitleg_url}}
 ---
 Hoi {{voornaam}},
 
-Bedankt voor je ja. Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord.
-
-Je krijgt (of kreeg) een mail van Google. Tik daarin op Goedkeuren. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
-
-Kom je er niet uit? Open dan de korte uitleg met stappen:
+Bedankt voor je ja. Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
 
 [{{button_label}}]({{uitleg_url}})
 
-Liever dat ik je bel? Tik hier: {{terugbel_url}}
-Of bel me op {{telefoon}}.
+Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
 
 Groet,
+Joris

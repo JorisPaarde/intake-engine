@@ -9,3 +9,4 @@ Bedankt. Vanaf {{factuur_start}} krijg je elke maand een factuur van {{prijs_maa
 Ik houd je profiel bij. Zeggen per maand op kan altijd via [deze link]({{opzeg_url}}).
 
 Groet,
+Joris

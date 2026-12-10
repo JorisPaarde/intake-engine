@@ -18,3 +18,4 @@ Je reviewlink om naar klanten te sturen: {{review_link}}
 Opzeggen? [Zeg hier op]({{opzeg_url}}). Dat kan per maand.
 
 Groet,
+Joris

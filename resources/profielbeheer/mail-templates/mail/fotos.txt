@@ -15,3 +15,4 @@ Stuur ongeveer 4 foto's, voor elk bericht één. Het liefst scherp, van een klus
 Zit je op een computer? [Foto's uploaden]({{upload_url}})
 
 Groet,
+Joris
