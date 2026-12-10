@@ -1,0 +1,18 @@
+---
+id: toegang-heeft-profiel-dag5
+subject: Nog even: nodig mij uit als beheerder
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Ik zie dat ik nog geen toegang heb. Geen probleem, bel me gerust: {{telefoon}}.
+
+Nodig mij uit als beheerder via Mensen en toegang. Vul {{info_email}} in en kies ‘Beheerder’.
+
+[{{button_label}}]({{uitleg_url}})
+
+Of [bel mij terug]({{terugbel_url}}).
+
+Groet,
+Joris

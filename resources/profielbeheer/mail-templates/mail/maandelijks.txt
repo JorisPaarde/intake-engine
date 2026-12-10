@@ -10,12 +10,15 @@ Je profiel in {{maand}}
 
 {{#if keer_gevonden}}{{keer_gevonden}} keer gevonden
 {{/if}}{{#if keer_gebeld}}{{keer_gebeld}} keer gebeld
-{{/if}}{{#if nieuwe_reviews}}{{nieuwe_reviews}} nieuwe reviews
+{{/if}}{{#if nieuwe_reviews_regel}}{{nieuwe_reviews_regel}}
 {{/if}}
 [{{button_label}}]({{cta_url}})
 
-Je reviewlink om naar klanten te sturen: {{review_link}}
-Opzeggen? [Zeg hier op]({{opzeg_url}}). Dat kan per maand.
+Je reviewlink om naar klanten te sturen:
+{{review_link}}
+
+Opzeggen? Dat kan per maand:
+{{opzeg_url}}
 
 Groet,
 Joris

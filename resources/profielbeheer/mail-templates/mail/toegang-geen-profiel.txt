@@ -1,0 +1,20 @@
+---
+id: toegang-geen-profiel
+subject: Ik maak je Google-profiel voor je aan
+button_label: Bekijk wat er gebeurt
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Bedankt voor je ja. Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder. Jij hoeft daar nu niets voor te doen.
+
+Dit kun je verwachten:
+1. Je krijgt een uitnodiging van Google. Tik dan op Accepteren.
+2. Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.
+
+[{{button_label}}]({{uitleg_url}})
+
+Heb je vragen? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+
+Groet,
+Joris

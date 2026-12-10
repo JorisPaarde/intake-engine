@@ -1,10 +1,8 @@
-Onderwerp: Nog één ding: geef me toegang tot je Google-profiel
+Onderwerp: Accepteer je uitnodiging van Google
 
 Hoi Mark,
 
-Gisteren stuurde ik je een mail over toegang. Hier is hij nog een keer.
-
-Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
+Je Google-profiel staat klaar. Heb je de uitnodiging van Google al geaccepteerd? Tik op Accepteren, dan kan ik verder.
 
 Laat zien hoe:
 https://staging.intake-engine.nl/p/VOORBEELD-KWAST?stap=toegang

@@ -41,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             '__e2e__/*',
             'embed/*',
-            'internal/profielbeheer/import',
+            'internal/profielbeheer/*',
         ]);
 
         // Log Laravel-produced 5xx (incl. abort(503)) and abrupt PHP endings.

@@ -13,6 +13,10 @@ use Illuminate\Support\Carbon;
  */
 final class ConfirmProfielbeheerTerms
 {
+    public function __construct(
+        private readonly EnsureCreateProfileTask $ensureCreateProfileTask,
+    ) {}
+
     public function handle(ProfielbeheerCase $case, ?Carbon $at = null): ProfielbeheerCase
     {
         $case->terms_confirmed_at = $at ?? now();
@@ -22,6 +26,6 @@ final class ConfirmProfielbeheerTerms
         }
         $case->save();
 
-        return $case->fresh() ?? $case;
+        return $this->ensureCreateProfileTask->handle($case->fresh() ?? $case);
     }
 }

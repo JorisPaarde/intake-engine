@@ -16,11 +16,12 @@ final class ApplyProfielbeheerProfilePresence
         $case->is_claimed = match ($presence) {
             ProfilePresence::HeeftProfiel => $isClaimed ?? true,
             ProfilePresence::NietGeclaimd => false,
-            ProfilePresence::GeenProfiel => null,
+            ProfilePresence::GeenProfiel, ProfilePresence::Onbekend => null,
         };
         $case->access_route = $case->defaultAccessRoute();
         $case->verification_status = match ($presence) {
             ProfilePresence::GeenProfiel => VerificationStatus::NotNeeded,
+            ProfilePresence::Onbekend => VerificationStatus::Unknown,
             ProfilePresence::NietGeclaimd => VerificationStatus::WaitingClient,
             ProfilePresence::HeeftProfiel => $case->is_claimed
                 ? VerificationStatus::Verified

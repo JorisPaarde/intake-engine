@@ -1,0 +1,16 @@
+---
+id: toegang-geen-profiel-dag2
+subject: Accepteer je uitnodiging van Google
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Je Google-profiel staat klaar. Heb je de uitnodiging van Google al geaccepteerd? Tik op Accepteren, dan kan ik verder.
+
+[{{button_label}}]({{uitleg_url}})
+
+Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+
+Groet,
+Joris

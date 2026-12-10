@@ -1,0 +1,18 @@
+---
+id: toegang-niet-geclaimd-dag5
+subject: Nog even: claim je Google-profiel
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Ik zie dat je profiel nog niet geclaimd is. Geen probleem, bel me gerust: {{telefoon}}.
+
+Claim eerst je profiel, daarna nodig je mij uit als beheerder met {{info_email}}.
+
+[{{button_label}}]({{uitleg_url}})
+
+Of [bel mij terug]({{terugbel_url}}).
+
+Groet,
+Joris

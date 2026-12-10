@@ -1,0 +1,18 @@
+---
+id: toegang-profiel-klaar
+subject: Je Google-profiel staat klaar
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Je Google-profiel staat klaar. Je hebt een uitnodiging van Google gekregen: tik op Accepteren.
+
+Daarna kan ik je profiel bijhouden. Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post. Ik help je daarbij.
+
+[{{button_label}}]({{uitleg_url}})
+
+Heb je hulp nodig? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+
+Groet,
+Joris

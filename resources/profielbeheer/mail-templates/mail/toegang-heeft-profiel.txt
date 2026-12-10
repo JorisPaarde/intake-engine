@@ -1,0 +1,25 @@
+---
+id: toegang-heeft-profiel
+subject: Nog één ding: nodig mij uit als beheerder
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Bedankt voor je ja. Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
+
+Zo doe je dat:
+1. Log in met het Google-account waarmee je je bedrijf beheert.
+2. Open je bedrijfsprofiel.
+3. Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.
+4. Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’.
+5. Vul {{info_email}} in, kies bij ‘Toegang’: ‘Beheerder’, en tik op ‘Uitnodigen’.
+
+[{{button_label}}]({{uitleg_url}})
+
+Op die pagina kun je mijn e-mailadres met één tik kopiëren.
+
+Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+
+Groet,
+Joris

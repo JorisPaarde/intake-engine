@@ -1,12 +1,12 @@
 SEND: SKIPPED (access step already done)
 
-Onderwerp: Nog één ding: geef me toegang tot je Google-profiel
+Onderwerp: Nog één ding: nodig mij uit als beheerder
 
 Hoi Jamie,
 
 Gisteren stuurde ik je een mail over toegang. Hier is hij nog een keer.
 
-Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.
+Nodig mij uit als beheerder via Mensen en toegang. Vul info@jpwebcreation.nl in en kies ‘Beheerder’.
 
 Laat zien hoe:
 https://staging.intake-engine.nl/p/VOORBEELD-JAMIE?stap=toegang

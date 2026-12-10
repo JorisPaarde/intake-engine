@@ -1,0 +1,18 @@
+---
+id: toegang-geen-profiel-dag5
+subject: Nog even: accepteer je uitnodiging van Google
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Ik zie dat de uitnodiging nog niet is geaccepteerd. Geen probleem, bel me gerust: {{telefoon}}.
+
+Tik in de mail van Google op Accepteren. Daarna houd ik je profiel bij.
+
+[{{button_label}}]({{uitleg_url}})
+
+Of [bel mij terug]({{terugbel_url}}).
+
+Groet,
+Joris

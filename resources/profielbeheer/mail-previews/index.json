@@ -1,7 +1,7 @@
 {
-    "generated_at": "2026-12-10T11:55:08+01:00",
-    "source": "resources/profielbeheer/mail-templates/ (mirror jpwebcreation-scripts + UX round 3 copy)",
-    "note": "Dry-run HTML+TXT. No send. Bearer required on staging. Plain URLs use /p/{code} (no \"profielbeheer\" path segment). AccessMailGate::shouldSend(case) = false wanneer access_status.manager_confirmed of gbp.received true is.",
+    "generated_at": "2026-12-10T12:37:01+01:00",
+    "source": "resources/profielbeheer/mail-templates/",
+    "note": "Dry-run HTML+TXT. No send. Bearer required. Plain URLs use /p/{code}. AccessMailGate: onbekend=geen mail; geen_profiel day2/5 pas n\u00e1 profile-created; Jamie skip via access_status.",
     "previews": [
         {
             "name": "jamie-aanbod",
@@ -32,7 +32,7 @@
         },
         {
             "name": "jamie-toegang",
-            "template": "mail/toegang.txt",
+            "template": "mail/toegang-heeft-profiel.txt",
             "status": "present_send_skipped",
             "path_html": "resources/profielbeheer/mail-previews/jamie-toegang.html",
             "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang.txt",
@@ -40,8 +40,26 @@
             "send_note": "Access mails worden niet verstuurd als case-data access al gedaan heeft (manager_confirmed of gbp.received)."
         },
         {
+            "name": "bibalie-toegang",
+            "template": "mail/toegang-heeft-profiel.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/bibalie-toegang.html",
+            "path_txt": "resources/profielbeheer/mail-previews/bibalie-toegang.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/bibalie-toegang.html",
+            "send_note": null
+        },
+        {
+            "name": "mc-van-galen-toegang",
+            "template": "mail/toegang-niet-geclaimd.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/mc-van-galen-toegang.html",
+            "path_txt": "resources/profielbeheer/mail-previews/mc-van-galen-toegang.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/mc-van-galen-toegang.html",
+            "send_note": null
+        },
+        {
             "name": "de-kwast-toegang",
-            "template": "mail/toegang.txt",
+            "template": "mail/toegang-geen-profiel.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang.txt",
@@ -49,8 +67,17 @@
             "send_note": null
         },
         {
+            "name": "de-kwast-toegang-profiel-klaar",
+            "template": "mail/toegang-profiel-klaar.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang-profiel-klaar.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang-profiel-klaar.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-profiel-klaar.html",
+            "send_note": null
+        },
+        {
             "name": "jamie-toegang-dag2",
-            "template": "reminders/toegang-dag2.txt",
+            "template": "reminders/toegang-heeft-profiel-dag2.txt",
             "status": "present_send_skipped",
             "path_html": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.html",
             "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.txt",
@@ -59,7 +86,7 @@
         },
         {
             "name": "de-kwast-toegang-dag2",
-            "template": "reminders/toegang-dag2.txt",
+            "template": "reminders/toegang-geen-profiel-dag2.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.txt",
@@ -68,7 +95,7 @@
         },
         {
             "name": "jamie-toegang-dag5",
-            "template": "reminders/toegang-dag5.txt",
+            "template": "reminders/toegang-heeft-profiel-dag5.txt",
             "status": "present_send_skipped",
             "path_html": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.html",
             "path_txt": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.txt",
@@ -77,7 +104,7 @@
         },
         {
             "name": "de-kwast-toegang-dag5",
-            "template": "reminders/toegang-dag5.txt",
+            "template": "reminders/toegang-geen-profiel-dag5.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.txt",
@@ -109,6 +136,24 @@
             "path_html": "resources/profielbeheer/mail-previews/jamie-fotos.html",
             "path_txt": "resources/profielbeheer/mail-previews/jamie-fotos.txt",
             "staging_url": "/internal/profielbeheer/mail-previews/jamie-fotos.html",
+            "send_note": null
+        },
+        {
+            "name": "de-kwast-fotos",
+            "template": "mail/fotos.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-fotos.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-fotos.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-fotos.html",
+            "send_note": null
+        },
+        {
+            "name": "bibalie-fotos",
+            "template": "mail/fotos.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/bibalie-fotos.html",
+            "path_txt": "resources/profielbeheer/mail-previews/bibalie-fotos.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/bibalie-fotos.html",
             "send_note": null
         },
         {

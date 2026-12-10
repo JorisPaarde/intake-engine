@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Profielbeheer\Services;
 
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\CaseTasks;
+use App\Domains\Profielbeheer\Support\HelpPanel;
 use App\Domains\Profielbeheer\Support\NextStepResolver;
 use App\Domains\Profielbeheer\Support\ProfielbeheerFindings;
 
@@ -61,6 +63,12 @@ final class StatusPresenter
             'has_search_console' => $case->has_search_console,
             'has_analytics' => $case->has_analytics,
             'callback_requested_at' => $case->callback_requested_at?->toIso8601String(),
+            'callback' => HelpPanel::callbackLine($case),
+            'open_callbacks' => ($callback = HelpPanel::callbackLine($case)) !== null ? [$callback] : [],
+            'open_tasks' => array_map(
+                static fn (array $task): array => CaseTasks::dagbordRow($case, $task),
+                CaseTasks::open($case),
+            ),
             'customer_url' => $case->customerUrl(),
             'access_step_url' => $case->accessStepUrl(),
             'access_status' => $case->accessStatusMap(),
