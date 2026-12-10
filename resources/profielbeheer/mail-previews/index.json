@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-10T11:55:08+01:00",
+    "generated_at": "2026-12-10T12:26:40+01:00",
     "source": "resources/profielbeheer/mail-templates/ (mirror jpwebcreation-scripts + UX round 3 copy)",
     "note": "Dry-run HTML+TXT. No send. Bearer required on staging. Plain URLs use /p/{code} (no \"profielbeheer\" path segment). AccessMailGate::shouldSend(case) = false wanneer access_status.manager_confirmed of gbp.received true is.",
     "previews": [
@@ -109,6 +109,24 @@
             "path_html": "resources/profielbeheer/mail-previews/jamie-fotos.html",
             "path_txt": "resources/profielbeheer/mail-previews/jamie-fotos.txt",
             "staging_url": "/internal/profielbeheer/mail-previews/jamie-fotos.html",
+            "send_note": null
+        },
+        {
+            "name": "de-kwast-fotos",
+            "template": "mail/fotos.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/de-kwast-fotos.html",
+            "path_txt": "resources/profielbeheer/mail-previews/de-kwast-fotos.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-fotos.html",
+            "send_note": null
+        },
+        {
+            "name": "bibalie-fotos",
+            "template": "mail/fotos.txt",
+            "status": "present",
+            "path_html": "resources/profielbeheer/mail-previews/bibalie-fotos.html",
+            "path_txt": "resources/profielbeheer/mail-previews/bibalie-fotos.txt",
+            "staging_url": "/internal/profielbeheer/mail-previews/bibalie-fotos.html",
             "send_note": null
         },
         {

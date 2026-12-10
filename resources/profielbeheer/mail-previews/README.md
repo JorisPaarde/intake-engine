@@ -16,6 +16,8 @@ HTML + plain text. URLs via `/p/{code}`. Geen live verzending.
 | jamie-maandelijks | present | `resources/profielbeheer/mail-previews/jamie-maandelijks.html` | `resources/profielbeheer/mail-previews/jamie-maandelijks.txt` |
 | de-kwast-maandelijks | present | `resources/profielbeheer/mail-previews/de-kwast-maandelijks.html` | `resources/profielbeheer/mail-previews/de-kwast-maandelijks.txt` |
 | jamie-fotos | present | `resources/profielbeheer/mail-previews/jamie-fotos.html` | `resources/profielbeheer/mail-previews/jamie-fotos.txt` |
+| de-kwast-fotos | present | `resources/profielbeheer/mail-previews/de-kwast-fotos.html` | `resources/profielbeheer/mail-previews/de-kwast-fotos.txt` |
+| bibalie-fotos | present | `resources/profielbeheer/mail-previews/bibalie-fotos.html` | `resources/profielbeheer/mail-previews/bibalie-fotos.txt` |
 | jamie-einde-proef | present | `resources/profielbeheer/mail-previews/jamie-einde-proef.html` | `resources/profielbeheer/mail-previews/jamie-einde-proef.txt` |
 | jamie-einde-proef-bedankt | present | `resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html` | `resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.txt` |
 

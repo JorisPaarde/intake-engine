@@ -21,13 +21,34 @@ test('access instructies gebruiken manager-uitnodiging als primaire claimactie',
     expect($copy['route'])->toBe('invite_manager')
         ->and($copy['title'])->toContain('beheerder')
         ->and($copy['intro'])->toContain('nodigt mij uit als beheerder')
+        ->and($copy['intro'])->toContain('Een beheerder kan je profiel aanpassen')
+        ->and($copy['intro'])->not->toContain('Je hebt je wachtwoord niet nodig')
         ->and($copy['intro'])->not->toContain('Goedkeuren')
+        ->and($copy['manager_role_note'])->toBeNull()
         ->and($copy['primary']['steps'][0] ?? '')->toContain('Google-account')
         ->and(implode(' ', $copy['primary']['steps']))->toContain('Uitnodigen')
         ->and(implode(' ', $copy['primary']['steps']))->not->toContain('Goedkeuren')
         ->and($copy['show_top_callback'])->toBeTrue()
         ->and($copy['fallback'])->toBeNull()
         ->and($copy['toevoegen_help_url'])->toBeNull();
+});
+
+test('niet-geclaimd stappen zijn 4 en zonder dubbele open-maps', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'profile_presence' => ProfilePresence::NietGeclaimd,
+        'access_route' => 'claim_then_manager',
+    ]);
+
+    $copy = app(AccessInstructionBuilder::class)->forCase($case);
+    $steps = $copy['primary']['steps'];
+
+    expect($steps)->toHaveCount(4)
+        ->and($steps[0])->toContain('Dit bedrijf claimen')
+        ->and($steps[0])->toContain('Nu beheren')
+        ->and($steps[0])->not->toStartWith('Open Google Maps op je telefoon')
+        ->and($steps[2])->toContain('Heeft Google bevestigd')
+        ->and($steps[2])->toContain('Instellingen voor bedrijfsprofiel')
+        ->and($steps[3])->toContain('Uitnodigen');
 });
 
 test('niet-geclaimd en geen-profiel openen ook met bel mij terug bovenaan', function (ProfilePresence $presence, string $route) {

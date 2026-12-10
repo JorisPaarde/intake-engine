@@ -41,7 +41,7 @@ final class RenderMailPreviewsCommand extends Command
             'doorgaan_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-JAMIE',
             'opzeg_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-JAMIE#opzeggen',
             'telefoon_wa' => '31621228884',
-            'whatsapp_tekst' => 'Hoi Joris, hierbij foto\'s van een klus van Elderenbos Installatietechniek.',
+            'whatsapp_tekst' => 'Hoi Joris, hierbij foto\'s van een klus van Elderenbos Installatietechniek',
             'maand' => 'november',
             'keer_gevonden' => '1.240',
             'keer_gebeld' => '18',
@@ -51,6 +51,8 @@ final class RenderMailPreviewsCommand extends Command
             'samenvatting_werk' => 'vier berichten en twee reviewantwoorden',
             'factuur_start' => '1 februari',
             '_access_done' => true,
+            'no_access_step' => true,
+            'access_just_received' => false,
         ];
 
         $kwastBase = [
@@ -65,13 +67,33 @@ final class RenderMailPreviewsCommand extends Command
             'upload_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-KWAST?stap=fotos',
             'opzeg_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-KWAST#opzeggen',
             'telefoon_wa' => '31621228884',
-            'whatsapp_tekst' => 'Hoi Joris, hierbij foto\'s van een klus van Schildersbedrijf De Kwast.',
+            'whatsapp_tekst' => 'Hoi Joris, hierbij foto\'s van een klus van Schildersbedrijf De Kwast',
             'maand' => 'november',
             'keer_gevonden' => '420',
             'keer_gebeld' => '9',
             'nieuwe_reviews' => '1',
             'cta_label' => 'Stuur foto\'s voor volgende maand',
             'review_link' => 'https://g.page/r/voorbeeld-kwast-reviewlink',
+            '_access_done' => false,
+            'access_just_received' => true,
+            'no_access_step' => false,
+        ];
+
+        $bibalieBase = [
+            '_example' => true,
+            '_example_note' => 'Voorbeeld Bibalie (brief, geen trial).',
+            'voornaam' => 'Bibalie',
+            'jamie_openingsregel' => false,
+            'trial_months' => 0,
+            'formulier_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-BIBALIE',
+            'uitleg_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-BIBALIE?stap=toegang',
+            'terugbel_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-BIBALIE#terugbellen',
+            'upload_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-BIBALIE?stap=fotos',
+            'opzeg_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-BIBALIE#opzeggen',
+            'telefoon_wa' => '31621228884',
+            'whatsapp_tekst' => 'Hoi Joris, hierbij foto\'s van een klus van Bibalie.',
+            'access_just_received' => true,
+            'no_access_step' => false,
             '_access_done' => false,
         ];
 
@@ -89,6 +111,8 @@ final class RenderMailPreviewsCommand extends Command
             ['file' => 'mail/maandelijks.txt', 'out' => 'jamie-maandelijks', 'data' => $jamieBase],
             ['file' => 'mail/maandelijks.txt', 'out' => 'de-kwast-maandelijks', 'data' => $kwastBase],
             ['file' => 'mail/fotos.txt', 'out' => 'jamie-fotos', 'data' => $jamieBase],
+            ['file' => 'mail/fotos.txt', 'out' => 'de-kwast-fotos', 'data' => $kwastBase],
+            ['file' => 'mail/fotos.txt', 'out' => 'bibalie-fotos', 'data' => $bibalieBase],
             ['file' => 'mail/einde-proef.txt', 'out' => 'jamie-einde-proef', 'data' => $jamieBase],
             ['file' => 'mail/einde-proef-bedankt.txt', 'out' => 'jamie-einde-proef-bedankt', 'data' => $jamieBase],
         ];

@@ -156,9 +156,7 @@
                     <span>{{ $message }}</span>
                 </p>
             @enderror
-            @if ($termsOnly)
-                <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Klopt, ga verder</button>
-            @elseif ($hasTrial)
+            @if ($hasTrial && ! $termsOnly)
                 <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">
                     @if ($trialMonths === 2)
                         Ja, start mijn twee gratis maanden

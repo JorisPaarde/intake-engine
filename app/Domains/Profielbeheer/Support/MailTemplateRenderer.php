@@ -121,6 +121,31 @@ final class MailTemplateRenderer
             $out['cta_url'] = $out['whatsapp_url'];
         }
 
+        // Reviewregel: 1 nieuwe review / N nieuwe reviews (geen «1 nieuwe reviews»).
+        if (! isset($out['nieuwe_reviews_regel']) && isset($out['nieuwe_reviews'])) {
+            $raw = trim((string) $out['nieuwe_reviews']);
+            if ($raw !== '' && preg_match('/^\d+$/', $raw) === 1) {
+                $count = (int) $raw;
+                $out['nieuwe_reviews_regel'] = $count === 1
+                    ? '1 nieuwe review'
+                    : $count.' nieuwe reviews';
+            } elseif ($raw !== '') {
+                $out['nieuwe_reviews_regel'] = $raw;
+            }
+        }
+
+        $accessJustReceived = $this->truthy($out['access_just_received'] ?? false);
+        $noAccessStep = $this->truthy($out['no_access_step'] ?? false);
+        if (! $accessJustReceived && ! $noAccessStep) {
+            // Default: schilder/brief (toegang net binnen) tenzij expliciet no_access_step.
+            $accessJustReceived = true;
+        }
+        $out['access_just_received'] = $accessJustReceived;
+        $out['no_access_step'] = $noAccessStep && ! $accessJustReceived;
+        $out['fotos_subject'] ??= $accessJustReceived
+            ? 'Je toegang is binnen. Stuur me nu foto\'s van je werk'
+            : 'Stuur me foto\'s van je werk';
+
         return $out;
     }
 
@@ -221,6 +246,12 @@ final class MailTemplateRenderer
                 '<a class="text-link" href="$2">$1</a>',
                 $html,
             );
+            // Losse https-URL’s (eigen regel) ook klikbaar maken.
+            $html = (string) preg_replace(
+                '/(?<!["\'>])(https?:\/\/[^\s<]+)/',
+                '<a class="text-link" href="$1">$1</a>',
+                $html,
+            );
             $parts[] = '<p>'.$html.'</p>';
         }
 
@@ -248,7 +279,7 @@ body{font-family:Georgia,serif;line-height:1.5;max-width:40rem;margin:1.5rem aut
 h1{font-size:1.15rem;margin:0 0 .75rem}
 .btn{display:block;box-sizing:border-box;width:100%;min-height:44px;line-height:44px;padding:0 1rem;background:#1f6b4a;color:#fff!important;text-decoration:none;border-radius:10px;font-family:system-ui,sans-serif;font-size:1rem;font-weight:600;text-align:center}
 @media (min-width:768px){.btn{display:inline-block;width:auto;min-width:12rem}}
-a.text-link{color:#1f6b4a;font-size:1rem}
+a.text-link{display:inline-flex;align-items:center;min-height:44px;color:#1f6b4a;font-size:1rem;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -277,14 +308,8 @@ HTML;
 
         $plainBody = preg_replace_callback(
             '/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/',
-            static function (array $m) use ($buttonLabel): string {
-                $label = $m[1];
-                $url = $m[2];
-                if ($buttonLabel !== null && $label === $buttonLabel) {
-                    return $label.":\n".$url;
-                }
-
-                return $label.":\n".$url;
+            static function (array $m): string {
+                return $m[1].":\n".$m[2];
             },
             $body,
         ) ?? $body;

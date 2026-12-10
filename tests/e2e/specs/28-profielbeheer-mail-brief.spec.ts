@@ -68,7 +68,7 @@ test.describe('Profielbeheer mail + brief (BL-175)', () => {
     await page.getByTestId('review-ready').click();
     await expect(page.getByTestId('screen-agreement')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('screen-agreement')).toHaveAttribute('data-terms-only', '1');
-    await expect(page.getByTestId('accept-offer')).toHaveText('Klopt, ga verder');
+    await expect(page.getByTestId('accept-offer')).toHaveText('Ja, start mijn abonnement');
     await expect(page.getByText('factuur per mail')).toBeVisible();
     await expect(page.getByText('gratis', { exact: false })).toHaveCount(0);
     await page.screenshot({ path: path.join(shotDir, 'pb-e2e-mc-terms-only-390.png'), fullPage: true });

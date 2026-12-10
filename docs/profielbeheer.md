@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.5 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.6 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177 + BL-178 (UX round 3). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews.
+Status: BL-175 + BL-177–BL-179 (UX round 4). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews.
 
 ## Doel
 
@@ -41,13 +41,13 @@ Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `websit
 
 ## UX-schermen (klant)
 
-Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende of ontbrekende website → direct Klopt dit? (geen apart «geen website»-scherm). Klopt dit?: max 5 schone diensten, NL-telefoon, lege blokken als «Niet gevonden» + Overslaan; bronlabels twee woorden. → Bijna klaar (trial alleen bij `trial_months` > 0; knop «Ja, start mijn … gratis maanden» of «Ja, start mijn abonnement»; zin «Je krijgt elke maand een factuur per mail»; geen SEPA/incasso) → Gelukt (geen mailbelofte; bij access klaar → foto’s) → Laat zien hoe → Foto’s.
+Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende of ontbrekende website → direct Klopt dit? (geen apart «geen website»-scherm). Klopt dit?: max 5 schone diensten, NL-telefoon, lege blokken als «Niet gevonden» + Overslaan; bronlabels twee woorden. → Bijna klaar (trial alleen bij `trial_months` > 0; knop «Ja, start mijn … gratis maanden» of altijd «Ja, start mijn abonnement» voor brief/terms-only en zonder trial; zin «Je krijgt elke maand een factuur per mail»; geen SEPA/incasso) → Gelukt (geen mailbelofte; bij access klaar → foto’s) → Laat zien hoe → Foto’s.
 
-**Toegang (round 3):** default route bij bestaand profiel = `invite_manager` (Uitnodigen, geen «Goedkeuren» tot Joris dat in Google ziet). Bel mij terug bovenaan op alle presence-varianten; MC-stappen starten met Google Business Profile Manager-taal waar van toepassing; geen dubbele «Toevoegen»-help op `heeft_profiel`. `AccessMailGate` skip day0/2/5 wanneer `access_status.manager_confirmed` of `gbp.received` (of `_manager_confirmed`). Telefoon uit config (`PROFIELBEHEER_PHONE`).
+**Toegang (round 4):** default `invite_manager`. Bibalie/`heeft_profiel`: één intro zonder herhaling. MC/`niet_geclaimd`: 4 stappen (claim + beheerder), knoplabels met aanhalingstekens. `AccessMailGate` skip day0/2/5 op case-data. Telefoon uit config (`PROFIELBEHEER_PHONE`).
 
 ## Mail-previews
 
-Dry-run HTML+TXT uit mirrored templates (`resources/profielbeheer/mail-templates/`). Output: `resources/profielbeheer/mail-previews/*.{html,txt}` + `index.json`. CTA-knop 44px donkergroen; handtekening «Groet, Joris»; plain links via `/p/{code}` (geen padsegment «profielbeheer»). Jamie access-previews: status `present_send_skipped` wanneer access in case-data al klaar is. Geen inventie van ontbrekende send-flows; intake-engine verstuurt deze klantmails niet.
+Dry-run HTML+TXT (`resources/profielbeheer/mail-templates/` → `mail-previews/*.{html,txt}`). CTA 44px; text-links min. 44px; «Groet, Joris»; plain URL’s op eigen regel via `/p/{code}`. Aanbod: «Je tikt alleen aan of je gegevens kloppen.» Jamie-fotomail zonder toegang-zin; schilder/Bibalie-fotomail mét «Je toegang is binnen». Maandmail: «1 nieuwe review» / «N nieuwe reviews». Jamie access-previews: `present_send_skipped` bij access klaar. Geen live send.
 
 ## Status / volgende stap
 

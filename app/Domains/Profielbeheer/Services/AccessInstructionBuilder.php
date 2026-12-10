@@ -73,12 +73,12 @@ final class AccessInstructionBuilder
     private function heeftProfiel(ProfielbeheerCase $case, string $route, string $managerEmail): array
     {
         $manualSteps = $this->manualManagerSteps($managerEmail);
-        $managerNote = 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.';
         $base = [
             'presence' => ProfilePresence::HeeftProfiel->value,
             'title' => 'Geef mij toegang als beheerder',
-            'intro' => 'Je hebt je wachtwoord niet nodig voor mij. Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Jij blijft eigenaar en je kunt me er altijd weer afhalen.',
-            'manager_role_note' => $managerNote,
+            // Eén zin: geen herhaling van eigenaar/afhalen in een aparte alinea (UX round 4).
+            'intro' => 'Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en je kunt me er altijd weer afhalen.',
+            'manager_role_note' => null,
             'show_top_callback' => true,
             'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
             'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
@@ -115,7 +115,7 @@ final class AccessInstructionBuilder
             'route' => $route === 'invite_manager' ? 'invite_manager' : $route,
             'primary' => [
                 'title' => 'Zo nodig je mij uit als beheerder',
-                'body' => 'Volg deze stappen. Jij blijft eigenaar.',
+                'body' => 'Volg deze stappen.',
                 'steps' => $manualSteps,
             ],
             'fallback' => null,
@@ -139,11 +139,10 @@ final class AccessInstructionBuilder
                 'title' => 'Zo claim je je profiel',
                 'body' => 'Google vraagt je één keer te bevestigen dat het jouw bedrijf is.',
                 'steps' => [
-                    'Open Google Maps op je telefoon.',
-                    'Open Google Maps en zoek je bedrijfsnaam. Tik op Dit bedrijf claimen en dan op Nu beheren. (In de Maps-app: tik eerst op Over.)',
+                    'Open Google Maps en zoek je bedrijfsnaam. Tik op ‘Dit bedrijf claimen’ en dan op ‘Nu beheren’. (In de Maps-app: tik eerst op ‘Over’.)',
                     'Kies hoe Google je bedrijf wil bevestigen, bijvoorbeeld per sms, e-mail, video of briefkaart.',
-                    'Als je bedrijf van jou is, tik je op Meer en dan op Instellingen voor bedrijfsprofiel.',
-                    'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’. Vul '.$managerEmail.' in, kies bij ‘Toegang’: ‘Beheerder’, tik op ‘Uitnodigen’.',
+                    'Heeft Google bevestigd dat het jouw bedrijf is? Tik dan op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
+                    'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’. Vul '.$managerEmail.' in, kies bij ‘Toegang’: ‘Beheerder’ en tik op ‘Uitnodigen’.',
                 ],
             ],
             'fallback' => null,

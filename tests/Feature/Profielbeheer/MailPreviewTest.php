@@ -23,13 +23,16 @@ test('mail preview index en html eisen bearer en serveren jamie aanbod', functio
         ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
         ->assertSee('Jamie', false)
         ->assertSee('twee maanden', false)
+        ->assertSee('Je tikt alleen aan of je gegevens kloppen', false)
+        ->assertDontSee('mijn gegevens', false)
         ->assertDontSee('PROFIELBEHEER_INTERNAL_TOKEN', false);
 
     $this->withToken('test-internal-token-pb')
         ->get('/internal/profielbeheer/mail-previews/jamie-aanbod.txt')
         ->assertOk()
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-        ->assertSee('Jamie', false);
+        ->assertSee('Jamie', false)
+        ->assertSee('je gegevens kloppen', false);
 });
 
 test('jamie toegang-preview markeert send skipped wanneer access al klaar is', function () {
@@ -66,7 +69,8 @@ test('mail template renderer vult trial en no-trial aanbod', function () {
 
     expect($jamie['subject'])->toContain('twee maanden gratis')
         ->and($jamie['body'])->toContain('twee maanden')
-        ->and($jamie['body'])->toContain('reviewkaart')
+        ->and($jamie['body'])->toContain('Je tikt alleen aan of je gegevens kloppen')
+        ->and($jamie['body'])->not->toContain('mijn gegevens')
         ->and($jamie['html'])->toContain('class="btn"')
         ->and($jamie['html'])->toContain('min-height:44px')
         ->and($kwast['body'])->toContain('€79')
@@ -75,6 +79,68 @@ test('mail template renderer vult trial en no-trial aanbod', function () {
         ->and($kwast['html'])->toContain('Mark')
         ->and($kwast['plain'])->toContain('Groet,')
         ->and($kwast['plain'])->toContain('Joris');
+});
+
+test('fotomail jamie zonder toegang-zin en schilder met toegang-zin', function () {
+    $renderer = app(MailTemplateRenderer::class);
+    $raw = (string) file_get_contents(resource_path('profielbeheer/mail-templates/mail/fotos.txt'));
+
+    $jamie = $renderer->render($raw, [
+        'voornaam' => 'Jamie',
+        'no_access_step' => true,
+        'access_just_received' => false,
+        'upload_url' => 'https://example.test/p/jamie?stap=fotos',
+        'telefoon_wa' => '31621228884',
+        'whatsapp_tekst' => 'foto',
+    ]);
+    $schilder = $renderer->render($raw, [
+        'voornaam' => 'Mark',
+        'access_just_received' => true,
+        'upload_url' => 'https://example.test/p/kwast?stap=fotos',
+        'telefoon_wa' => '31621228884',
+        'whatsapp_tekst' => 'foto',
+    ]);
+
+    expect($jamie['subject'])->toBe('Stuur me foto\'s van je werk')
+        ->and($jamie['body'])->toContain('Bedankt voor je ja')
+        ->and($jamie['body'])->not->toContain('Je toegang is binnen')
+        ->and($jamie['plain'])->toContain("Foto's uploaden:")
+        ->and($jamie['plain'])->toContain('https://example.test/p/jamie?stap=fotos')
+        ->and(substr_count($jamie['plain'], 'Stuur ze via WhatsApp:'))->toBe(1)
+        ->and($schilder['subject'])->toContain('toegang is binnen')
+        ->and($schilder['body'])->toContain('Je toegang is binnen, bedankt')
+        ->and($schilder['body'])->not->toContain('gratis');
+});
+
+test('maandmail review enkelvoud en opzeg-url zonder punt', function () {
+    $renderer = app(MailTemplateRenderer::class);
+    $raw = (string) file_get_contents(resource_path('profielbeheer/mail-templates/mail/maandelijks.txt'));
+
+    $one = $renderer->render($raw, [
+        'voornaam' => 'Mark',
+        'maand' => 'november',
+        'nieuwe_reviews' => '1',
+        'cta_label' => 'Stuur foto\'s',
+        'cta_url' => 'https://wa.me/31621228884',
+        'review_link' => 'https://g.page/r/voorbeeld',
+        'opzeg_url' => 'https://example.test/p/x#opzeggen',
+    ]);
+    $two = $renderer->render($raw, [
+        'voornaam' => 'Jamie',
+        'maand' => 'november',
+        'nieuwe_reviews' => '2',
+        'cta_label' => 'Stuur foto\'s',
+        'cta_url' => 'https://wa.me/31621228884',
+        'review_link' => 'https://g.page/r/voorbeeld',
+        'opzeg_url' => 'https://example.test/p/x#opzeggen',
+    ]);
+
+    expect($one['body'])->toContain('1 nieuwe review')
+        ->and($one['body'])->not->toContain('1 nieuwe reviews')
+        ->and($two['body'])->toContain('2 nieuwe reviews')
+        ->and($one['plain'])->toContain("Opzeggen? Dat kan per maand:\nhttps://example.test/p/x#opzeggen")
+        ->and($one['plain'])->not->toContain('#opzeggen.')
+        ->and($one['html'])->toContain('min-height:44px');
 });
 
 test('committed mail preview html en txt bestanden bestaan', function () {
@@ -87,6 +153,8 @@ test('committed mail preview html en txt bestanden bestaan', function () {
         'jamie-toegang-dag5',
         'jamie-maandelijks',
         'jamie-fotos',
+        'de-kwast-fotos',
+        'bibalie-fotos',
         'jamie-einde-proef',
         'de-kwast-toegang-dag2',
         'de-kwast-maandelijks',
