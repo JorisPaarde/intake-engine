@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.39 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.40 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -40,7 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | in_progress | high | 2026-12-10 · na BL-181 / besluit Joris + hertoets 6 |
+| — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
 | — | BL-181 | Profielbeheer UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij | E5 | done | high | 2026-12-10 · PR #333 · na BL-180 / hertoets 5 FAIL |
 | — | BL-180 | Profielbeheer UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail, plain URL | E5 | done | high | 2026-12-10 · PR #332 · na BL-179 / hertoets 4 FAIL |
 | — | BL-179 | Profielbeheer UX round 4: help/belverzoek, onbekend, geen_profiel-taak, mails | E5 | done | high | 2026-12-10 · PR #331 · na BL-178 |
@@ -742,9 +742,8 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-182 — Profielbeheer UX round 7
 
-- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-181 · **Aanleiding:** besluit Joris 10 dec (Beheerder, niet eigenaar) + hertoets 6 restpunten
-- **Doel:** klant nodigt Joris alleen als Beheerder uit; geen_profiel → klant wordt eigenaar / Joris blijft beheerder; Dagbord «… en eigendom overdragen»; hulpbalk ~80 px zonder telefoonregel; HTML-mails linkteksten; timer 180 s na Livewire-stapwissel.
-- **Acceptatie:** Pest UxRound7; mail-previews-r7; 390/1440 screenshots (hulpbalk + toegang per route); CI groen → merge staging.
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #334 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-181 · **Aanleiding:** besluit Joris 10 dec (Beheerder, niet eigenaar) + hertoets 6 restpunten
+- **Resultaat:** Beheerder-only uitnodiging; geen_profiel → klant eigenaar / Joris beheerder; Dagbord eigendom-overdracht; hulpbalk ~85 px; timer 180 s na morph; HTML-linkteksten; Pest UxRound7; artifacts mail-previews-r7 + r7-screenshots.
 
 ### BL-181 — Profielbeheer UX round 6
 
