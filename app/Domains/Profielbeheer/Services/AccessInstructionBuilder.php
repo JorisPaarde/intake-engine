@@ -41,7 +41,9 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
  *   toevoegen_help_label: string|null,
  *   show_create_consent: bool,
  *   create_consent_label: string|null,
- *   create_consent_text: string|null
+ *   create_consent_text: string|null,
+ *   closing_message: string|null,
+ *   show_access_status: bool
  * }
  */
 final class AccessInstructionBuilder
@@ -103,6 +105,8 @@ final class AccessInstructionBuilder
             'create_consent_label' => null,
             'create_consent_text' => null,
             'verification_video' => null,
+            'closing_message' => null,
+            'show_access_status' => true,
         ];
 
         // request_access blijft ondersteund, maar default/primary = zelf uitnodigen (Google Help).
@@ -170,6 +174,8 @@ final class AccessInstructionBuilder
             'create_consent_label' => null,
             'create_consent_text' => null,
             'verification_video' => null,
+            'closing_message' => null,
+            'show_access_status' => true,
         ];
     }
 
@@ -185,35 +191,29 @@ final class AccessInstructionBuilder
         return [
             'presence' => ProfilePresence::GeenProfiel->value,
             'route' => 'agency_create_client_owner',
-            'title' => 'Ik maak je Google-profiel aan',
+            'title' => $profileReady ? 'Je Google-profiel staat klaar' : 'Ik maak je Google-profiel aan',
             'intro' => $profileReady
-                ? 'Je Google-profiel staat klaar. Je krijgt een uitnodiging om eigenaar te worden. Accepteer die. Ik blijf beheerder, zodat ik het profiel bij kan houden.'
+                ? 'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik op Accepteren. Ik blijf beheerder, zodat ik het bij kan houden.'
                 : 'Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder, zodat ik het bij kan houden.',
             'manager_role_note' => null,
             'show_top_callback' => false,
             'customer_idle' => $hasConsent && ! $profileReady,
             'waiting_message' => $profileReady
-                ? 'Je hebt een uitnodiging van Google gekregen om eigenaar te worden. Tik op Accepteren. Daarna zie ik je staan en kan ik verder.'
+                ? null
                 : ($hasConsent
                     ? 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.'
                     : null),
             'primary' => [
-                'title' => $needsConsent ? '' : ($profileReady ? 'Wat jij doet' : 'Wat er gebeurt'),
-                'body' => $needsConsent
+                'title' => ($needsConsent || $profileReady) ? '' : 'Wat er gebeurt',
+                'body' => ($needsConsent || $profileReady)
                     ? ''
-                    : ($profileReady
-                        ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google om eigenaar te worden.'
-                        : 'Ik doe het werk. Dit kun je verwachten:'),
-                'steps' => $needsConsent
+                    : 'Ik doe het werk. Dit kun je verwachten:',
+                'steps' => ($needsConsent || $profileReady)
                     ? []
-                    : ($profileReady
-                        ? [
-                            'Open de mail of melding van Google en tik op Accepteren (je wordt eigenaar).',
-                        ]
-                        : [
-                            'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
-                            'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
-                        ]),
+                    : [
+                        'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
+                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
+                    ],
             ],
             'fallback' => null,
             'success' => '',
@@ -228,6 +228,10 @@ final class AccessInstructionBuilder
             'show_create_consent' => $needsConsent,
             'create_consent_label' => AgencyCreateConsent::BUTTON_LABEL,
             'create_consent_text' => AgencyCreateConsent::TEXT,
+            'closing_message' => $profileReady
+                ? 'Klaar? Dan zie ik je staan en doe ik de rest.'
+                : null,
+            'show_access_status' => ! $profileReady && ! $needsConsent,
         ];
     }
 
@@ -263,6 +267,8 @@ final class AccessInstructionBuilder
             'create_consent_label' => null,
             'create_consent_text' => null,
             'verification_video' => null,
+            'closing_message' => null,
+            'show_access_status' => true,
         ];
     }
 

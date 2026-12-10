@@ -380,7 +380,7 @@
                 ></p>
             @endif
 
-            @if (empty($instructions['show_create_consent']))
+            @if (! empty($instructions['show_access_status']) && empty($instructions['show_create_consent']))
                 <p class="mt-4 flex min-h-11 items-center gap-2 text-base font-medium {{ $gbpReceived ? 'text-[#1f6b4a]' : 'text-[#5e6862]' }}" data-testid="access-status-gbp">
                     <span aria-hidden="true">{{ $gbpReceived ? '✓' : '○' }}</span>
                     <span>{{ $gbpReceived ? 'Gelukt, ik heb toegang' : ($accessStatus['gbp']['label'] ?? 'Nog niet binnen') }}</span>
@@ -397,6 +397,10 @@
 
             @if ($instructions['verification_note'])
                 <p class="mt-3 text-base text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
+            @endif
+
+            @if (! empty($instructions['closing_message']))
+                <p class="mt-4 text-base leading-relaxed text-[#414b45]" data-testid="access-closing-message">{{ $instructions['closing_message'] }}</p>
             @endif
 
             @if ($case->profile_presence->value === 'heeft_profiel')
