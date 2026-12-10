@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace App\Domains\Profielbeheer\Services;
 
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
+use App\Domains\Profielbeheer\Enums\VerificationStatus;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 
 /**
  * Stap-voor-stap uitleg voor «Laat zien hoe» (UX C + Joris: request_access als default).
  *
- * Bron Google Help NL (desktop, 10 dec 2026): Meer, Instellingen voor bedrijfsprofiel,
- * Mensen en toegang, Toevoegen, Toegang, Beheerder, Uitnodigen, IN BEHANDELING,
- * Geverifieerd worden. Eigendomsaanvraag: support.google.com/business/answer/4566671.
+ * Bron Google Help NL (desktop, 10 dec 2026): ‘Meer’, ‘Instellingen voor bedrijfsprofiel’,
+ * ‘Mensen en toegang’, ‘Toevoegen’, ‘Toegang’, ‘Beheerder’, ‘Uitnodigen’, ‘In behandeling’,
+ * ‘Geverifieerd worden’. Eigendomsaanvraag: support.google.com/business/answer/4566671.
  *
  * @phpstan-type InstructionBlock array{title: string, body: string, steps: list<string>}
- * @phpstan-type ScreenshotTodo array{key: string, label: string}
+ * @phpstan-type ScreenshotAsset array{key: string, label: string, asset_url: string|null}
  * @phpstan-type Instructions array{
  *   presence: string,
  *   route: string,
@@ -25,7 +26,7 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
  *   fallback: InstructionBlock|null,
  *   success: string,
  *   verification_note: string|null,
- *   screenshots: list<ScreenshotTodo>,
+ *   screenshots: list<ScreenshotAsset>,
  *   manager_email: string,
  *   help_url: string
  * }
@@ -49,21 +50,21 @@ final class AccessInstructionBuilder
         $managerEmail = (string) config('profielbeheer.manager_email');
 
         return match ($case->profile_presence) {
-            ProfilePresence::HeeftProfiel => $this->heeftProfiel($route, $managerEmail),
-            ProfilePresence::NietGeclaimd => $this->nietGeclaimd($managerEmail),
-            ProfilePresence::GeenProfiel => $this->geenProfiel($managerEmail),
+            ProfilePresence::HeeftProfiel => $this->heeftProfiel($case, $route, $managerEmail),
+            ProfilePresence::NietGeclaimd => $this->nietGeclaimd($case, $managerEmail),
+            ProfilePresence::GeenProfiel => $this->geenProfiel($case, $managerEmail),
         };
     }
 
     /**
      * @return Instructions
      */
-    private function heeftProfiel(string $route, string $managerEmail): array
+    private function heeftProfiel(ProfielbeheerCase $case, string $route, string $managerEmail): array
     {
         $manualSteps = $this->manualManagerSteps($managerEmail);
 
-        // Default: ik vraag toegang; klant keurt Goedkeuren in Google-mail.
-        // Fallback: zelf Beheerder toevoegen (Google Help-woorden letterlijk).
+        // Default: ik vraag toegang; klant keurt ‘Goedkeuren’ in Google-mail.
+        // Fallback: zelf ‘Beheerder’ toevoegen (Google Help-woorden letterlijk).
         if ($route === 'request_access') {
             return [
                 'presence' => ProfilePresence::HeeftProfiel->value,
@@ -72,7 +73,7 @@ final class AccessInstructionBuilder
                 'intro' => 'Je hebt je wachtwoord niet nodig voor mij. Jij blijft eigenaar. Een beheerder kan je profiel aanpassen, maar het niet verwijderen en niemand toevoegen of weghalen.',
                 'primary' => [
                     'title' => 'Je krijgt een mail van Google',
-                    'body' => 'Tik daarin op Goedkeuren. Daarna zie je mij staan onder je mensen.',
+                    'body' => 'Tik daarin op ‘Goedkeuren’. Daarna zie je mij staan onder je mensen.',
                     'steps' => [],
                 ],
                 'fallback' => [
@@ -80,14 +81,9 @@ final class AccessInstructionBuilder
                     'body' => 'Volg deze stappen op je telefoon of computer.',
                     'steps' => $manualSteps,
                 ],
-                'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder IN BEHANDELING.',
-                'verification_note' => $this->verificationNote(),
-                'screenshots' => $this->screenshotTodos([
-                    'gbp_mail_approve' => 'TODO: Google-mail met knop Goedkeuren',
-                    'people_and_access' => 'TODO: scherm Mensen en toegang',
-                    'invite_manager' => 'TODO: Toevoegen + Toegang Beheerder',
-                    'pending_invite' => 'TODO: IN BEHANDELING met info@',
-                ]),
+                'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
+                'verification_note' => $this->verificationNoteFor($case),
+                'screenshots' => $this->visibleScreenshots([]),
                 'manager_email' => $managerEmail,
                 'help_url' => 'https://support.google.com/business/answer/3403100?hl=nl',
             ];
@@ -104,13 +100,9 @@ final class AccessInstructionBuilder
                 'steps' => $manualSteps,
             ],
             'fallback' => null,
-            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder IN BEHANDELING.',
-            'verification_note' => $this->verificationNote(),
-            'screenshots' => $this->screenshotTodos([
-                'people_and_access' => 'TODO: scherm Mensen en toegang',
-                'invite_manager' => 'TODO: Toevoegen + Toegang Beheerder',
-                'pending_invite' => 'TODO: IN BEHANDELING met info@',
-            ]),
+            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
+            'verification_note' => $this->verificationNoteFor($case),
+            'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
             'help_url' => 'https://support.google.com/business/answer/3403100?hl=nl',
         ];
@@ -119,7 +111,7 @@ final class AccessInstructionBuilder
     /**
      * @return Instructions
      */
-    private function nietGeclaimd(string $managerEmail): array
+    private function nietGeclaimd(ProfielbeheerCase $case, string $managerEmail): array
     {
         return [
             'presence' => ProfilePresence::NietGeclaimd->value,
@@ -131,20 +123,16 @@ final class AccessInstructionBuilder
                 'body' => 'Google vraagt je één keer te bevestigen dat het jouw bedrijf is.',
                 'steps' => [
                     'Zoek je bedrijfsnaam in Google of Google Maps en open je bedrijfsprofiel.',
-                    'Tik op Eigenaar worden of Claim dit bedrijf en volg de stappen van Google.',
-                    'Staat er Geverifieerd worden? Tik daarop. Google kiest zelf hoe, bijvoorbeeld per sms, e-mail, video of briefkaart.',
-                    'Na verificatie: Tik op Meer en dan op Instellingen voor bedrijfsprofiel.',
-                    'Tik op Mensen en toegang en dan linksboven op Toevoegen. Vul '.$managerEmail.' in, kies bij Toegang: Beheerder, tik op Uitnodigen.',
+                    'Tik op ‘Eigenaar worden’ of ‘Claim dit bedrijf’ en volg de stappen van Google.',
+                    'Staat er ‘Geverifieerd worden’? Tik daarop. Google kiest zelf hoe, bijvoorbeeld per sms, e-mail, video of briefkaart.',
+                    'Na verificatie: Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
+                    'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’. Vul '.$managerEmail.' in, kies bij ‘Toegang’: ‘Beheerder’, tik op ‘Uitnodigen’.',
                 ],
             ],
             'fallback' => null,
-            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder IN BEHANDELING.',
-            'verification_note' => $this->verificationNote(),
-            'screenshots' => $this->screenshotTodos([
-                'claim_flow' => 'TODO: Claim dit bedrijf / Eigenaar worden',
-                'verify_get_verified' => 'TODO: Geverifieerd worden',
-                'invite_manager' => 'TODO: Toevoegen beheerder',
-            ]),
+            'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
+            'verification_note' => $this->verificationNoteFor($case),
+            'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
             'help_url' => 'https://support.google.com/business/answer/4566671?hl=nl',
         ];
@@ -153,7 +141,7 @@ final class AccessInstructionBuilder
     /**
      * @return Instructions
      */
-    private function geenProfiel(string $managerEmail): array
+    private function geenProfiel(ProfielbeheerCase $case, string $managerEmail): array
     {
         return [
             'presence' => ProfilePresence::GeenProfiel->value,
@@ -166,24 +154,21 @@ final class AccessInstructionBuilder
                 'steps' => [
                     'Geef mij akkoord om een nieuw Bedrijfsprofiel voor je bedrijf aan te maken met de gegevens die je hier hebt bevestigd.',
                     'Accepteer de uitnodiging van Google om eigenaar te worden, met je eigen Google-account.',
-                    'Staat er Geverifieerd worden? Tik daarop. Google vraagt je dan één keer om te bevestigen dat het jouw bedrijf is.',
-                    'Daarna kan ik '.$managerEmail.' als beheerder toevoegen, of jij doet dat zelf via Mensen en toegang.',
+                    'Staat er ‘Geverifieerd worden’? Tik daarop. Google vraagt je dan één keer om te bevestigen dat het jouw bedrijf is.',
+                    'Daarna kan ik '.$managerEmail.' als beheerder toevoegen, of jij doet dat zelf via ‘Mensen en toegang’.',
                 ],
             ],
             'fallback' => null,
-            'success' => 'Gelukt als jij eigenaar bent en ik als beheerder onder Mensen en toegang sta.',
-            'verification_note' => $this->verificationNote(),
-            'screenshots' => $this->screenshotTodos([
-                'owner_invite' => 'TODO: eigenaar-uitnodiging accepteren',
-                'verify_get_verified' => 'TODO: Geverifieerd worden',
-            ]),
+            'success' => 'Gelukt als jij eigenaar bent en ik als beheerder onder ‘Mensen en toegang’ sta.',
+            'verification_note' => $this->verificationNoteFor($case),
+            'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
             'help_url' => 'https://support.google.com/business/answer/4566671?hl=nl',
         ];
     }
 
     /**
-     * Vijf handmatige stappen (Google Help-woorden letterlijk).
+     * Vijf handmatige stappen (Google Help-woorden letterlijk, met aanhalingstekens).
      *
      * @return list<string>
      */
@@ -192,26 +177,40 @@ final class AccessInstructionBuilder
         return [
             'Log in met het Google-account waarmee je je bedrijf beheert.',
             'Open je bedrijfsprofiel. Zoek je bedrijfsnaam in Google of Google Maps.',
-            'Tik op Meer en dan op Instellingen voor bedrijfsprofiel.',
-            'Tik op Mensen en toegang en dan linksboven op Toevoegen.',
-            'Vul '.$managerEmail.' in (of tik op Kopieer e-mailadres). Kies bij Toegang: Beheerder. Tik op Uitnodigen.',
+            'Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
+            'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’.',
+            'Vul '.$managerEmail.' in (of tik op Kopieer e-mailadres). Kies bij ‘Toegang’: ‘Beheerder’. Tik op ‘Uitnodigen’.',
         ];
     }
 
-    private function verificationNote(): string
+    private function verificationNoteFor(ProfielbeheerCase $case): ?string
     {
-        return 'Staat bij je profiel Geverifieerd worden: tik daarop. Google vraagt je dan één keer om te bevestigen dat het jouw bedrijf is. Google kiest zelf hoe, bijvoorbeeld per sms, e-mail, video of briefkaart. Bel me gerust als je er niet uitkomt.';
+        if ($case->verification_status === VerificationStatus::Verified) {
+            return null;
+        }
+
+        return 'Staat bij je profiel ‘Geverifieerd worden’: tik daarop. Google vraagt je dan één keer om te bevestigen dat het jouw bedrijf is. Google kiest zelf hoe, bijvoorbeeld per sms, e-mail, video of briefkaart.';
     }
 
     /**
-     * @param  array<string, string>  $items
-     * @return list<ScreenshotTodo>
+     * Alleen assets met een echte URL mogen in de UI. TODO/placeholders → weglaten.
+     *
+     * @param  list<ScreenshotAsset>  $assets
+     * @return list<ScreenshotAsset>
      */
-    private function screenshotTodos(array $items): array
+    private function visibleScreenshots(array $assets): array
     {
         $out = [];
-        foreach ($items as $key => $label) {
-            $out[] = ['key' => $key, 'label' => $label];
+        foreach ($assets as $asset) {
+            $url = $asset['asset_url'] ?? null;
+            if (! is_string($url) || trim($url) === '') {
+                continue;
+            }
+            $out[] = [
+                'key' => $asset['key'],
+                'label' => $asset['label'],
+                'asset_url' => $url,
+            ];
         }
 
         return $out;

@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.2 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.3 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
 
@@ -36,7 +36,7 @@ Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `websit
 
 ## UX-schermen (klant)
 
-Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`) → Gelukt → Laat zien hoe (toegang; default `request_access`) → Foto’s uploaden. Telefoon uit config (`PROFIELBEHEER_PHONE`).
+Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende website → direct Klopt dit? (geen aparte website-stap). Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`; op de kaart alleen «Lukt het niet?») → Gelukt (geen mailbelofte als er geen mail uitgaat) → Laat zien hoe (toegang; default `request_access`; Google-UI-labels tussen aanhalingstekens; «Uitleg van Google»; screenshot-assets alleen als er een echte URL is; verificatieparagraaf alleen als niet `verified`) → Foto’s. Footer overal: «Bel me liever · {telefoon}». Telefoon uit config (`PROFIELBEHEER_PHONE`).
 
 ## Status / volgende stap
 

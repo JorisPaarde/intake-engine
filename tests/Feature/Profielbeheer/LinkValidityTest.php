@@ -30,7 +30,10 @@ test('profielbeheer entry opent de flow voor een geldige code', function () {
 
     $this->get('/profielbeheer/'.$case->code)
         ->assertOk()
-        ->assertSee('Heb je een website?', false);
+        ->assertSee('Klopt dit?', false)
+        ->assertDontSee('Heb je een website?', false)
+        ->assertDontSee('>Profielbeheer<', false)
+        ->assertSee('Je Google-profiel', false);
 });
 
 test('profielbeheer entry is 410 als klanttoken vervallen is', function () {
