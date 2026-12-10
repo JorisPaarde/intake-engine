@@ -1,10 +1,11 @@
 name: Staging profielbeheer pilots
 
 # Alleen staging: maakt Jamie / De Kwast / De Kwast klaar (video) / MC van Galen /
-# Bibalie / onbekend-schilder / route-nee / claim-nee via SSH + artisan.
+# Bibalie / onbekend-schilder / route-nee / claim-nee / joris-e2e via SSH + artisan.
 # Geen production-secrets, geen tag, geen mail.
 # Input fresh=true → elke pilot een nieuwe code in eerste staat (geen terms/access),
 # behalve de-kwast-klaar (consent + profile-created → videoscherm).
+# joris-e2e: brief + onbekend, e-mail info@jpwebcreation.nl (verse keten voor Joris).
 
 on:
   workflow_dispatch:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   create-pilots:
-    name: Create Jamie, De Kwast (+klaar), MC, Bibalie, onbekend, route-nee, claim-nee on staging
+    name: Create Jamie, De Kwast (+klaar), MC, Bibalie, onbekend, route-nee, claim-nee, joris-e2e on staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -122,6 +123,8 @@ jobs:
             $ART profielbeheer:create-pilot route-nee --trial=0 --as="\$AS_EMAIL"
             echo '=== claim-nee ==='
             $ART profielbeheer:create-pilot claim-nee --trial=0 --as="\$AS_EMAIL"
+            echo '=== joris-e2e ==='
+            $ART profielbeheer:create-pilot joris-e2e --trial=0 --as="\$AS_EMAIL"
             echo '=== mc-van-galen ==='
             $ART profielbeheer:import '$REMOTE_TMP/01-mc-van-galen-heemstede.json' \\
               --entry=brief \\
@@ -159,6 +162,7 @@ jobs:
               "onbekend-schilder": "",
               "route-nee": "",
               "claim-nee": "",
+              "joris-e2e": "",
               "mc-van-galen": "",
               "bibalie": "",
           }
@@ -203,6 +207,11 @@ jobs:
               "onbekend_schilder": {**parse(sections["onbekend-schilder"]), "entry": "mail"},
               "route_nee": {**parse(sections["route-nee"]), "entry": "mail", "note": "begint onbekend; voor Nee op routevraag"},
               "claim_nee": {**parse(sections["claim-nee"]), "entry": "mail", "note": "heeft_profiel claimvraag; voor Nee nog niet van mij"},
+              "joris_e2e": {
+                  **parse(sections["joris-e2e"]),
+                  "entry": "brief",
+                  "note": "verse brief-keten; presence onbekend; mail → info@jpwebcreation.nl",
+              },
               "mc_van_galen": {**parse(sections["mc-van-galen"]), "entry": "brief"},
               "bibalie": {**parse(sections["bibalie"]), "entry": "brief"},
           }

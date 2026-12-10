@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.53 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.54 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -18,6 +18,7 @@ Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / 
 | Profielbeheer UX round 3 (BL-178) | todo | — | Na merge + verse pilots: Jamie landt ná ja op foto’s (geen access/day0/2/5); Klopt dit? max 5 diensten + NL-telefoon + Overslaan lege blokken; Bijna klaar «factuur per mail» + «Ja, start mijn abonnement» (geen SEPA); access Uitnodigen/Bel mij terug; mail-previews HTML+TXT Bearer + Jamie toegang `present_send_skipped`; 390+1440. |
 | Profielbeheer UX round 8 (BL-183) | todo | — | Na merge 390+1440: geen_profiel vinkje leeg/fout(+focus)/aan; video «Je doet twee dingen» + Nu laten verifiëren; mail-previews-r8/r8b/r8c |
 | Profielbeheer UX round 9 | todo | — | Verse `?stap=toegang` knoppen; geen Alpine-dubbel; consent-fout weg bij vinkje; video a–d; E2E 29; artifacts r9 |
+| Profielbeheer round 10 (BL-184) | todo | — | Pilots `joris_e2e`; staging-mails alleen info@; SMTP-status/enable; handmatig `send-mail` day0/2/5/profile-ready; volledige brief-keten door Joris |
 | Profielbeheer UX round 7 (BL-182) | todo | — | Na merge 390+1440: hulpbalk ~80 px open op review (gescrolld); toegangsscherm per route (heeft/niet_geclaimd/geen_profiel) met Beheerder-stappen; timer 180 s na Livewire-stapwissel én verse ?stap=toegang; mail-previews-r7 HTML+TXT zonder kale URL’s. |
 | Profielbeheer UX round 6 (BL-181) | todo | — | Na merge 390+1440 (+390×520): hulpbalk open op review → «Klaar» zichtbaar boven balk + × sluit; onbekend na Weet ik niet → Gelukt zonder «Laat zien hoe»; toegang 180s-hulp; HTML-mail «Bel mij terug»; review Klopt|Aanpassen naast elkaar. |
 | Profielbeheer UX round 4 (BL-179) | todo | — | Na merge: «Lukt het niet?» dicht; belverzoek → Dagbord callbacks; onbekend-vraag; geen_profiel idle + create_profile; profile-created follow-up; De Kwast/MC/Bibalie access-previews; 5e pilot. |

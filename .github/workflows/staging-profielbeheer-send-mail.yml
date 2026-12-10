@@ -1,0 +1,189 @@
+name: Staging profielbeheer send mail
+
+# Alleen staging. Stuurt één Profielbeheer-mail, toont SMTP-status (geen secrets),
+# of zet MAIL_MAILER=smtp als credentials al in shared/.env staan.
+# StagingMailGuard forceert elke ontvanger naar info@jpwebcreation.nl.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'send | smtp-status | enable-smtp'
+        required: true
+        type: choice
+        options:
+          - send
+          - smtp-status
+          - enable-smtp
+        default: smtp-status
+      code:
+        description: 'Case-code (alleen bij mode=send)'
+        required: false
+        type: string
+      mail:
+        description: 'Welke mail (alleen bij mode=send)'
+        required: false
+        type: choice
+        options:
+          - day0
+          - day2
+          - day5
+          - profile-ready
+          - claim
+          - aanbod
+          - start-brief
+          - fotos
+          - maandelijks
+          - einde-proef
+          - einde-proef-bedankt
+        default: day0
+
+concurrency:
+  group: staging-profielbeheer-send-mail
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Staging mail (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: staging
+      url: https://staging.intake-engine.nl/
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          CONTROL_PATH="$HOME/.ssh/cm-pb-mail.sock"
+          echo "SSH_CONTROL_PATH=$CONTROL_PATH" >> "$GITHUB_ENV"
+          if [ -n "${SSH_KNOWN_HOSTS//[[:space:]]/}" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            : > ~/.ssh/known_hosts
+            ssh-keyscan -p "$PORT" "$HOST" >> ~/.ssh/known_hosts
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Open SSH ControlMaster
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          ssh -fNM \
+            -i ~/.ssh/deploy_key \
+            -p "$PORT" \
+            -o ControlMaster=yes \
+            -o "ControlPath=$SSH_CONTROL_PATH" \
+            -o ControlPersist=10m \
+            -o StrictHostKeyChecking=yes \
+            "$USER@$HOST"
+
+      - name: Run on staging
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
+          PHP_BIN: ${{ secrets.STAGING_PHP_BIN }}
+          MODE: ${{ inputs.mode }}
+          CODE: ${{ inputs.code }}
+          MAIL_KEY: ${{ inputs.mail }}
+        run: |
+          set -euo pipefail
+          case "$DEPLOY_PATH" in
+            */intake-engine-staging) ;;
+            *) echo "Onveilig staging-deploypad: $DEPLOY_PATH"; exit 1 ;;
+          esac
+
+          SSH=(ssh -i ~/.ssh/deploy_key -p "$PORT" -o "ControlPath=$SSH_CONTROL_PATH" -o ControlMaster=no)
+          ART="$PHP_BIN artisan"
+          CURRENT="$DEPLOY_PATH/current"
+          SHARED_ENV="$DEPLOY_PATH/shared/.env"
+
+          "${SSH[@]}" "$USER@$HOST" "bash -s" <<EOF
+          set -euo pipefail
+          cd '$CURRENT'
+          MODE='$MODE'
+          CODE='$CODE'
+          MAIL_KEY='$MAIL_KEY'
+          SHARED_ENV='$SHARED_ENV'
+          ART='$ART'
+
+          if [ "\$MODE" = 'smtp-status' ]; then
+            \$ART profielbeheer:mail-status
+            exit 0
+          fi
+
+          if [ "\$MODE" = 'enable-smtp' ]; then
+            if [ ! -f "\$SHARED_ENV" ]; then
+              echo "shared/.env ontbreekt" >&2
+              exit 1
+            fi
+            # Presence only — never echo values.
+            host_set=0; user_set=0; pass_set=0; mailer=''
+            while IFS= read -r line || [ -n "\$line" ]; do
+              case "\$line" in
+                MAIL_MAILER=*) mailer=\${line#MAIL_MAILER=} ;;
+                MAIL_HOST=*)
+                  v=\${line#MAIL_HOST=}
+                  if [ -n "\$v" ] && [ "\$v" != 'null' ]; then host_set=1; fi
+                  ;;
+                MAIL_USERNAME=*)
+                  v=\${line#MAIL_USERNAME=}
+                  if [ -n "\$v" ] && [ "\$v" != 'null' ]; then user_set=1; fi
+                  ;;
+                MAIL_PASSWORD=*)
+                  v=\${line#MAIL_PASSWORD=}
+                  if [ -n "\$v" ] && [ "\$v" != 'null' ]; then pass_set=1; fi
+                  ;;
+              esac
+            done < "\$SHARED_ENV"
+            echo "MAIL_MAILER_before=\${mailer:-EMPTY}"
+            echo "MAIL_HOST=\$([ "\$host_set" = 1 ] && echo SET || echo EMPTY)"
+            echo "MAIL_USERNAME=\$([ "\$user_set" = 1 ] && echo SET || echo EMPTY)"
+            echo "MAIL_PASSWORD=\$([ "\$pass_set" = 1 ] && echo SET || echo EMPTY)"
+            if [ "\$host_set" != 1 ] || [ "\$user_set" != 1 ] || [ "\$pass_set" != 1 ]; then
+              echo 'SMTP credentials incomplete — not switching MAIL_MAILER.' >&2
+              exit 1
+            fi
+            if [ "\$mailer" = 'smtp' ]; then
+              echo 'Already MAIL_MAILER=smtp'
+            else
+              tmp=\$(mktemp)
+              awk 'BEGIN{done=0} /^MAIL_MAILER=/{print "MAIL_MAILER=smtp"; done=1; next} {print} END{if(!done) print "MAIL_MAILER=smtp"}' "\$SHARED_ENV" > "\$tmp"
+              mv "\$tmp" "\$SHARED_ENV"
+              echo 'Switched MAIL_MAILER=smtp'
+            fi
+            \$ART config:cache
+            \$ART profielbeheer:mail-status
+            exit 0
+          fi
+
+          # mode=send
+          if [ -z "\$CODE" ]; then
+            echo 'code is verplicht bij mode=send' >&2
+            exit 1
+          fi
+          \$ART profielbeheer:send-mail "\$CODE" "\$MAIL_KEY"
+          EOF
+
+      - name: Close SSH ControlMaster
+        if: always()
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          if [ -n "${SSH_CONTROL_PATH:-}" ]; then
+            ssh -O exit -p "$PORT" -o "ControlPath=$SSH_CONTROL_PATH" "$USER@$HOST" || true
+          fi

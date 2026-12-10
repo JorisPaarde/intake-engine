@@ -13,6 +13,7 @@ use App\Domains\AI\Services\AiTraceRequestIdResolver;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Support\PhotoUploadLimits;
 use App\Policies\IntakePolicy;
+use App\Support\Mail\StagingMailGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobProcessing;
@@ -50,6 +51,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->applyCliMemoryLimit();
         }
+
+        // Staging only: every mail → info@ (or MAIL_STAGING_ALWAYS_TO). Never production.
+        StagingMailGuard::apply();
 
         Gate::policy(Intake::class, IntakePolicy::class);
 

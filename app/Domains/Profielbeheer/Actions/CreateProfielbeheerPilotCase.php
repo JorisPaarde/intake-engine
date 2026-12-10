@@ -35,7 +35,7 @@ final class CreateProfielbeheerPilotCase
         /** @var array<string, array<string, mixed>> $personas */
         $personas = config('profielbeheer.personas', []);
         if (! isset($personas[$persona])) {
-            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie, de-kwast, de-kwast-klaar, onbekend-schilder, route-nee of claim-nee.");
+            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie, de-kwast, de-kwast-klaar, joris-e2e, onbekend-schilder, route-nee of claim-nee.");
         }
 
         $definition = $personas[$persona];
@@ -61,6 +61,7 @@ final class CreateProfielbeheerPilotCase
             ]);
 
             $presence = ProfilePresence::from((string) $definition['profile_presence']);
+            $entry = EntryChannel::tryFrom((string) ($definition['entry'] ?? 'mail')) ?? EntryChannel::Mail;
             /** @var array<string, mixed> $prefill */
             $prefill = is_array($definition['prefill'] ?? null) ? $definition['prefill'] : [];
             if (isset($definition['kvk_number']) && is_string($definition['kvk_number'])) {
@@ -75,12 +76,12 @@ final class CreateProfielbeheerPilotCase
             $case = ProfielbeheerCase::query()->create([
                 'intake_id' => $intake->id,
                 'code' => ProfielbeheerCase::generateCode(),
-                'slug' => 'mail-'.$persona.'-'.now()->format('YmdHis').'-'.Str::lower(Str::random(4)),
+                'slug' => $entry->value.'-'.$persona.'-'.now()->format('YmdHis').'-'.Str::lower(Str::random(4)),
                 'company_name' => (string) $definition['company_name'],
                 'website_url' => $definition['website_url'] ?? null,
                 'kvk_number' => $definition['kvk_number'] ?? null,
                 'place_id' => $definition['place_id'] ?? null,
-                'entry' => EntryChannel::Mail,
+                'entry' => $entry,
                 'case_status' => CaseStatus::Intake,
                 'profile_presence' => $presence,
                 'is_claimed' => $definition['is_claimed'] ?? null,
