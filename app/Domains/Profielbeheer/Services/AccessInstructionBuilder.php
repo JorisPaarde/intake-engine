@@ -193,7 +193,7 @@ final class AccessInstructionBuilder
             'route' => 'agency_create_client_owner',
             'title' => $profileReady ? 'Je Google-profiel staat klaar' : 'Ik maak je Google-profiel aan',
             'intro' => $profileReady
-                ? 'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik op Accepteren. Ik blijf beheerder, zodat ik het bij kan houden.'
+                ? 'Ik blijf beheerder, zodat ik het bij kan houden.'
                 : 'Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder, zodat ik het bij kan houden.',
             'manager_role_note' => null,
             'show_top_callback' => false,
@@ -203,18 +203,27 @@ final class AccessInstructionBuilder
                 : ($hasConsent
                     ? 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.'
                     : null),
-            'primary' => [
-                'title' => ($needsConsent || $profileReady) ? '' : 'Wat er gebeurt',
-                'body' => ($needsConsent || $profileReady)
-                    ? ''
-                    : 'Ik doe het werk. Dit kun je verwachten:',
-                'steps' => ($needsConsent || $profileReady)
-                    ? []
-                    : [
-                        'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
-                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
+            'primary' => $profileReady
+                ? [
+                    'title' => 'Je doet twee dingen:',
+                    'body' => '',
+                    'steps' => [
+                        'Accepteer de uitnodiging van Google om eigenaar te worden. Tik in de mail van Google op Accepteren.',
+                        'Maak de verificatievideo.',
                     ],
-            ],
+                ]
+                : [
+                    'title' => $needsConsent ? '' : 'Wat er gebeurt',
+                    'body' => $needsConsent
+                        ? ''
+                        : 'Ik doe het werk. Dit kun je verwachten:',
+                    'steps' => $needsConsent
+                        ? []
+                        : [
+                            'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
+                            'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
+                        ],
+                ],
             'fallback' => null,
             'success' => '',
             'verification_note' => null,
@@ -229,7 +238,7 @@ final class AccessInstructionBuilder
             'create_consent_label' => AgencyCreateConsent::BUTTON_LABEL,
             'create_consent_text' => AgencyCreateConsent::TEXT,
             'closing_message' => $profileReady
-                ? 'Klaar? Dan zie ik je staan en doe ik de rest.'
+                ? 'Klaar met de video? Dan hoef je niets meer te doen. Google kijkt je video na. Ik houd het voor je in de gaten en laat het je weten.'
                 : null,
             'show_access_status' => ! $profileReady && ! $needsConsent,
         ];
@@ -294,9 +303,9 @@ final class AccessInstructionBuilder
         return [
             'title' => 'Zo maak je de verificatievideo',
             'steps' => [
-                'Google vraagt om een korte video om te laten zien dat je bedrijf echt bestaat. Die neem jij zelf op in de Google-app op je telefoon.',
+                'Open je bedrijfsprofiel op je telefoon en tik op ‘Nu laten verifiëren’. Kies ‘Zakelijke video’. Neem de video live op in Google; een video die je eerder hebt gemaakt, mag niet.',
                 'Minstens 30 seconden, in één keer, zonder te stoppen.',
-                'Laat zien dat je bedrijf bestaat: bijvoorbeeld je busje met de bedrijfsnaam, je gereedschap, of een factuur op jouw naam.',
+                'Laat drie dingen zien: waar je werkt (een straatnaambord of huisnummer), dat je bedrijf bestaat (je busje met je bedrijfsnaam, je gereedschap) en dat jij het beheert (bijvoorbeeld een factuur op jouw naam).',
                 'Geen gezichten van anderen, geen bank- of ID-nummers in beeld.',
             ],
             'help_url' => self::HELP_VERIFICATION_VIDEO,

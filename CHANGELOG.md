@@ -16,6 +16,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Profielbeheer UX round 8c (BL-183):** videoscherm «Je doet twee dingen» + bijgewerkte videostappen + afsluitzin zonder doorlooptijd; mail zonder herhaalde klaar-zin; consent-fout focus/scroll naar vinkje.
 - **Profielbeheer UX round 8b (BL-183):** videoscherm na aanmaken — kop «Je Google-profiel staat klaar»; eigenaar-uitnodiging één keer («… Tik op Accepteren.»); afsluitzin «Klaar? Dan zie ik je staan en doe ik de rest.»; zelfde de-dupe in `toegang-profiel-klaar`.
 - **Profielbeheer UX round 8 (BL-183):** create_profile-taak en day-0-mail pas ná toestemming; Dagbord/status.json tonen consent.
 - **Profielbeheer UX round 7 (BL-182):** hulpbalk ~80 px (geen telefoonregel in de balk); HTML-mails zonder kale URL’s («Liever stoppen?», Opzeggen, Reviewlink); timer herzet ook op `livewire:morph.updated`.

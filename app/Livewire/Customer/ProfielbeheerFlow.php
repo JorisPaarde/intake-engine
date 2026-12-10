@@ -441,6 +441,7 @@ final class ProfielbeheerFlow extends Component
 
         if (! $this->agencyCreateConsent) {
             $this->addError('agencyCreateConsent', AgencyCreateConsent::ERROR);
+            $this->dispatch('focus-agency-create-consent');
 
             return;
         }

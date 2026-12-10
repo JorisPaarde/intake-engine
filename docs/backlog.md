@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.42 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.43 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -744,7 +744,7 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 ### BL-183 — Profielbeheer UX round 8
 
 - **Status:** done · **Datum:** 2026-12-10 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-182 · **Aanleiding:** besluit Joris 10 dec 15:19 (toestemming + verificatievideo)
-- **Resultaat:** `agency_create_consent_at`/`agency_create_consent_text` (v1); create_profile + day-0 pas ná vinkje; verificatievideo op scherm + `toegang-profiel-klaar`; Pest UxRound8; artifacts r8. Round 8b: videoscherm-kop «Je Google-profiel staat klaar»; eigenaar-uitnodiging één keer; afsluitzin; mail de-dupe; artifacts r8b.
+- **Resultaat:** `agency_create_consent_at`/`agency_create_consent_text` (v1); create_profile + day-0 pas ná vinkje; verificatievideo op scherm + `toegang-profiel-klaar`; Pest UxRound8; artifacts r8. Round 8b: videoscherm-kop «Je Google-profiel staat klaar»; eigenaar-uitnodiging één keer; afsluitzin; mail de-dupe; artifacts r8b. Round 8c: «Je doet twee dingen» + videostappen Nu laten verifiëren/drie dingen; afsluitzin zonder doorlooptijd; consent-fout focus; artifacts r8c.
 
 ### BL-182 — Profielbeheer UX round 7
 

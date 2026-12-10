@@ -35,7 +35,8 @@ test('geen_profiel without consent shows checkbox and blocks confirm', function 
         ->assertSee(AgencyCreateConsent::BUTTON_LABEL)
         ->call('confirmAgencyCreate')
         ->assertHasErrors(['agencyCreateConsent' => AgencyCreateConsent::ERROR])
-        ->assertSee(AgencyCreateConsent::ERROR);
+        ->assertSee(AgencyCreateConsent::ERROR)
+        ->assertDispatched('focus-agency-create-consent');
 
     $case->refresh();
     expect($case->agency_create_consent_at)->toBeNull()
@@ -118,34 +119,41 @@ test('profile-created access and mail include verification video steps', functio
 
     $copy = app(AccessInstructionBuilder::class)->forCase($case);
     expect($copy['title'])->toBe('Je Google-profiel staat klaar')
-        ->and($copy['intro'])->toBe('Je krijgt een uitnodiging van Google om eigenaar te worden. Tik op Accepteren. Ik blijf beheerder, zodat ik het bij kan houden.')
-        ->and($copy['primary']['title'])->toBe('')
-        ->and($copy['primary']['body'])->toBe('')
-        ->and($copy['primary']['steps'])->toBe([])
+        ->and($copy['intro'])->toBe('Ik blijf beheerder, zodat ik het bij kan houden.')
+        ->and($copy['primary']['title'])->toBe('Je doet twee dingen:')
+        ->and($copy['primary']['steps'])->toBe([
+            'Accepteer de uitnodiging van Google om eigenaar te worden. Tik in de mail van Google op Accepteren.',
+            'Maak de verificatievideo.',
+        ])
         ->and($copy['waiting_message'])->toBeNull()
-        ->and($copy['closing_message'])->toBe('Klaar? Dan zie ik je staan en doe ik de rest.')
+        ->and($copy['closing_message'])->toBe('Klaar met de video? Dan hoef je niets meer te doen. Google kijkt je video na. Ik houd het voor je in de gaten en laat het je weten.')
+        ->and($copy['closing_message'])->not->toContain('werkdag')
         ->and($copy['show_access_status'])->toBeFalse()
         ->and($copy['verification_video'])->not->toBeNull()
         ->and($copy['verification_video']['title'])->toBe('Zo maak je de verificatievideo')
-        ->and($copy['verification_video']['steps'][0])->toContain('Google-app op je telefoon')
+        ->and($copy['verification_video']['steps'][0])->toContain('Nu laten verifiëren')
+        ->and($copy['verification_video']['steps'][0])->toContain('Zakelijke video')
         ->and($copy['verification_video']['steps'][1])->toContain('30 seconden')
+        ->and($copy['verification_video']['steps'][2])->toContain('straatnaambord')
+        ->and($copy['verification_video']['steps'][3])->toContain('Geen gezichten')
         ->and($copy['verification_video']['help_label'])->toBe('Uitleg van Google')
         ->and($copy['verification_video']['help_url'])->toBe('https://support.google.com/business/answer/14271705');
-
-    $inviteCount = substr_count($copy['intro'], 'uitnodiging van Google om eigenaar te worden');
-    expect($inviteCount)->toBe(1);
 
     Livewire::withQueryParams(['stap' => 'toegang'])
         ->test(ProfielbeheerFlow::class, ['code' => $case->code])
         ->assertSee('Je Google-profiel staat klaar')
         ->assertDontSee('Ik maak je Google-profiel aan')
-        ->assertDontSee('Wat jij doet')
         ->assertDontSee('Nog niet binnen')
-        ->assertSee('Je krijgt een uitnodiging van Google om eigenaar te worden. Tik op Accepteren.')
+        ->assertSee('Je doet twee dingen:')
+        ->assertSee('Accepteer de uitnodiging van Google om eigenaar te worden. Tik in de mail van Google op Accepteren.')
+        ->assertSee('Maak de verificatievideo.')
         ->assertSee('Ik blijf beheerder, zodat ik het bij kan houden.')
         ->assertSee('Zo maak je de verificatievideo')
+        ->assertSee('Nu laten verifiëren')
+        ->assertSee('straatnaambord')
         ->assertSee('Minstens 30 seconden')
-        ->assertSee('Klaar? Dan zie ik je staan en doe ik de rest.')
+        ->assertSee('Klaar met de video? Dan hoef je niets meer te doen.')
+        ->assertDontSee('5 werkdagen')
         ->assertSee('Lukt het niet?')
         ->assertSee('Uitleg van Google');
 
@@ -158,11 +166,16 @@ test('profile-created access and mail include verification video steps', functio
             'telefoon' => '06 21 22 88 84',
         ]
     );
-    expect($rendered['plain'])->toContain('Je Google-profiel staat klaar.')
-        ->and($rendered['plain'])->toContain('Je krijgt een uitnodiging van Google om eigenaar te worden. Tik op Accepteren.')
+    expect($rendered['plain'])->toContain('Hoi Mark,')
+        ->and($rendered['plain'])->not->toMatch('/Hoi Mark,\s*\n\s*Je Google-profiel staat klaar\./')
         ->and($rendered['plain'])->toContain('Ik blijf beheerder, zodat ik het bij kan houden.')
+        ->and($rendered['plain'])->toContain('Je doet twee dingen:')
+        ->and($rendered['plain'])->toContain('Tik in de mail van Google op Accepteren.')
         ->and($rendered['plain'])->toContain('Zo maak je de verificatievideo')
-        ->and($rendered['plain'])->toContain('Klaar? Dan zie ik je staan en doe ik de rest.')
+        ->and($rendered['plain'])->toContain('Nu laten verifiëren')
+        ->and($rendered['plain'])->toContain('straatnaambord')
+        ->and($rendered['plain'])->toContain('Klaar met de video? Dan hoef je niets meer te doen. Google kijkt je video na. Ik houd het voor je in de gaten en laat het je weten.')
+        ->and($rendered['plain'])->not->toContain('werkdag')
         ->and(substr_count($rendered['plain'], 'uitnodiging van Google om eigenaar te worden'))->toBe(1)
         ->and($rendered['plain'])->toContain("https://support.google.com/business/answer/14271705\n")
         ->and($rendered['html'])->toContain('>Uitleg van Google</a>')

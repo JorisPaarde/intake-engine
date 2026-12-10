@@ -263,6 +263,7 @@
                     <label class="flex min-h-11 cursor-pointer items-start gap-3 text-base text-[#18201d]" data-testid="agency-create-consent-label">
                         <input
                             type="checkbox"
+                            id="agency-create-consent-checkbox"
                             wire:model.live="agencyCreateConsent"
                             class="mt-1 h-5 w-5 shrink-0 rounded border-[#dde2da] text-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
                             data-testid="agency-create-consent-checkbox"
@@ -617,5 +618,17 @@
     };
     syncAccessPoll();
     $wire.$watch('screen', () => syncAccessPoll());
+
+    $wire.on('focus-agency-create-consent', () => {
+        queueMicrotask(() => {
+            const el = document.getElementById('agency-create-consent-checkbox')
+                || document.querySelector('[data-testid="agency-create-consent-checkbox"]');
+            if (! el) {
+                return;
+            }
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus({ preventScroll: true });
+        });
+    });
 </script>
 @endscript
