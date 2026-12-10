@@ -152,7 +152,7 @@ final class CaseTasks
         $tasks = self::all($case);
         $tasks[] = [
             'type' => self::TYPE_CREATE_PROFILE,
-            'label' => 'Google-profiel aanmaken voor '.$case->company_name,
+            'label' => 'Google-profiel aanmaken voor '.$case->company_name.' en eigendom overdragen aan de klant',
             'open' => true,
             'created_at' => now()->toIso8601String(),
             'completed_at' => null,
@@ -187,7 +187,7 @@ final class CaseTasks
         if (! $found) {
             $tasks[] = [
                 'type' => self::TYPE_CREATE_PROFILE,
-                'label' => 'Google-profiel aanmaken voor '.$case->company_name,
+                'label' => 'Google-profiel aanmaken voor '.$case->company_name.' en eigendom overdragen aan de klant',
                 'open' => false,
                 'created_at' => $at->toIso8601String(),
                 'completed_at' => $at->toIso8601String(),

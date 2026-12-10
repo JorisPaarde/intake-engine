@@ -27,7 +27,7 @@ final class NextStepResolver
         if (CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE)) {
             return [
                 'key' => 'create_profile',
-                'label' => 'Google-profiel aanmaken voor '.$case->company_name,
+                'label' => 'Google-profiel aanmaken voor '.$case->company_name.' en eigendom overdragen aan de klant',
             ];
         }
 

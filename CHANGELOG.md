@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer UX round 7 (BL-182):** klant nodigt Joris uit als Beheerder (niet eigenaar); geen_profiel → klant wordt eigenaar, Joris blijft beheerder; Dagbord «… en eigendom overdragen aan de klant»; Pest UxRound7.
 - **Profielbeheer UX round 6 (BL-181):** hulpbalk-sluitknop (× «Hulp sluiten»), dynamische page-padding via `--help-bar-h` + ResizeObserver, balk verborgen bij input-focus; onbekend-bevestiging zonder «Laat zien hoe» («Ik zoek uit hoe jouw Google-profiel ervoor staat…»); access-wachtcopy; Pest UxRound6 (access-timer 180 s).
 - **Profielbeheer UX round 5 (BL-180):** sticky hulpbalk (max 40% hoogte); timer 90/180 s met reset bij tik; «gezien» pas na eerste tik; terugkeer-hulp >10 min; geen timer op geen_profiel-toegang; akkoord 2e mislukte poging; «Weet ik niet» → review + taak `route_unknown`; claimvraag + uitleg; routewissel-status + claim-mail opnieuw; pilots `route-nee` / `claim-nee`.
 - **Profielbeheer UX round 4 (BL-179):** bottom «Lukt het niet?» + belverzoek (name/phone, throttle, Mail::fake); Bearer `open_callbacks` / `open_tasks` / dagbord; `profile_presence=onbekend` + klantvraag; geen_profiel Dagbord-taak `create_profile` + `POST …/profile-created` + `profielbeheer:profile-created`; access-mails per route + De Kwast/MC/Bibalie previews; 5e pilot `onbekend-schilder`.
@@ -14,6 +15,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Profielbeheer UX round 7 (BL-182):** hulpbalk ~80 px (geen telefoonregel in de balk); HTML-mails zonder kale URL’s («Liever stoppen?», Opzeggen, Reviewlink); timer herzet ook op `livewire:morph.updated`.
 - **Profielbeheer UX round 6 (BL-181):** hulpbalk compacter (CTAs naast elkaar); HTML-toegangsmails «Bel mij terug» als `text-link` (≥44 px); review Klopt|Aanpassen in één rij; JS herzet help-timer na Livewire `screen`/`helpStuckMs`.
 
 ### Fixed

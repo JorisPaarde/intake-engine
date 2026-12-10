@@ -15,7 +15,7 @@ Je profiel in {{maand}}
 [{{button_label}}]({{cta_url}})
 
 Je reviewlink om naar klanten te sturen:
-{{review_link}}
+[Reviewlink]({{review_link}})
 
 [Opzeggen]({{opzeg_url}})
 

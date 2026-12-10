@@ -33,7 +33,7 @@ test('agreement creates create_profile task for geen_profiel', function () {
     $case->refresh();
 
     expect(CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE))->toBeTrue()
-        ->and(CaseTasks::open($case)[0]['label'] ?? null)->toBe('Google-profiel aanmaken voor Schildersbedrijf De Kwast')
+        ->and(CaseTasks::open($case)[0]['label'] ?? null)->toBe('Google-profiel aanmaken voor Schildersbedrijf De Kwast en eigendom overdragen aan de klant')
         ->and(CaseTasks::open($case)[0]['data']['services'] ?? null)->toContain('Binnen');
 
     $this->withToken('test-token-pb')
@@ -101,9 +101,10 @@ test('geen_profiel access screen shows idle copy without customer actions', func
     Livewire::withQueryParams(['stap' => 'toegang'])
         ->test(ProfielbeheerFlow::class, ['code' => $case->code])
         ->assertSet('screen', 'access')
-        ->assertSee('Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder.')
-        ->assertSee('Je krijgt een uitnodiging van Google')
+        ->assertSee('Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder, zodat ik het bij kan houden.')
+        ->assertSee('uitnodiging van Google om eigenaar te worden')
         ->assertSee('video of een code per post')
+        ->assertDontSee('voeg jou toe als beheerder')
         ->assertDontSee('Ja, maak mijn profiel aan');
 });
 

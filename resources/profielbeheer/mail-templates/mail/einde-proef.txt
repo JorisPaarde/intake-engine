@@ -14,8 +14,8 @@ Wil je doorgaan? Dan is het {{prijs_maand_excl}} per maand {{btw}}, je zegt per 
 
 [{{button_label}}]({{doorgaan_url}})
 
-Liever stoppen? Zeggen per maand op kan altijd:
-{{opzeg_url}}
+[Liever stoppen?]({{opzeg_url}})
+Zeggen per maand op kan altijd.
 
 Groet,
 Joris

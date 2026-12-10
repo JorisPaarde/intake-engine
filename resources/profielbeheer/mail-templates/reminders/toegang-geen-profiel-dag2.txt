@@ -6,7 +6,7 @@ button_url: {{uitleg_url}}
 ---
 Hoi {{voornaam}},
 
-Je Google-profiel staat klaar. Heb je de uitnodiging van Google al geaccepteerd? Tik op Accepteren, dan kan ik verder.
+Je Google-profiel staat klaar. Heb je de uitnodiging van Google om eigenaar te worden al geaccepteerd? Tik op Accepteren, dan kan ik verder. Ik blijf beheerder, zodat ik je profiel bij kan houden.
 
 [{{button_label}}]({{uitleg_url}})
 

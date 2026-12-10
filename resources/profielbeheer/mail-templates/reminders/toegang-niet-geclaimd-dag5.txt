@@ -8,7 +8,7 @@ Hoi {{voornaam}},
 
 Ik zie dat je profiel nog niet geclaimd is. Geen probleem, bel me gerust: {{telefoon}}.
 
-Claim eerst je profiel, daarna nodig je mij uit als beheerder met {{info_email}}.
+Claim eerst je profiel, daarna nodig je mij uit als beheerder: vul {{info_email}} in, kies ‘Beheerder’, en tik op ‘Uitnodigen’.
 
 [{{button_label}}]({{uitleg_url}})
 
