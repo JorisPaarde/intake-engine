@@ -1,10 +1,17 @@
 name: Staging profielbeheer pilots
 
-# Alleen staging: maakt Jamie / De Kwast / MC van Galen via SSH + artisan.
+# Alleen staging: maakt Jamie / De Kwast / MC van Galen / Bibalie via SSH + artisan.
 # Geen production-secrets, geen tag, geen mail.
+# Input fresh=true → elke pilot een nieuwe code in eerste staat (geen terms/access).
 
 on:
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'Nieuwe cases in eerste staat (unieke codes; bestaande cases blijven staan)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: staging-profielbeheer-pilots
@@ -12,7 +19,7 @@ concurrency:
 
 jobs:
   create-pilots:
-    name: Create Jamie, De Kwast, MC van Galen on staging
+    name: Create Jamie, De Kwast, MC van Galen, Bibalie on staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -56,13 +63,14 @@ jobs:
             -o StrictHostKeyChecking=yes \
             "$USER@$HOST"
 
-      - name: Upload feitenblad + run artisan
+      - name: Upload feitenbladen + run artisan
         env:
           HOST: ${{ secrets.STAGING_SSH_HOST }}
           PORT: ${{ secrets.STAGING_SSH_PORT }}
           USER: ${{ secrets.STAGING_SSH_USER }}
           DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
           PHP_BIN: ${{ secrets.STAGING_PHP_BIN }}
+          FRESH: ${{ inputs.fresh }}
         run: |
           set -euo pipefail
           case "$DEPLOY_PATH" in
@@ -75,13 +83,19 @@ jobs:
 
           REMOTE_TMP="$("${SSH[@]}" "$USER@$HOST" 'mktemp -d /tmp/pb-pilots.XXXXXX')"
           echo "REMOTE_TMP=$REMOTE_TMP"
+          echo "fresh=${FRESH}"
 
           "${SCP[@]}" \
             tests/fixtures/profielbeheer/feitenbladen/01-mc-van-galen-heemstede.json \
-            "$USER@$HOST:$REMOTE_TMP/01-mc-van-galen-heemstede.json"
+            tests/fixtures/profielbeheer/feitenbladen/09-bibalie-zandvoort.json \
+            "$USER@$HOST:$REMOTE_TMP/"
 
           ART="$PHP_BIN artisan"
           CURRENT="$DEPLOY_PATH/current"
+          FRESH_FLAG=''
+          if [ "${FRESH}" = 'true' ]; then
+            FRESH_FLAG='--fresh'
+          fi
 
           "${SSH[@]}" "$USER@$HOST" "bash -s" <<EOF
           set -euo pipefail
@@ -105,6 +119,18 @@ jobs:
               --aanvraag-telefoon='06 38113397' \\
               --aanvraag-keuze=kennismaken \\
               --aanvraag-at='2026-12-01T10:00:00+01:00' \\
+              --trial=0 \\
+              $FRESH_FLAG \\
+              --as="\$AS_EMAIL"
+            echo '=== bibalie ==='
+            $ART profielbeheer:import '$REMOTE_TMP/09-bibalie-zandvoort.json' \\
+              --entry=brief \\
+              --aanvraag-naam='Bibalie' \\
+              --aanvraag-telefoon='023 573 4122' \\
+              --aanvraag-keuze=kennismaken \\
+              --aanvraag-at='2026-12-01T10:00:00+01:00' \\
+              --trial=0 \\
+              $FRESH_FLAG \\
               --as="\$AS_EMAIL"
           } | tee '$REMOTE_TMP/out.txt'
           EOF
@@ -116,7 +142,7 @@ jobs:
           python3 - <<'PY'
           import json, re, pathlib
           text = pathlib.Path("/tmp/pb-pilots-out/artisan-out.txt").read_text()
-          sections = {"jamie": "", "de-kwast": "", "mc-van-galen": ""}
+          sections = {"jamie": "", "de-kwast": "", "mc-van-galen": "", "bibalie": ""}
           current = None
           for line in text.splitlines():
               if line.startswith("=== ") and line.endswith(" ==="):
@@ -151,6 +177,7 @@ jobs:
               "jamie": {**parse(sections["jamie"]), "entry": "mail"},
               "de_kwast": {**parse(sections["de-kwast"]), "entry": "mail"},
               "mc_van_galen": {**parse(sections["mc-van-galen"]), "entry": "brief"},
+              "bibalie": {**parse(sections["bibalie"]), "entry": "brief"},
           }
           pathlib.Path("/tmp/pb-pilots-out/codes.json").write_text(
               json.dumps(result, indent=2) + "\n"

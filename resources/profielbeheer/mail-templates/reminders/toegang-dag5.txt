@@ -1,0 +1,15 @@
+---
+id: toegang-dag5-invitation
+subject: Nog één ding: geef me toegang tot je Google-profiel
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Ik zie dat je nog geen toegang hebt gegeven. Geen probleem, bel me gerust: {{telefoon}}.
+
+[{{button_label}}]({{uitleg_url}})
+
+Liever dat ik je bel? Tik hier: {{terugbel_url}}
+
+Groet,

@@ -1,0 +1,25 @@
+---
+id: aanbod
+subject: {{aanbod_subject}}
+button_label: {{aanbod_button}}
+button_url: {{formulier_url}}
+---
+Hoi {{voornaam}},
+
+{{#if jamie_openingsregel}}Geen haast met de prijstabel en de foto's voor je site.
+
+{{/if}}Ik houd je Google-bedrijfsprofiel bij: vier berichten per maand en elke maand een korte mail. Geen opstartkosten.
+{{#if has_trial}}
+De eerste {{trial_label}} zijn gratis.
+
+Ik beantwoord je reviews. En als kerstcadeau krijg je een reviewkaart om makkelijk reviews te vragen.
+
+Na {{trial_label}} kies jij. Ga je door, dan is het {{prijs_maand_excl}} per maand {{btw}} en zeg je per maand op. Doe je niets, dan stopt het en betaal je niets.
+{{/if}}{{#if no_trial}}
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je zegt per maand op.
+
+Ik beantwoord je reviews. En als kerstcadeau krijg je een reviewkaart om makkelijk reviews te vragen.
+{{/if}}
+Het invullen duurt ongeveer een minuut. Ik heb je gegevens al klaargezet, jij tikt alleen aan of ze kloppen.
+
+[{{button_label}}]({{formulier_url}})

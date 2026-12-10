@@ -1,0 +1,17 @@
+---
+id: start-brief
+subject: Je Google-profiel: ik heb je gegevens klaargezet
+button_label: Bekijk je gegevens
+button_url: {{formulier_url}}
+---
+{{begroeting}}
+
+Bedankt voor je aanvraag. Ik heb je gegevens al klaargezet.
+
+Ik houd je Google-bedrijfsprofiel bij: vier berichten per maand, ik beantwoord je reviews en je krijgt elke maand een korte mail. Geen opstartkosten.
+
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je krijgt elke maand een factuur. Je zegt per maand op.
+
+Het invullen duurt ongeveer een minuut. Jij tikt alleen aan of de gegevens kloppen.
+
+[{{button_label}}]({{formulier_url}})

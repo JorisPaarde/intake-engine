@@ -20,9 +20,10 @@ final class ImportCommand extends Command
                             {--aanvraag-keuze= : kennismaken|profiel-eerst|terugbellen}
                             {--aanvraag-at=}
                             {--trial=}
+                            {--fresh : Maak altijd een nieuwe case (unieke slug); raakt andere cases niet}
                             {--as= : E-mail van de installateur/creator}';
 
-    protected $description = 'Importeert een schilders-feitenblad in de Profielbeheer-keten (idempotent).';
+    protected $description = 'Importeert een schilders-feitenblad in de Profielbeheer-keten (idempotent; --fresh = nieuw).';
 
     public function handle(ImportFactSheet $import): int
     {
@@ -70,6 +71,7 @@ final class ImportCommand extends Command
                 'aanvraag_keuze' => $this->option('aanvraag-keuze'),
                 'aanvraag_at' => $this->option('aanvraag-at'),
                 'trial_months' => $trialMonths,
+                'fresh' => (bool) $this->option('fresh'),
             ], $creator);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());

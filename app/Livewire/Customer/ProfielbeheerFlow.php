@@ -282,6 +282,16 @@ final class ProfielbeheerFlow extends Component
         $this->copyFlash = (string) config('profielbeheer.manager_email');
     }
 
+    public function confirmAgencyCreate(): void
+    {
+        $case = $this->case();
+        $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
+        $fields['_agency_create_ok'] = true;
+        $case->confirmed_fields = $fields;
+        $case->save();
+        $this->screen = 'access';
+    }
+
     public function toggleCallback(): void
     {
         $this->showCallback = ! $this->showCallback;

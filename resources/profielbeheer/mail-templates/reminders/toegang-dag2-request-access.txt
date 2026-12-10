@@ -1,0 +1,19 @@
+---
+id: toegang-dag2-request-access
+subject: Nog één ding: geef me toegang tot je Google-profiel
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Gisteren stuurde ik je een mail over toegang. Hier is hij nog een keer.
+
+Je krijgt (of kreeg) een mail van Google. Tik daarin op Goedkeuren. Jij blijft eigenaar.
+
+Kom je er niet uit?
+
+[{{button_label}}]({{uitleg_url}})
+
+Liever dat ik je bel? Tik hier: {{terugbel_url}}
+
+Groet,

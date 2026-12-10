@@ -190,15 +190,45 @@
             class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm"
             data-testid="screen-access"
             id="toegang"
+            x-data="{ copiedFlash: '', copiedTimer: null }"
         >
             <h1 class="text-xl font-bold tracking-tight">{{ $instructions['title'] }}</h1>
-            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">{{ $instructions['intro'] }}</p>
+            <p class="mt-3 text-base leading-relaxed text-[#414b45]">{{ $instructions['intro'] }}</p>
+
+            @if (! empty($instructions['manager_role_note']))
+                <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="manager-role-note">{{ $instructions['manager_role_note'] }}</p>
+            @endif
+
+            @if (! empty($instructions['show_top_callback']))
+                <div class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-top-callback">
+                    <p class="text-base font-semibold text-[#18201d]">Liever dat ik het met je doe?</p>
+                    <button
+                        type="button"
+                        wire:click="toggleCallback"
+                        class="{{ $btnOutline }} mt-3 w-full sm:w-auto"
+                        data-testid="bel-mij-terug-top"
+                    >Bel mij terug</button>
+                    <p class="mt-2 text-base text-[#414b45]">
+                        of bel direct:
+                        <a href="tel:{{ $phoneTel }}" class="font-semibold text-[var(--tenant-primary)] underline underline-offset-2" data-testid="access-top-phone">{{ $phone }}</a>
+                    </p>
+                </div>
+            @endif
+
+            @if (! empty($instructions['show_create_consent']))
+                <button
+                    type="button"
+                    wire:click="confirmAgencyCreate"
+                    class="{{ $btnPrimary }} mt-4"
+                    data-testid="confirm-agency-create"
+                >{{ $instructions['create_consent_label'] ?? 'Ja, maak mijn profiel aan' }}</button>
+            @endif
 
             <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="access-primary">
-                <h2 class="text-sm font-semibold">{{ $instructions['primary']['title'] }}</h2>
-                <p class="mt-1 text-sm text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
+                <h2 class="text-base font-semibold">{{ $instructions['primary']['title'] }}</h2>
+                <p class="mt-1 text-base text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
                 @if (! empty($instructions['primary']['steps']))
-                    <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-[#18201d]">
+                    <ol class="mt-3 list-decimal space-y-2 pl-5 text-base text-[#18201d]">
                         @foreach ($instructions['primary']['steps'] as $step)
                             <li class="min-h-11 leading-snug">{{ $step }}</li>
                         @endforeach
@@ -208,8 +238,8 @@
 
             @if ($instructions['fallback'])
                 <details class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-fallback">
-                    <summary class="min-h-11 cursor-pointer text-sm font-semibold">{{ $instructions['fallback']['title'] }}</summary>
-                    <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm">
+                    <summary class="min-h-11 cursor-pointer text-base font-semibold">{{ $instructions['fallback']['title'] }}</summary>
+                    <ol class="mt-3 list-decimal space-y-2 pl-5 text-base">
                         @foreach ($instructions['fallback']['steps'] as $step)
                             <li class="min-h-11 leading-snug">{{ $step }}</li>
                         @endforeach
@@ -217,33 +247,62 @@
                     <button
                         type="button"
                         class="{{ $btnOutline }} mt-3"
-                        x-data
-                        x-on:click="navigator.clipboard.writeText(@js($managerEmail)); $wire.copyManagerEmail()"
+                        x-on:click="
+                            navigator.clipboard.writeText(@js($managerEmail));
+                            copiedFlash = '✓ Gekopieerd: ' + @js($managerEmail);
+                            clearTimeout(copiedTimer);
+                            copiedTimer = setTimeout(() => copiedFlash = '', 3000);
+                            $wire.copyManagerEmail()
+                        "
                         data-testid="copy-manager-email"
                     >Kopieer e-mailadres</button>
-                    @if ($copyFlash !== '')
-                        <p class="mt-2 text-xs text-[#1f6b4a]">Gekopieerd: {{ $copyFlash }}</p>
-                    @endif
+                    <p
+                        class="mt-2 flex min-h-11 items-center text-sm font-medium text-[#1f6b4a]"
+                        x-show="copiedFlash !== ''"
+                        x-cloak
+                        x-text="copiedFlash"
+                        role="status"
+                        aria-live="polite"
+                        data-testid="copy-flash"
+                    ></p>
                 </details>
             @else
                 <button
                     type="button"
                     class="{{ $btnOutline }} mt-3"
-                    x-data
-                    x-on:click="navigator.clipboard.writeText(@js($managerEmail)); $wire.copyManagerEmail()"
+                    x-on:click="
+                        navigator.clipboard.writeText(@js($managerEmail));
+                        copiedFlash = '✓ Gekopieerd: ' + @js($managerEmail);
+                        clearTimeout(copiedTimer);
+                        copiedTimer = setTimeout(() => copiedFlash = '', 3000);
+                        $wire.copyManagerEmail()
+                    "
                     data-testid="copy-manager-email"
                 >Kopieer e-mailadres</button>
+                <p
+                    class="mt-2 flex min-h-11 items-center text-sm font-medium text-[#1f6b4a]"
+                    x-show="copiedFlash !== ''"
+                    x-cloak
+                    x-text="copiedFlash"
+                    role="status"
+                    aria-live="polite"
+                    data-testid="copy-flash"
+                ></p>
             @endif
 
-            <p class="mt-4 flex min-h-11 items-center gap-2 text-sm font-medium {{ $gbpReceived ? 'text-[#1f6b4a]' : 'text-[#5e6862]' }}" data-testid="access-status-gbp">
+            <p class="mt-4 flex min-h-11 items-center gap-2 text-base font-medium {{ $gbpReceived ? 'text-[#1f6b4a]' : 'text-[#5e6862]' }}" data-testid="access-status-gbp">
                 <span aria-hidden="true">{{ $gbpReceived ? '✓' : '○' }}</span>
                 <span>{{ $gbpReceived ? 'Gelukt, ik heb toegang' : ($accessStatus['gbp']['label'] ?? 'Nog niet binnen') }}</span>
             </p>
 
-            <p class="mt-2 text-sm text-[#414b45]">{{ $instructions['success'] }}</p>
+            @if (! $gbpReceived && ! empty($instructions['waiting_message']))
+                <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="access-waiting-message">{{ $instructions['waiting_message'] }}</p>
+            @endif
+
+            <p class="mt-2 text-base text-[#414b45]">{{ $instructions['success'] }}</p>
 
             @if ($instructions['verification_note'])
-                <p class="mt-3 text-sm text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
+                <p class="mt-3 text-base text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
             @endif
 
             @php
@@ -272,17 +331,34 @@
                         href="{{ $instructions['help_url'] }}"
                         target="_blank"
                         rel="noopener"
-                        class="text-xs font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
+                        class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
                         data-testid="google-help-link"
-                    >Uitleg van Google</a>
+                    >{{ $instructions['help_label'] ?? 'Uitleg van Google' }}</a>
                 </p>
             @endif
 
-            <p class="mt-3 text-sm text-[#5e6862]">
-                Zie je ‘Toevoegen’ niet? Dan ben je misschien geen eigenaar van dit profiel.
-            </p>
-
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            <div class="mt-4 space-y-2" data-testid="toevoegen-missing">
+                <p class="text-base text-[#414b45]">
+                    Zie je ‘Toevoegen’ niet? Dan ben je misschien geen eigenaar van dit profiel. Geen probleem:
+                </p>
+                <button
+                    type="button"
+                    wire:click="toggleCallback"
+                    class="{{ $btnOutline }}"
+                    data-testid="toevoegen-callback"
+                >Bel mij terug</button>
+                @if (! empty($instructions['toevoegen_help_url']))
+                    <p>
+                        <a
+                            href="{{ $instructions['toevoegen_help_url'] }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
+                            data-testid="toevoegen-help-link"
+                        >{{ $instructions['toevoegen_help_label'] ?? 'Zo voeg je iemand toe' }}</a>
+                    </p>
+                @endif
+            </div>
 
             @if ($gbpReceived)
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
@@ -339,9 +415,15 @@
         </section>
     @endif
 
-    <p class="pt-2 text-center text-sm" data-testid="call-footer">
-        <button type="button" wire:click="toggleCallback" class="{{ $link }}" data-testid="bel-me-liever">Bel me liever</button>
-        <span class="mx-2 text-[#c5ccc4]">·</span>
-        <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
-    </p>
+    @if ($screen !== 'access')
+        <p class="pt-2 text-center text-sm" data-testid="call-footer">
+            <button type="button" wire:click="toggleCallback" class="{{ $link }}" data-testid="bel-me-liever">Bel me liever</button>
+            <span class="mx-2 text-[#c5ccc4]">·</span>
+            <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
+        </p>
+    @else
+        <p class="pt-2 text-center text-sm" data-testid="call-footer">
+            <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
+        </p>
+    @endif
 </div>

@@ -1,0 +1,106 @@
+{
+    "generated_at": "2026-12-10T11:29:54+01:00",
+    "source": "jpwebcreation-scripts templates/profielbeheer (branch cursor/profielbeheer-ad68), mirrored under resources/profielbeheer/mail-templates/",
+    "note": "Dry-run HTML only. No send flow in intake-engine. Bearer PROFIELBEHEER_INTERNAL_TOKEN required for staging URLs (never log the token).",
+    "previews": [
+        {
+            "name": "jamie-aanbod.html",
+            "template": "mail/aanbod.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-aanbod.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-aanbod.html"
+        },
+        {
+            "name": "de-kwast-aanbod.html",
+            "template": "mail/aanbod.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-aanbod.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-aanbod.html"
+        },
+        {
+            "name": "de-kwast-start-brief.html",
+            "template": "mail/start-brief.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-start-brief.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-start-brief.html"
+        },
+        {
+            "name": "jamie-toegang.html",
+            "template": "mail/toegang.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-toegang.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang.html"
+        },
+        {
+            "name": "de-kwast-toegang.html",
+            "template": "mail/toegang.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang.html"
+        },
+        {
+            "name": "jamie-toegang-dag2.html",
+            "template": "reminders/toegang-dag2-request-access.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-toegang-dag2.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag2.html"
+        },
+        {
+            "name": "de-kwast-toegang-dag2.html",
+            "template": "reminders/toegang-dag2.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag2.html"
+        },
+        {
+            "name": "jamie-toegang-dag5.html",
+            "template": "reminders/toegang-dag5-request-access.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-toegang-dag5.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-toegang-dag5.html"
+        },
+        {
+            "name": "de-kwast-toegang-dag5.html",
+            "template": "reminders/toegang-dag5.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-toegang-dag5.html"
+        },
+        {
+            "name": "jamie-maandelijks.html",
+            "template": "mail/maandelijks.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-maandelijks.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-maandelijks.html"
+        },
+        {
+            "name": "de-kwast-maandelijks.html",
+            "template": "mail/maandelijks.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/de-kwast-maandelijks.html"
+        },
+        {
+            "name": "jamie-fotos.html",
+            "template": "mail/fotos.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-fotos.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-fotos.html"
+        },
+        {
+            "name": "jamie-einde-proef.html",
+            "template": "mail/einde-proef.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-einde-proef.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef.html"
+        },
+        {
+            "name": "jamie-einde-proef-bedankt.html",
+            "template": "mail/einde-proef-bedankt.txt",
+            "status": "present",
+            "path": "resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html",
+            "staging_url": "/internal/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html"
+        }
+    ],
+    "missing": []
+}

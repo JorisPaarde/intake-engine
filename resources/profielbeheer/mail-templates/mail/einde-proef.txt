@@ -1,0 +1,19 @@
+---
+id: einde-proef
+subject: Je twee gratis maanden zijn bijna voorbij
+button_label: Ja, ik ga door
+button_url: {{doorgaan_url}}
+---
+Hoi {{voornaam}},
+
+Over een week zijn je twee gratis maanden voorbij.
+{{#if samenvatting_werk}}
+Dit is wat ik deed: {{samenvatting_werk}}.
+{{/if}}
+Wil je doorgaan? Dan is het {{prijs_maand_excl}} per maand {{btw}}, je zegt per maand op. Doe je niets, dan stopt het en betaal je niets.
+
+[{{button_label}}]({{doorgaan_url}})
+
+Liever stoppen? [Zeg hier op]({{opzeg_url}}). Dat kan altijd, zonder gedoe.
+
+Groet,

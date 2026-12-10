@@ -26,6 +26,11 @@ function mcVanGalenSheetPath(): string
     return base_path('tests/fixtures/profielbeheer/feitenbladen/01-mc-van-galen-heemstede.json');
 }
 
+function bibalieSheetPath(): string
+{
+    return base_path('tests/fixtures/profielbeheer/feitenbladen/09-bibalie-zandvoort.json');
+}
+
 test('import mc van galen via command: brief, niet_geclaimd, geen trial, formlink', function () {
     expect(Artisan::call('profielbeheer:import', [
         'path' => mcVanGalenSheetPath(),
@@ -160,4 +165,62 @@ test('jamie mail-entry behoudt trial 2 en accepted_via formulier', function () {
     expect($payload['entry'])->toBe('mail')
         ->and($payload['accepted_via'])->toBe('formulier')
         ->and($payload['trial_months'])->toBe(2);
+});
+
+test('import --fresh maakt nieuwe case zonder bestaande te wijzigen', function () {
+    Artisan::call('profielbeheer:import', [
+        'path' => mcVanGalenSheetPath(),
+        '--entry' => 'brief',
+        '--aanvraag-keuze' => 'kennismaken',
+        '--aanvraag-naam' => 'Origineel',
+    ]);
+    $original = ProfielbeheerCase::query()->where('slug', '01-mc-van-galen-heemstede')->firstOrFail();
+    $originalCode = $original->code;
+    $original->terms_confirmed_at = now();
+    $original->save();
+
+    expect(Artisan::call('profielbeheer:import', [
+        'path' => mcVanGalenSheetPath(),
+        '--entry' => 'brief',
+        '--aanvraag-keuze' => 'kennismaken',
+        '--aanvraag-naam' => 'Vers',
+        '--fresh' => true,
+    ]))->toBe(0);
+
+    $original->refresh();
+    expect($original->code)->toBe($originalCode)
+        ->and($original->terms_confirmed_at)->not->toBeNull()
+        ->and($original->aanvraag['naam'] ?? null)->toBe('Origineel');
+
+    $fresh = ProfielbeheerCase::query()
+        ->where('place_id', 'ChIJZ99AbMzoxUcRR5RVjRRKkdk')
+        ->where('id', '!=', $original->id)
+        ->latest('id')
+        ->firstOrFail();
+
+    expect($fresh->slug)->toStartWith('01-mc-van-galen-heemstede-fresh-')
+        ->and($fresh->terms_confirmed_at)->toBeNull()
+        ->and($fresh->aanvraag['naam'] ?? null)->toBe('Vers')
+        ->and($fresh->code)->not->toBe($originalCode);
+});
+
+test('import bibalie: heeft_profiel, geen website, trial 0, aanvraag', function () {
+    expect(Artisan::call('profielbeheer:import', [
+        'path' => bibalieSheetPath(),
+        '--entry' => 'brief',
+        '--aanvraag-naam' => 'Bibalie',
+        '--aanvraag-telefoon' => '023 573 4122',
+        '--aanvraag-keuze' => 'kennismaken',
+        '--trial' => '0',
+    ]))->toBe(0);
+
+    $case = ProfielbeheerCase::query()->where('slug', '09-bibalie-zandvoort')->firstOrFail();
+
+    expect($case->profile_presence->value)->toBe('heeft_profiel')
+        ->and($case->website_url)->toBeNull()
+        ->and($case->trialMonths())->toBe(0)
+        ->and($case->accepted_via)->toBe(AcceptedVia::Aanvraag)
+        ->and($case->terms_confirmed_at)->toBeNull()
+        ->and($case->place_id)->toBe('ChIJP5twDhLsxUcRD2J9WjsEjcY')
+        ->and($case->company_name)->toContain('Bibalie');
 });

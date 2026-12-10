@@ -30,6 +30,7 @@ use App\Http\Controllers\Installer\MetricsController;
 use App\Http\Controllers\Installer\SurveyWorkspaceController;
 use App\Http\Controllers\ProductInterestController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerImportController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerMailPreviewController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerStatusController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
@@ -74,6 +75,14 @@ Route::get('/profielbeheer/{code}/status.json', ProfielbeheerStatusController::c
 Route::post('/internal/profielbeheer/import', ProfielbeheerImportController::class)
     ->middleware(['throttle:30,1', EnsureProfielbeheerInternalToken::class])
     ->name('profielbeheer.internal.import');
+
+Route::get('/internal/profielbeheer/mail-previews', [ProfielbeheerMailPreviewController::class, 'index'])
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
+    ->name('profielbeheer.internal.mail-previews.index');
+Route::get('/internal/profielbeheer/mail-previews/{file}', [ProfielbeheerMailPreviewController::class, 'show'])
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
+    ->where('file', '[A-Za-z0-9._-]+')
+    ->name('profielbeheer.internal.mail-previews.show');
 
 // Staging/local iframe-host voor happy-path smoke (BL-153); production → 404.
 Route::get('/embed-test', EmbedStagingTestController::class)
