@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.8 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.9 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-180 (UX round 5: sticky hulp, Weet-ik-niet-taak, wachttekst, claim-mail). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-181 (UX round 6: hulpbalk dicht/padding, onbekend-wacht, timer 180s, Bel mij terug-link, review-rij). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -39,11 +39,11 @@ Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `prof
 | Sterke match + claimed true/null | `heeft_profiel` (klant kan «Dit profiel is nog niet van mij») |
 | Feitenblad zonder place_id / persona De Kwast | `geen_profiel` (bewust) |
 
-Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» (uitleg Google-kaartje) → Ja / Nee / Weet ik niet. «Weet ik niet» gaat door naar review + Dagbord-taak `route_unknown` («route onbekend, bel de klant»); geen automatische hulp. Ja + claimed onbekend → claimvraag met «Weet ik niet» (zelfde taak).
+Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» (uitleg Google-kaartje) → Ja / Nee / Weet ik niet. «Weet ik niet» gaat door naar review + Dagbord-taak `route_unknown` («route onbekend, bel de klant»); geen automatische hulp. Na akkoord: «Gelukt, bedankt» zonder «Laat zien hoe»; toegangsscherm alleen wachtcopy («Ik zoek het voor je uit»). Ja + claimed onbekend → claimvraag met «Weet ik niet» (zelfde taak).
 
 ## Help («Lukt het niet?»)
 
-Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogte): timer (90 s review/route/akkoord, 180 s toegang; reset bij elke tik); terugkeer alleen als laatste tik > 10 min geleden (`_steps_tick`, niet paginalaad); access «Nog niet binnen» > 24 u; tweede mislukte poging (akkoord-vinkje / review). Geen timer/terugkeer-hulp op `geen_profiel`-toegang. «Bel me terug» = groene hoofdknop; «Stuur me een mailtje» omlijnd; bevestigingszin pas na belverzoek.
+Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogte, CTAs naast elkaar, × «Hulp sluiten»): timer (90 s review/route/akkoord, 180 s toegang; opnieuw gezet na Livewire-schermwissel; reset bij elke tik); terugkeer alleen als laatste tik > 10 min geleden (`_steps_tick`, niet paginalaad); access «Nog niet binnen» > 24 u; tweede mislukte poging (akkoord-vinkje / review). Pagina-wrapper `#profielbeheer-page` krijgt `padding-bottom: calc(var(--help-bar-h) + 16px)` via ResizeObserver. Balk verborgen zolang input/textarea/select focus heeft. Geen timer/terugkeer-hulp op `geen_profiel`-toegang. «Bel me terug» = groene hoofdknop; «Stuur me een mailtje» omlijnd; bevestigingszin pas na belverzoek.
 
 ## geen_profiel
 
@@ -54,7 +54,7 @@ Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogt
 
 ## UX-schermen
 
-Kop: «Je Google-profiel». Klopt dit? → Bijna klaar → Gelukt → Laat zien hoe → Foto’s. Geen help bovenaan.
+Kop: «Je Google-profiel». Klopt dit? (Klopt|Aanpassen naast elkaar, Overslaan eronder) → Bijna klaar → Gelukt → Laat zien hoe (niet bij onbekend) → Foto’s. Geen help bovenaan. Toegangsmails HTML: «Bel mij terug» als tikbare link (≥44 px); plain text houdt de URL op een eigen regel.
 
 ## Mail-previews (o.a.)
 

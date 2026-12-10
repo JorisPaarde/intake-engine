@@ -1,6 +1,6 @@
 @php
-    $helpBtn = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-base font-semibold text-[#18201d]';
-    $helpPrimary = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-base font-semibold text-[var(--tenant-on-primary)]';
+    $helpBtn = 'inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#18201d] bg-white px-3 text-sm font-semibold text-[#18201d]';
+    $helpPrimary = 'inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-3 text-sm font-semibold text-[var(--tenant-on-primary)]';
     $beltConfirm = 'Ik bel je zo snel mogelijk terug. Ga er dan even bij je computer zitten, dan lopen we het samen door.';
 @endphp
 
@@ -12,19 +12,58 @@
         role="region"
         aria-label="Hulp"
         id="profielbeheer-help-bar"
+        x-data="{ inputFocused: false }"
+        x-on:focusin.window="inputFocused = Boolean($event.target.closest('input, textarea, select'))"
+        x-on:focusout.window="
+            queueMicrotask(() => {
+                inputFocused = Boolean(document.activeElement && document.activeElement.closest('input, textarea, select'));
+            })
+        "
+        x-show="! inputFocused"
+        x-bind:style="inputFocused ? 'display: none' : ''"
+        x-effect="
+            const page = document.getElementById('profielbeheer-page');
+            if (! page) return;
+            if (inputFocused) {
+                page.style.setProperty('--help-bar-h', '0px');
+                return;
+            }
+            const el = document.getElementById('profielbeheer-help-bar');
+            if (! el) return;
+            const apply = () => {
+                const h = Math.max(0, Math.ceil(el.getBoundingClientRect().height));
+                page.style.setProperty('--help-bar-h', h + 'px');
+            };
+            apply();
+            const ro = new ResizeObserver(apply);
+            ro.observe(el);
+            return () => {
+                ro.disconnect();
+                page.style.setProperty('--help-bar-h', '0px');
+            };
+        "
     >
-        <div class="mx-auto w-full max-w-lg space-y-3 px-4 py-4 sm:px-5">
-            <p class="text-base font-semibold text-[#18201d]" data-testid="help-heading">
-                Lukt het niet? Ik help je graag.
-            </p>
+        <div class="mx-auto w-full max-w-lg px-4 py-2.5 sm:px-5">
+            <div class="flex items-center justify-between gap-2">
+                <p class="flex-1 text-sm font-semibold leading-snug text-[#18201d]" data-testid="help-heading">
+                    Lukt het niet? Ik help je graag.
+                </p>
+                <button
+                    type="button"
+                    wire:click="toggleHelp"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl leading-none text-[#5e6862] hover:bg-[#f7f8f6]"
+                    data-testid="help-close"
+                    aria-label="Hulp sluiten"
+                >×</button>
+            </div>
 
             @if ($callbackConfirmed)
-                <p class="flex min-h-11 items-center text-sm leading-relaxed text-[#414b45]" data-testid="bel-mij-terug-confirm">
+                <p class="mt-1.5 text-sm leading-relaxed text-[#414b45]" data-testid="bel-mij-terug-confirm">
                     {{ $beltConfirm }}
                 </p>
             @else
                 @if ($showCallback)
-                    <div class="space-y-2" data-testid="callback-panel">
+                    <div class="mt-2 space-y-2" data-testid="callback-panel">
                         <label class="block text-sm font-medium" for="callbackName">Naam</label>
                         <input
                             id="callbackName"
@@ -56,7 +95,7 @@
                             <button
                                 type="button"
                                 wire:click="submitCallback"
-                                class="{{ $helpPrimary }}"
+                                class="{{ $helpPrimary }} w-full"
                                 data-testid="submit-callback"
                             >Bel me terug</button>
                         </div>
@@ -65,25 +104,26 @@
                         @enderror
                     </div>
                 @else
-                    <button
-                        type="button"
-                        wire:click="toggleCallback"
-                        class="{{ $helpPrimary }}"
-                        data-testid="bel-me-terug"
-                    >Bel me terug</button>
+                    <div class="mt-1.5 flex gap-2" data-testid="help-actions">
+                        <button
+                            type="button"
+                            wire:click="toggleCallback"
+                            class="{{ $helpPrimary }}"
+                            data-testid="bel-me-terug"
+                        >Bel me terug</button>
+                        <a
+                            href="{{ $helpMailto }}"
+                            class="{{ $helpBtn }}"
+                            data-testid="help-mailto"
+                        >Stuur me een mailtje</a>
+                    </div>
                 @endif
 
-                <a
-                    href="{{ $helpMailto }}"
-                    class="{{ $helpBtn }}"
-                    data-testid="help-mailto"
-                >Stuur me een mailtje</a>
-
-                <p class="flex min-h-11 items-center text-sm text-[#5e6862]" data-testid="help-phone-line">
+                <p class="mt-1.5 text-sm leading-snug text-[#5e6862]" data-testid="help-phone-line">
                     Of bel
                     <a
                         href="tel:{{ $phoneTel }}"
-                        class="ml-1 inline-flex min-h-11 items-center font-semibold text-[var(--tenant-primary)] underline underline-offset-2"
+                        class="font-semibold text-[var(--tenant-primary)] underline underline-offset-2"
                         data-testid="help-phone"
                     >{{ $phone }}</a>
                 </p>

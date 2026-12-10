@@ -12,8 +12,7 @@ Tik in de mail van Google op Accepteren. Daarna houd ik je profiel bij.
 
 [{{button_label}}]({{uitleg_url}})
 
-Of bel mij terug:
-{{terugbel_url}}
+Of [Bel mij terug]({{terugbel_url}})
 
 Groet,
 Joris

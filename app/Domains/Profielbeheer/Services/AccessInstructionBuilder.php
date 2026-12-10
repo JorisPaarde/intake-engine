@@ -219,14 +219,14 @@ final class AccessInstructionBuilder
         return [
             'presence' => ProfilePresence::Onbekend->value,
             'route' => 'unknown',
-            'title' => 'Heb je al een Google-bedrijfsprofiel?',
-            'intro' => 'Ik kon dat niet zeker zien. Kies wat klopt, dan weet ik wat de volgende stap is.',
+            'title' => 'Ik zoek het voor je uit',
+            'intro' => 'Ik kijk of je al een Google-profiel hebt en laat het je weten. Je hoeft nu niets te doen.',
             'manager_role_note' => null,
             'show_top_callback' => false,
-            'customer_idle' => false,
+            'customer_idle' => true,
             'waiting_message' => null,
             'primary' => [
-                'title' => 'Kies één antwoord',
+                'title' => '',
                 'body' => '',
                 'steps' => [],
             ],

@@ -14,8 +14,7 @@ Dit kun je verwachten:
 
 [{{button_label}}]({{uitleg_url}})
 
-Heb je vragen? Bel mij terug:
-{{terugbel_url}}
+Heb je vragen? [Bel mij terug]({{terugbel_url}})
 
 Of bel {{telefoon}}.
 

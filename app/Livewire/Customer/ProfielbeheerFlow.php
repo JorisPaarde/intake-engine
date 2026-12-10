@@ -587,7 +587,7 @@ final class ProfielbeheerFlow extends Component
         $accessDone = AccessMailGate::accessStepDone($case);
         $doneCopy = match (true) {
             $case->profile_presence === ProfilePresence::GeenProfiel => 'Ik heb je gegevens. De volgende stap is je Google-profiel.',
-            $case->profile_presence === ProfilePresence::Onbekend => 'Ik heb je gegevens. Eerst even: heb je al een Google-bedrijfsprofiel?',
+            $case->profile_presence === ProfilePresence::Onbekend => 'Ik zoek uit hoe jouw Google-profiel ervoor staat en bel je daarover. Je hoeft nu niets te doen.',
             $accessDone => 'Ik heb je gegevens. Stuur me nu foto’s van je werk.',
             default => 'Ik heb je gegevens. De volgende stap is mij toegang geven tot je Google-profiel.',
         };
