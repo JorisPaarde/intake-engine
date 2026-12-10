@@ -19,7 +19,7 @@ final class RenderMailPreviewsCommand extends Command
     protected $signature = 'profielbeheer:render-mail-previews
                             {--force : Overschrijf bestaande previews}';
 
-    protected $description = 'Schrijft HTML+TXT mailpreviews (Jamie/De Kwast) naar resources/profielbeheer/mail-previews.';
+    protected $description = 'Schrijft HTML+TXT mailpreviews naar resources/profielbeheer/mail-previews.';
 
     public function handle(MailTemplateRenderer $renderer): int
     {
@@ -27,10 +27,9 @@ final class RenderMailPreviewsCommand extends Command
         $outDir = resource_path('profielbeheer/mail-previews');
         File::ensureDirectoryExists($outDir);
 
-        // /p/… alias: zichtbare URL zonder "profielbeheer" in het pad.
         $jamieBase = [
             '_example' => true,
-            '_example_note' => 'Voorbeeld Jamie Elderenbos (trial 2).',
+            '_example_note' => 'Voorbeeld Jamie Elderenbos (trial 2, access al klaar).',
             'voornaam' => 'Jamie',
             'jamie_openingsregel' => true,
             'trial_months' => 2,
@@ -57,7 +56,7 @@ final class RenderMailPreviewsCommand extends Command
 
         $kwastBase = [
             '_example' => true,
-            '_example_note' => 'Voorbeeld Schildersbedrijf De Kwast (geen trial).',
+            '_example_note' => 'Voorbeeld Schildersbedrijf De Kwast (geen_profiel).',
             'voornaam' => 'Mark',
             'jamie_openingsregel' => false,
             'trial_months' => 0,
@@ -79,9 +78,19 @@ final class RenderMailPreviewsCommand extends Command
             'no_access_step' => false,
         ];
 
+        $mcBase = [
+            '_example' => true,
+            '_example_note' => 'Voorbeeld MC van Galen (niet_geclaimd).',
+            'voornaam' => 'Mark',
+            'trial_months' => 0,
+            'uitleg_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-MC?stap=toegang',
+            'terugbel_url' => 'https://staging.intake-engine.nl/p/VOORBEELD-MC#terugbellen',
+            '_access_done' => false,
+        ];
+
         $bibalieBase = [
             '_example' => true,
-            '_example_note' => 'Voorbeeld Bibalie (brief, geen trial).',
+            '_example_note' => 'Voorbeeld Bibalie (heeft_profiel, brief).',
             'voornaam' => 'Bibalie',
             'jamie_openingsregel' => false,
             'trial_months' => 0,
@@ -102,12 +111,15 @@ final class RenderMailPreviewsCommand extends Command
             ['file' => 'mail/aanbod.txt', 'out' => 'jamie-aanbod', 'data' => $jamieBase],
             ['file' => 'mail/aanbod.txt', 'out' => 'de-kwast-aanbod', 'data' => $kwastBase],
             ['file' => 'mail/start-brief.txt', 'out' => 'de-kwast-start-brief', 'data' => $kwastBase],
-            ['file' => 'mail/toegang.txt', 'out' => 'jamie-toegang', 'data' => $jamieBase, 'access_mail' => true],
-            ['file' => 'mail/toegang.txt', 'out' => 'de-kwast-toegang', 'data' => $kwastBase, 'access_mail' => true],
-            ['file' => 'reminders/toegang-dag2.txt', 'out' => 'jamie-toegang-dag2', 'data' => $jamieBase, 'access_mail' => true],
-            ['file' => 'reminders/toegang-dag2.txt', 'out' => 'de-kwast-toegang-dag2', 'data' => $kwastBase, 'access_mail' => true],
-            ['file' => 'reminders/toegang-dag5.txt', 'out' => 'jamie-toegang-dag5', 'data' => $jamieBase, 'access_mail' => true],
-            ['file' => 'reminders/toegang-dag5.txt', 'out' => 'de-kwast-toegang-dag5', 'data' => $kwastBase, 'access_mail' => true],
+            ['file' => 'mail/toegang-heeft-profiel.txt', 'out' => 'jamie-toegang', 'data' => $jamieBase, 'access_mail' => true],
+            ['file' => 'mail/toegang-heeft-profiel.txt', 'out' => 'bibalie-toegang', 'data' => $bibalieBase, 'access_mail' => true],
+            ['file' => 'mail/toegang-niet-geclaimd.txt', 'out' => 'mc-van-galen-toegang', 'data' => $mcBase, 'access_mail' => true],
+            ['file' => 'mail/toegang-geen-profiel.txt', 'out' => 'de-kwast-toegang', 'data' => $kwastBase, 'access_mail' => true],
+            ['file' => 'mail/toegang-profiel-klaar.txt', 'out' => 'de-kwast-toegang-profiel-klaar', 'data' => $kwastBase, 'access_mail' => true],
+            ['file' => 'reminders/toegang-heeft-profiel-dag2.txt', 'out' => 'jamie-toegang-dag2', 'data' => $jamieBase, 'access_mail' => true],
+            ['file' => 'reminders/toegang-geen-profiel-dag2.txt', 'out' => 'de-kwast-toegang-dag2', 'data' => $kwastBase, 'access_mail' => true],
+            ['file' => 'reminders/toegang-heeft-profiel-dag5.txt', 'out' => 'jamie-toegang-dag5', 'data' => $jamieBase, 'access_mail' => true],
+            ['file' => 'reminders/toegang-geen-profiel-dag5.txt', 'out' => 'de-kwast-toegang-dag5', 'data' => $kwastBase, 'access_mail' => true],
             ['file' => 'mail/maandelijks.txt', 'out' => 'jamie-maandelijks', 'data' => $jamieBase],
             ['file' => 'mail/maandelijks.txt', 'out' => 'de-kwast-maandelijks', 'data' => $kwastBase],
             ['file' => 'mail/fotos.txt', 'out' => 'jamie-fotos', 'data' => $jamieBase],
@@ -164,13 +176,12 @@ final class RenderMailPreviewsCommand extends Command
             ];
         }
 
-        // Document gate behaviour without inventing a send flow.
-        $gateNote = 'AccessMailGate::shouldSend(case) = false wanneer access_status.manager_confirmed of gbp.received true is.';
+        $gateNote = 'AccessMailGate: onbekend=geen mail; geen_profiel day2/5 pas ná profile-created; Jamie skip via access_status.';
 
         $index = [
             'generated_at' => now()->toIso8601String(),
-            'source' => 'resources/profielbeheer/mail-templates/ (mirror jpwebcreation-scripts + UX round 3 copy)',
-            'note' => 'Dry-run HTML+TXT. No send. Bearer required on staging. Plain URLs use /p/{code} (no "profielbeheer" path segment). '.$gateNote,
+            'source' => 'resources/profielbeheer/mail-templates/',
+            'note' => 'Dry-run HTML+TXT. No send. Bearer required. Plain URLs use /p/{code}. '.$gateNote,
             'previews' => $indexRows,
             'missing' => [],
         ];
@@ -182,10 +193,9 @@ final class RenderMailPreviewsCommand extends Command
         foreach ($indexRows as $row) {
             $md .= '| '.$row['name'].' | '.$row['status'].' | `'.$row['path_html'].'` | `'.$row['path_txt']."` |\n";
         }
-        $md .= "\n**Missing:** geen.\n\n**Access-mails:** overgeslagen bij case-data `manager_confirmed` / `gbp.received` (Jamie-pilot heeft dit gezet per 2026-11-29).\n";
+        $md .= "\n**Access-mails:** Jamie skipped; De Kwast day0 + profiel-klaar + reminder; MC niet_geclaimd; Bibalie heeft_profiel.\n";
         File::put($outDir.'/README.md', $md);
 
-        // Sanity: AccessMailGate on a synthetic case shape (no DB).
         $probe = new ProfielbeheerCase;
         $probe->access_status = [
             'manager_confirmed' => true,

@@ -1,0 +1,22 @@
+---
+id: toegang-niet-geclaimd
+subject: Eerst claim je je Google-profiel
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Bedankt voor je ja. Er staat al een Google-profiel voor je bedrijf, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder.
+
+Zo doe je dat:
+1. Open Google Maps en zoek je bedrijfsnaam. Tik op ‘Dit bedrijf claimen’ en dan op ‘Nu beheren’.
+2. Kies hoe Google je bedrijf wil bevestigen.
+3. Tik op ‘Meer’ → ‘Instellingen voor bedrijfsprofiel’ → ‘Mensen en toegang’ → ‘Toevoegen’.
+4. Vul {{info_email}} in, kies ‘Beheerder’, en tik op ‘Uitnodigen’.
+
+[{{button_label}}]({{uitleg_url}})
+
+Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+
+Groet,
+Joris

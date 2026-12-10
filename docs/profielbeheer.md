@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.6 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.7 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-179 (UX round 4). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews.
+Status: BL-175 + BL-177–BL-179 (UX round 4: help, routes, geen_profiel-taak). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -18,45 +18,48 @@ Status: BL-175 + BL-177–BL-179 (UX round 4). Mails/herinneringen/Rompslomp bli
 | Route | Doel |
 |-------|------|
 | `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
-| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes + bedrijfs-PII). **Bearer** `PROFIELBEHEER_INTERNAL_TOKEN` verplicht — niet publiek. Token nooit loggen. CLI: `profielbeheer:status` |
+| `GET /profielbeheer/{code}/status.json` | Interne status + `open_callbacks` / `open_tasks`. **Bearer** verplicht |
 | `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer; optioneel `fresh=true`) |
-| `GET /internal/profielbeheer/mail-previews` · `…/{file}.html` · `…/{file}.txt` | Statische HTML+TXT-mailpreviews (zelfde Bearer). Geen send. Plain URL’s via `/p/{code}`. |
+| `GET /internal/profielbeheer/callbacks` | Dagbord: open belverzoeken (`open_callbacks`) |
+| `GET /internal/profielbeheer/tasks` | Dagbord: open taken (`open_tasks`, o.a. `create_profile`) |
+| `GET /internal/profielbeheer/dagbord` | Beide lijsten samen |
+| `POST /internal/profielbeheer/cases/{code}/profile-created` | Markeer Google-profiel aangemaakt (idempotent) |
+| `GET /internal/profielbeheer/mail-previews` · `…/{file}` | Statische HTML+TXT-mailpreviews |
 
-Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:extract-compare`.
 
-**Staging-pilots:** GitHub Actions → workflow_dispatch **Staging profielbeheer pilots** (environment `staging` only). Input `fresh` (boolean): elke pilot een **nieuwe** code; bestaande cases blijven staan. Pilots: Jamie (mail, trial 2, `access_status.manager_confirmed` sinds 2026-11-29 → access-stap + day0/2/5 overgeslagen via `AccessMailGate`), De Kwast (geen trial), MC van Galen (feitenblad, `niet_geclaimd`), Bibalie (feitenblad 09, `heeft_profiel`, geen website, trial 0, `accepted_via=aanvraag`). Skip van access-mails alleen op case-data, nooit op klantnaam. Codes in job-log + artifact `staging-profielbeheer-codes` + step summary. Deploy rsynct `tests/` niet mee; create-pilot faalt soft als fixtures ontbreken. Feitenbladen worden in de workflow geüpload naar een temp-pad.
+**Staging-pilots:** Jamie, De Kwast, MC van Galen, Bibalie, **onbekend-schilder** (`fresh=true`). Skip van access-mails alleen op case-data.
 
-```bash
-gh workflow run staging-profielbeheer-pilots.yml -f fresh=true
-```
+## Route-logica (Places → presence)
 
-## Import (brief)
+| Lookup | `profile_presence` |
+|--------|-------------------|
+| Fail / geen hit / meerdere kandidaten / zwakke naam-match / geen API-key | `onbekend` (geen stille `geen_profiel`) |
+| Sterke match + claimed false | `niet_geclaimd` |
+| Sterke match + claimed true/null | `heeft_profiel` (klant kan «Dit profiel is nog niet van mij») |
+| Feitenblad zonder place_id / persona De Kwast | `geen_profiel` (bewust) |
 
-Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `website.url`, `maps.place_id`, `geclaimd.waarde`, …). Idempotent op `place_id` of `slug`. Met `--fresh` / `fresh=true`: altijd nieuwe case met unieke slug-suffix; andere cases onaangeroerd.
+Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» → Ja / Nee / Weet ik niet. Weet ik niet opent meteen hulp. Ja + claimed onbekend → korte claim-vraag.
 
-`aanvraag-keuze`:
+## Help («Lukt het niet?»)
 
-- `kennismaken` / `profiel-eerst` → `accepted_at` = `aanvraag-at`, `accepted_via` = `aanvraag`, formlink; laatste scherm alleen voorwaarden + **Klopt, ga verder** (`terms_confirmed_at`).
-- `terugbellen` → `case_status` = `terugbellen`, geen formlink (410); keten start na bel via opnieuw importeren met `kennismaken`.
+Onderaan elke stap, dichtgeklapt. Auto-open (max 1× per stap tot dichtgeklikt): validatiefout; 3 min op dezelfde onvoltooide stap (JS); terugkomen op eerder geziene onvoltooide stap (`_steps_seen`); access «Nog niet binnen» > 24 u; «Weet ik niet» op onbekend. Panel: mailtje + Bel me terug (naam/telefoon) + 06 21 22 88 84. Ik-vorm.
 
-## UX-schermen (klant)
+## geen_profiel
 
-Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende of ontbrekende website → direct Klopt dit? (geen apart «geen website»-scherm). Klopt dit?: max 5 schone diensten, NL-telefoon, lege blokken als «Niet gevonden» + Overslaan; bronlabels twee woorden. → Bijna klaar (trial alleen bij `trial_months` > 0; knop «Ja, start mijn … gratis maanden» of altijd «Ja, start mijn abonnement» voor brief/terms-only en zonder trial; zin «Je krijgt elke maand een factuur per mail»; geen SEPA/incasso) → Gelukt (geen mailbelofte; bij access klaar → foto’s) → Laat zien hoe → Foto’s.
+- Scherm: «Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder.» Klant idle tot Joris klaar is.
+- Bij akkoord: Dagbord-taak `create_profile` («Google-profiel aanmaken voor …») met intakegegevens.
+- Day-0 mail: ik maak het; jij krijgt uitnodiging; verificatie video/post. **Geen** day-2/5 zolang taak open.
+- `profielbeheer:profile-created` / Bearer POST → follow-up «profiel staat klaar»; daarna day-2/5 tot uitnodiging geaccepteerd (`AccessMailGate`).
 
-**Toegang (round 4):** default `invite_manager`. Bibalie/`heeft_profiel`: één intro zonder herhaling. MC/`niet_geclaimd`: 4 stappen (claim + beheerder), knoplabels met aanhalingstekens. `AccessMailGate` skip day0/2/5 op case-data. Telefoon uit config (`PROFIELBEHEER_PHONE`).
+## UX-schermen
 
-## Mail-previews
+Kop: «Je Google-profiel». Klopt dit? → Bijna klaar → Gelukt → Laat zien hoe → Foto’s. Geen help bovenaan.
 
-Dry-run HTML+TXT (`resources/profielbeheer/mail-templates/` → `mail-previews/*.{html,txt}`). CTA 44px; text-links min. 44px; «Groet, Joris»; plain URL’s op eigen regel via `/p/{code}`. Aanbod: «Je tikt alleen aan of je gegevens kloppen.» Jamie-fotomail zonder toegang-zin; schilder/Bibalie-fotomail mét «Je toegang is binnen». Maandmail: «1 nieuwe review» / «N nieuwe reviews». Jamie access-previews: `present_send_skipped` bij access klaar. Geen live send.
+## Mail-previews (o.a.)
+
+`bibalie-toegang`, `mc-van-galen-toegang`, `de-kwast-toegang`, `de-kwast-toegang-profiel-klaar`, `de-kwast-toegang-dag2` (+ Jamie skipped access).
 
 ## Status / volgende stap
 
-`profielbeheer:status` (CLI) en `GET …/status.json` (HTTP + Bearer): `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step`. Zonder Bearer → HTTP 401.
-
-## Google-docs (geraadpleegd 10 dec 2026)
-
-- Aanmaken / claimen: support.google.com/business/answer/2911778
-- Beheerder / Mensen en toegang: support.google.com/business/answer/3403100
-- Videoverificatie: support.google.com/business/answer/14271705
-
-Default bij bestaand profiel: `invite_manager` (klant nodigt uit via Mensen en toegang → Uitnodigen). `request_access` blijft ondersteund als legacy route.
+`next_step` kan `callback` («Eerst terugbellen»), `create_profile`, `profile_question`, of de bestaande ketenstappen zijn. Zonder Bearer → HTTP 401.

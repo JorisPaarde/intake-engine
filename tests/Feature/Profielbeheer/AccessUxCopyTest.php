@@ -28,7 +28,7 @@ test('access instructies gebruiken manager-uitnodiging als primaire claimactie',
         ->and($copy['primary']['steps'][0] ?? '')->toContain('Google-account')
         ->and(implode(' ', $copy['primary']['steps']))->toContain('Uitnodigen')
         ->and(implode(' ', $copy['primary']['steps']))->not->toContain('Goedkeuren')
-        ->and($copy['show_top_callback'])->toBeTrue()
+        ->and($copy['show_top_callback'])->toBeFalse()
         ->and($copy['fallback'])->toBeNull()
         ->and($copy['toevoegen_help_url'])->toBeNull();
 });
@@ -51,7 +51,7 @@ test('niet-geclaimd stappen zijn 4 en zonder dubbele open-maps', function () {
         ->and($steps[3])->toContain('Uitnodigen');
 });
 
-test('niet-geclaimd en geen-profiel openen ook met bel mij terug bovenaan', function (ProfilePresence $presence, string $route) {
+test('niet-geclaimd toont claimstappen; geen_profiel is idle zonder top-callback', function (ProfilePresence $presence, string $route) {
     $case = ProfielbeheerCase::factory()->create([
         'profile_presence' => $presence,
         'access_route' => $route,
@@ -61,9 +61,15 @@ test('niet-geclaimd en geen-profiel openen ook met bel mij terug bovenaan', func
 
     $copy = app(AccessInstructionBuilder::class)->forCase($case);
 
-    expect($copy['show_top_callback'])->toBeTrue()
-        ->and($copy['route'])->toBe($route)
-        ->and(implode(' ', $copy['primary']['steps']))->toContain('Uitnodigen');
+    expect($copy['show_top_callback'])->toBeFalse()
+        ->and($copy['route'])->toBe($route);
+
+    if ($presence === ProfilePresence::NietGeclaimd) {
+        expect(implode(' ', $copy['primary']['steps']))->toContain('Uitnodigen');
+    } else {
+        expect($copy['customer_idle'])->toBeTrue()
+            ->and($copy['intro'])->toContain('Ik maak je Google-profiel voor je aan');
+    }
 })->with([
     [ProfilePresence::NietGeclaimd, 'claim_then_manager'],
     [ProfilePresence::GeenProfiel, 'agency_create_client_owner'],
@@ -163,7 +169,7 @@ test('gelukt-tekst zonder toegang noemt Google-profiel voor geen_profiel', funct
 });
 
 test('access mail-template is uitnodigen zonder Goedkeuren en zonder pad-profielbeheer', function () {
-    $raw = (string) file_get_contents(resource_path('profielbeheer/mail-templates/mail/toegang.txt'));
+    $raw = (string) file_get_contents(resource_path('profielbeheer/mail-templates/mail/toegang-heeft-profiel.txt'));
     $rendered = app(MailTemplateRenderer::class)->render($raw, [
         'voornaam' => 'Jamie',
         'uitleg_url' => 'https://example.test/p/abc',
@@ -178,4 +184,19 @@ test('access mail-template is uitnodigen zonder Goedkeuren en zonder pad-profiel
         ->and($rendered['html'])->toContain('class="btn"')
         ->and($rendered['html'])->not->toContain('/profielbeheer/')
         ->and($rendered['plain'])->not->toContain('/profielbeheer/');
+});
+
+test('geen_profiel day0 mail is ik-vorm zonder uitnodig-stappen voor de klant', function () {
+    $raw = (string) file_get_contents(resource_path('profielbeheer/mail-templates/mail/toegang-geen-profiel.txt'));
+    $rendered = app(MailTemplateRenderer::class)->render($raw, [
+        'voornaam' => 'Mark',
+        'uitleg_url' => 'https://example.test/p/abc',
+        'terugbel_url' => 'https://example.test/p/abc#terugbellen',
+    ]);
+
+    expect($rendered['plain'])->toContain('Ik maak je Google-profiel voor je aan')
+        ->and($rendered['plain'])->toContain('uitnodiging van Google')
+        ->and($rendered['plain'])->toContain('video of een code per post')
+        ->and($rendered['plain'])->toContain('Groet,')
+        ->and($rendered['plain'])->not->toContain('nodig mij uit');
 });

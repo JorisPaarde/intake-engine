@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domains\Profielbeheer\Enums\ProfilePresence;
+use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\HelpPanel;
+use App\Livewire\Customer\ProfielbeheerFlow;
+use App\Mail\ProfielbeheerCallbackRequested;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    config(['profielbeheer.internal_token' => 'test-token-pb']);
+    config(['profielbeheer.notify_mail_to' => 'info@jpwebcreation.nl']);
+});
+
+test('help panel is closed by default and opens on validation error', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'website_url' => 'https://example.nl',
+        'confirmed_fields' => ['_website_confirmed' => true],
+    ]);
+
+    Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'review')
+        ->assertSet('helpOpen', false)
+        ->assertSee('Lukt het niet?')
+        ->call('goAgreement')
+        ->assertHasErrors('blocks')
+        ->assertSet('helpOpen', true)
+        ->assertSee('Stuur me een mailtje');
+});
+
+test('coming back to unfinished step opens help once', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'website_url' => 'https://example.nl',
+        'confirmed_fields' => [
+            '_website_confirmed' => true,
+            '_steps_seen' => ['review' => now()->subHour()->toIso8601String()],
+        ],
+    ]);
+
+    Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'review')
+        ->assertSet('helpOpen', true);
+});
+
+test('access waiting older than 24 hours opens help', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'profile_presence' => ProfilePresence::HeeftProfiel,
+        'terms_confirmed_at' => now()->subDays(2),
+        'accepted_at' => now()->subDays(2),
+        'access_status' => [
+            'gbp' => [
+                'received' => false,
+                'requested_at' => now()->subHours(25)->toIso8601String(),
+            ],
+        ],
+    ]);
+
+    Livewire::withQueryParams(['stap' => 'toegang'])
+        ->test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'access')
+        ->assertSet('helpOpen', true);
+});
+
+test('stuck timer method opens help when unfinished', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'website_url' => 'https://example.nl',
+        'confirmed_fields' => ['_website_confirmed' => true],
+    ]);
+
+    Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('helpOpen', false)
+        ->call('openHelpFromTimer')
+        ->assertSet('helpOpen', true)
+        ->call('toggleHelp')
+        ->assertSet('helpOpen', false)
+        ->call('openHelpFromTimer')
+        ->assertSet('helpOpen', false);
+});
+
+test('belverzoek persists payload mails info and appears on dagbord', function () {
+    Mail::fake();
+
+    $case = ProfielbeheerCase::factory()->create([
+        'company_name' => 'Schildersbedrijf Test',
+        'website_url' => 'https://example.nl',
+        'confirmed_fields' => ['_website_confirmed' => true],
+    ]);
+    $case->intake->update([
+        'customer_name' => 'Anna Test',
+        'customer_phone' => '0612345678',
+    ]);
+
+    Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->call('toggleHelp')
+        ->call('toggleCallback')
+        ->set('callbackName', 'Anna Test')
+        ->set('callbackPhone', '06 12 34 56 78')
+        ->call('submitCallback')
+        ->assertSet('callbackConfirmed', true)
+        ->assertSee('Ik bel je zo snel mogelijk terug');
+
+    $case->refresh();
+    expect($case->callback_requested_at)->not->toBeNull()
+        ->and($case->callback_payload['name'] ?? null)->toBe('Anna Test')
+        ->and($case->callback_payload['phone'] ?? null)->toBe('06 12 34 56 78')
+        ->and($case->callback_payload['screen'] ?? null)->toBe('review');
+
+    Mail::assertSent(ProfielbeheerCallbackRequested::class, function (ProfielbeheerCallbackRequested $mail): bool {
+        return $mail->hasTo('info@jpwebcreation.nl')
+            && str_contains($mail->envelope()->subject, 'Belverzoek: Schildersbedrijf Test');
+    });
+
+    $this->withToken('test-token-pb')
+        ->getJson('/internal/profielbeheer/callbacks')
+        ->assertOk()
+        ->assertJsonPath('open_callbacks.0.code', $case->code)
+        ->assertJsonPath('open_callbacks.0.label', 'Eerst terugbellen');
+});
+
+test('weet ik niet opens help and keeps onbekend', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'profile_presence' => ProfilePresence::Onbekend,
+        'website_url' => 'https://example.nl',
+        'confirmed_fields' => ['_website_confirmed' => true],
+    ]);
+
+    Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'profile_question')
+        ->call('answerUnknownProfile')
+        ->assertSet('screen', 'profile_question')
+        ->assertSet('helpOpen', true);
+
+    expect($case->fresh()->profile_presence)->toBe(ProfilePresence::Onbekend);
+});
+
+test('dit profiel is nog niet van mij switches to niet_geclaimd claim route', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'profile_presence' => ProfilePresence::HeeftProfiel,
+        'is_claimed' => true,
+        'access_route' => 'invite_manager',
+        'terms_confirmed_at' => now(),
+        'accepted_at' => now(),
+    ]);
+
+    Livewire::withQueryParams(['stap' => 'toegang'])
+        ->test(ProfielbeheerFlow::class, ['code' => $case->code])
+        ->assertSet('screen', 'access')
+        ->call('markProfileNotMine')
+        ->assertSet('screen', 'access');
+
+    $case->refresh();
+    expect($case->profile_presence)->toBe(ProfilePresence::NietGeclaimd)
+        ->and($case->access_route)->toBe('claim_then_manager')
+        ->and($case->is_claimed)->toBeFalse();
+});
+
+test('help stuck threshold is three minutes', function () {
+    expect(HelpPanel::STUCK_SECONDS)->toBe(180)
+        ->and(HelpPanel::ACCESS_WAITING_HOURS)->toBe(24);
+});

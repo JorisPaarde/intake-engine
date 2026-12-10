@@ -16,19 +16,44 @@
     @if ($screen === 'website')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-website">
             <h1 class="text-xl font-bold tracking-tight">Heb je een website?</h1>
-            <p class="mt-2 text-sm text-[#5e6862]">Ik heb dit adres gevonden. Klopt het?</p>
+            <p class="mt-3 text-sm text-[#5e6862]">Ik heb dit adres gevonden. Klopt het?</p>
             <label class="mt-4 block text-sm font-medium" for="websiteUrl">Website</label>
             <input id="websiteUrl" type="url" wire:model="websiteUrl" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]" data-testid="website-url">
             <button type="button" wire:click="confirmWebsite" class="{{ $btnPrimary }} mt-4" data-testid="confirm-website">Ja, dit is mijn website</button>
             <button type="button" wire:click="skipWebsite" class="{{ $link }} mt-2" data-testid="skip-website">Ik heb geen website</button>
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
+        </section>
+    @endif
+
+    @if ($screen === 'profile_question')
+        <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-profile-question">
+            <h1 class="text-xl font-bold tracking-tight">Heb je al een Google-bedrijfsprofiel?</h1>
+            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">Ik kon dat niet zeker zien. Kies wat klopt.</p>
+            <div class="mt-4 space-y-3">
+                <button type="button" wire:click="answerHasProfile" class="{{ $btnPrimary }}" data-testid="profile-yes">Ja</button>
+                <button type="button" wire:click="answerNoProfile" class="{{ $btnOutline }} w-full" data-testid="profile-no">Nee</button>
+                <button type="button" wire:click="answerUnknownProfile" class="{{ $btnOutline }} w-full" data-testid="profile-unknown">Weet ik niet</button>
+            </div>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
+        </section>
+    @endif
+
+    @if ($screen === 'claim_question')
+        <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-claim-question">
+            <h1 class="text-xl font-bold tracking-tight">Beheer jij dit profiel al zelf?</h1>
+            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">Dan weet ik of je het eerst moet claimen.</p>
+            <div class="mt-4 space-y-3">
+                <button type="button" wire:click="answerClaimedYes" class="{{ $btnPrimary }}" data-testid="claimed-yes">Ja, ik beheer het</button>
+                <button type="button" wire:click="answerClaimedNo" class="{{ $btnOutline }} w-full" data-testid="claimed-no">Nee, nog niet van mij</button>
+            </div>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
     @if ($screen === 'review')
         <section data-testid="screen-review">
             <h1 class="text-xl font-bold tracking-tight">Klopt dit?</h1>
-            <p class="mt-2 text-sm text-[#5e6862]">Dit heb ik gevonden. Tik per blok op Klopt, Aanpassen of Overslaan.</p>
+            <p class="mt-3 text-sm text-[#5e6862]">Dit heb ik gevonden. Tik per blok op Klopt, Aanpassen of Overslaan.</p>
 
             @error('blocks')
                 <p class="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-[#d7c48a] bg-[#fff8e1] px-3 text-sm text-[#3d3420]" role="alert" data-testid="review-error">
@@ -114,6 +139,8 @@
 
             @if ($case->profile_presence->value === 'heeft_profiel' && $case->is_claimed === null)
                 <button type="button" class="{{ $link }} mt-3" wire:click="markProfileNotMine" data-testid="profile-not-mine">Dit profiel is nog niet van mij</button>
+            @elseif ($case->profile_presence->value === 'heeft_profiel')
+                <button type="button" class="{{ $link }} mt-3" wire:click="markProfileNotMine" data-testid="profile-not-mine">Dit profiel is nog niet van mij</button>
             @endif
 
             <button
@@ -126,7 +153,7 @@
             @unless ($allDecided)
                 <p class="mt-2 text-sm text-[#5e6862]" data-testid="review-ready-hint">Tik eerst bij elk blok op Klopt, Aanpassen of Overslaan.</p>
             @endunless
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
@@ -169,7 +196,7 @@
             @else
                 <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Ja, start mijn abonnement</button>
             @endif
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
@@ -184,7 +211,7 @@
             @else
                 <button type="button" wire:click="openAccess" class="{{ $btnPrimary }} mt-4" data-testid="goto-access">Laat zien hoe</button>
             @endif
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
@@ -193,6 +220,8 @@
             class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm"
             data-testid="screen-access"
             id="toegang"
+            data-presence="{{ $case->profile_presence->value }}"
+            data-customer-idle="{{ ! empty($instructions['customer_idle']) ? '1' : '0' }}"
             x-data="{ copiedFlash: '', copiedTimer: null, fallbackOpen: false }"
         >
             <h1 class="text-xl font-bold tracking-tight">{{ $instructions['title'] }}</h1>
@@ -201,20 +230,6 @@
             @if (! empty($instructions['manager_role_note']))
                 <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="manager-role-note">{{ $instructions['manager_role_note'] }}</p>
             @endif
-
-            <div class="mt-4 rounded-xl border border-[#dde2da] p-4" data-testid="access-top-callback">
-                <p class="text-base font-semibold text-[#18201d]">Liever dat ik het met je doe?</p>
-                <button
-                    type="button"
-                    wire:click="toggleCallback"
-                    class="{{ $btnOutline }} mt-3 min-h-11 w-full sm:w-auto"
-                    data-testid="bel-mij-terug-top"
-                >Bel mij terug</button>
-                <p class="mt-2 text-base text-[#414b45]">
-                    of bel direct:
-                    <a href="tel:{{ $phoneTel }}" class="inline-flex min-h-11 items-center font-semibold text-[var(--tenant-primary)] underline underline-offset-2" data-testid="access-top-phone">{{ $phone }}</a>
-                </p>
-            </div>
 
             @if (! empty($instructions['show_create_consent']))
                 <button
@@ -227,7 +242,9 @@
 
             <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="access-primary">
                 <h2 class="text-base font-semibold">{{ $instructions['primary']['title'] }}</h2>
-                <p class="mt-1 text-base text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
+                @if ($instructions['primary']['body'] !== '')
+                    <p class="mt-1 text-base text-[#414b45]">{{ $instructions['primary']['body'] }}</p>
+                @endif
                 @if (! empty($instructions['primary']['steps']))
                     <ol class="mt-3 list-decimal space-y-2 pl-5 text-base text-[#18201d]">
                         @foreach ($instructions['primary']['steps'] as $step)
@@ -272,7 +289,7 @@
                         data-testid="copy-flash"
                     ></p>
                 </details>
-            @else
+            @elseif ($case->profile_presence->value !== 'geen_profiel' && $case->profile_presence->value !== 'onbekend')
                 <button
                     type="button"
                     class="{{ $btnOutline }} mt-3"
@@ -304,70 +321,41 @@
                 <p class="mt-2 text-base leading-relaxed text-[#414b45]" data-testid="access-waiting-message">{{ $instructions['waiting_message'] }}</p>
             @endif
 
-            <p class="mt-2 text-base text-[#414b45]">{{ $instructions['success'] }}</p>
+            @if ($instructions['success'] !== '')
+                <p class="mt-2 text-base text-[#414b45]">{{ $instructions['success'] }}</p>
+            @endif
 
             @if ($instructions['verification_note'])
                 <p class="mt-3 text-base text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
             @endif
 
-            @php
-                $visibleShots = collect($instructions['screenshots'] ?? [])
-                    ->filter(fn ($shot) => is_array($shot) && filled($shot['asset_url'] ?? null))
-                    ->values();
-            @endphp
-            @if ($visibleShots->isNotEmpty())
-                <ul class="mt-4 space-y-2" data-testid="access-screenshots">
-                    @foreach ($visibleShots as $shot)
-                        <li wire:key="shot-{{ $shot['key'] }}">
-                            <img
-                                src="{{ $shot['asset_url'] }}"
-                                alt="{{ $shot['label'] }}"
-                                class="w-full rounded-lg border border-[#dde2da]"
-                                data-access-screenshot="{{ $shot['key'] }}"
-                            >
-                        </li>
-                    @endforeach
-                </ul>
+            @if ($case->profile_presence->value === 'heeft_profiel')
+                <button type="button" class="{{ $link }} mt-3" wire:click="markProfileNotMine" data-testid="profile-not-mine">Dit profiel is nog niet van mij</button>
             @endif
 
-            @if (! empty($instructions['help_url']))
-                <p class="mt-3">
-                    <a
-                        href="{{ $instructions['help_url'] }}"
-                        target="_blank"
-                        rel="noopener"
-                        class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
-                        data-testid="google-help-link"
-                    >{{ $instructions['help_label'] ?? 'Uitleg van Google' }}</a>
-                </p>
-            @endif
-
-            <div class="mt-4 space-y-2" data-testid="toevoegen-missing">
-                <p class="text-base text-[#414b45]">
-                    Zie je ‘Toevoegen’ niet? Dan ben je misschien geen eigenaar van dit profiel. Geen probleem:
-                </p>
-                <button
-                    type="button"
-                    wire:click="toggleCallback"
-                    class="{{ $btnOutline }}"
-                    data-testid="toevoegen-callback"
-                >Bel mij terug</button>
-                @if (! empty($instructions['toevoegen_help_url']))
-                    <p>
-                        <a
-                            href="{{ $instructions['toevoegen_help_url'] }}"
-                            target="_blank"
-                            rel="noopener"
-                            class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
-                            data-testid="toevoegen-help-link"
-                        >{{ $instructions['toevoegen_help_label'] ?? 'Zo voeg je iemand toe' }}</a>
+            @if ($case->profile_presence->value !== 'geen_profiel')
+                <div class="mt-4 space-y-2" data-testid="toevoegen-missing">
+                    <p class="text-base text-[#414b45]">
+                        Zie je ‘Toevoegen’ niet? Tik onderaan op «Lukt het niet?».
                     </p>
-                @endif
-            </div>
+                    @if (! empty($instructions['toevoegen_help_url']))
+                        <p>
+                            <a
+                                href="{{ $instructions['toevoegen_help_url'] }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
+                                data-testid="toevoegen-help-link"
+                            >{{ $instructions['toevoegen_help_label'] ?? 'Zo voeg je iemand toe' }}</a>
+                        </p>
+                    @endif
+                </div>
+            @endif
 
             @if ($gbpReceived)
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
             @endif
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
@@ -398,37 +386,11 @@
                     rel="noopener"
                 >Liever via WhatsApp?</a>
             @endif
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
+            @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
     @endif
 
-    @if ($showCallback)
-        <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="callback-panel">
-            <h2 class="text-base font-semibold">Bel mij terug</h2>
-            <p class="mt-1 text-sm text-[#5e6862]">Ik gebruik je naam en nummer uit dit formulier.</p>
-            <label class="mt-3 block text-sm" for="callbackSlot">Wanneer mag ik bellen?</label>
-            <select id="callbackSlot" wire:model="callbackSlot" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da]">
-                <option value="">Kies een moment</option>
-                <option value="vandaag">Vandaag</option>
-                <option value="morgen_ochtend">Morgen ochtend</option>
-                <option value="morgen_middag">Morgen middag</option>
-            </select>
-            <label class="mt-3 block text-sm" for="callbackNote">Wil je iets meegeven?</label>
-            <textarea id="callbackNote" wire:model="callbackNote" rows="2" class="mt-1 w-full rounded-xl border-[#dde2da]"></textarea>
-            <button type="button" wire:click="submitCallback" class="{{ $btnPrimary }} mt-3" data-testid="submit-callback">Stuur belverzoek</button>
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-1">Annuleren</button>
-        </section>
-    @endif
-
-    @if ($screen !== 'access')
-        <p class="pt-2 text-center text-sm" data-testid="call-footer">
-            <button type="button" wire:click="toggleCallback" class="{{ $link }}" data-testid="bel-me-liever">Bel me liever</button>
-            <span class="mx-2 text-[#c5ccc4]">·</span>
-            <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
-        </p>
-    @else
-        <p class="pt-2 text-center text-sm" data-testid="call-footer">
-            <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
-        </p>
-    @endif
+    <p class="pt-2 text-center text-sm" data-testid="call-footer">
+        <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
+    </p>
 </div>

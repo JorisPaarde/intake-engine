@@ -12,7 +12,7 @@ use ValueError;
 
 final class ProfileCommand extends Command
 {
-    protected $signature = 'profielbeheer:profile {code} {presence : heeft_profiel|niet_geclaimd|geen_profiel}';
+    protected $signature = 'profielbeheer:profile {code} {presence : heeft_profiel|niet_geclaimd|geen_profiel|onbekend}';
 
     protected $description = 'Overschrijf handmatig de Google-profieltak.';
 

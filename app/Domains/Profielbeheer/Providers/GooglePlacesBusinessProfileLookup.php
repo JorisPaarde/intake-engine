@@ -15,6 +15,7 @@ use Throwable;
 /**
  * Google Places Text Search (New) op bedrijfsnaam + adres.
  * Places levert geen claimed-vlag; die komt optioneel via {@see ClaimedFlagLookupInterface}.
+ * Bij falen / geen hit / twijfel → {@see ProfilePresence::Onbekend} (geen stille geen_profiel).
  */
 final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupInterface
 {
@@ -50,9 +51,9 @@ final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupIn
                 ]);
 
                 return new BusinessProfileLookupResult(
-                    presence: ProfilePresence::GeenProfiel,
+                    presence: ProfilePresence::Onbekend,
                     provider: 'google_places',
-                    note: 'Zoeken lukte niet; de klant kan het later bevestigen.',
+                    note: 'Zoeken lukte niet; de klant bevestigt of er een Google-profiel is.',
                 );
             }
 
@@ -60,8 +61,18 @@ final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupIn
             $places = $response->json('places') ?? [];
             if ($places === []) {
                 return new BusinessProfileLookupResult(
-                    presence: ProfilePresence::GeenProfiel,
+                    presence: ProfilePresence::Onbekend,
                     provider: 'google_places',
+                    note: 'Geen Places-hit; de klant bevestigt of er een Google-profiel is.',
+                );
+            }
+
+            if (count($places) > 1) {
+                return new BusinessProfileLookupResult(
+                    presence: ProfilePresence::Onbekend,
+                    provider: 'google_places',
+                    note: 'Meerdere Places-kandidaten; de klant bevestigt of er een Google-profiel is.',
+                    raw: ['places' => $places],
                 );
             }
 
@@ -73,10 +84,22 @@ final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupIn
 
             $displayName = is_array($place['displayName'] ?? null)
                 ? (string) ($place['displayName']['text'] ?? '')
-                : null;
+                : '';
             $formattedAddress = is_string($place['formattedAddress'] ?? null)
                 ? $place['formattedAddress']
                 : null;
+
+            if (! $this->nameLooksStrong($companyName, $displayName)) {
+                return new BusinessProfileLookupResult(
+                    presence: ProfilePresence::Onbekend,
+                    placeId: is_string($placeId) ? $placeId : null,
+                    displayName: $displayName !== '' ? $displayName : null,
+                    formattedAddress: $formattedAddress,
+                    provider: 'google_places',
+                    note: 'Zwakke naam-match; de klant bevestigt of er een Google-profiel is.',
+                    raw: ['places' => $places],
+                );
+            }
 
             $isClaimed = null;
             if (is_string($placeId) && $placeId !== '') {
@@ -91,7 +114,7 @@ final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupIn
 
             return new BusinessProfileLookupResult(
                 presence: $presence,
-                placeId: $placeId,
+                placeId: is_string($placeId) ? $placeId : null,
                 displayName: $displayName !== '' ? $displayName : null,
                 formattedAddress: $formattedAddress,
                 isClaimed: $isClaimed,
@@ -105,10 +128,38 @@ final class GooglePlacesBusinessProfileLookup implements BusinessProfileLookupIn
             Log::warning('Google Places lookup exception.', ['message' => $e->getMessage()]);
 
             return new BusinessProfileLookupResult(
-                presence: ProfilePresence::GeenProfiel,
+                presence: ProfilePresence::Onbekend,
                 provider: 'google_places',
-                note: 'Zoeken lukte niet; de klant kan het later bevestigen.',
+                note: 'Zoeken lukte niet; de klant bevestigt of er een Google-profiel is.',
             );
         }
+    }
+
+    private function nameLooksStrong(string $companyName, string $displayName): bool
+    {
+        $a = $this->normalizeName($companyName);
+        $b = $this->normalizeName($displayName);
+        if ($a === '' || $b === '') {
+            return false;
+        }
+        if ($a === $b) {
+            return true;
+        }
+        if (str_contains($a, $b) || str_contains($b, $a)) {
+            return true;
+        }
+
+        similar_text($a, $b, $percent);
+
+        return $percent >= 72.0;
+    }
+
+    private function normalizeName(string $name): string
+    {
+        $name = mb_strtolower(trim($name));
+        $name = (string) preg_replace('/\b(bv|b\.v\.|vof|cv|nv|bedrijf|schildersbedrijf)\b/u', '', $name);
+        $name = (string) preg_replace('/[^a-z0-9]+/u', ' ', $name);
+
+        return trim((string) preg_replace('/\s+/', ' ', $name));
     }
 }

@@ -33,7 +33,7 @@ final class CreateProfielbeheerPilotCase
         /** @var array<string, array<string, mixed>> $personas */
         $personas = config('profielbeheer.personas', []);
         if (! isset($personas[$persona])) {
-            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie of de-kwast.");
+            throw new InvalidArgumentException("Onbekende persona [{$persona}]; kies jamie, de-kwast of onbekend-schilder.");
         }
 
         $definition = $personas[$persona];

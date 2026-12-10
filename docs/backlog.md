@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.36 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.37 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -40,7 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-179 | Profielbeheer UX round 4: akkoordknop, je-gegevens, MC-stappen, plain URL’s, fotomail | E5 | done | high | 2026-12-10 · na BL-178 |
+| — | BL-179 | Profielbeheer UX round 4: help/belverzoek, onbekend, geen_profiel-taak, mails | E5 | done | high | 2026-12-10 · PR #331 · na BL-178 |
 | — | BL-178 | Profielbeheer UX round 3: diensten/Klopt, access-mails, agreement, Jamie access_status | E5 | done | high | 2026-12-10 · PR #330 · na BL-177 |
 | — | BL-177 | Profielbeheer: fresh pilots + Bibalie + access UX-hertest + mail-previews | E5 | done | high | 2026-12-10 · #328 follow-up · na BL-176 |
 | — | BL-176 | Profielbeheer status.json: Bearer verplicht (geen publieke bedrijfs-PII) | E5 | done | high | 2026-12-10 · PR #328 · na BL-175 · zelfde token als import |
@@ -739,8 +739,8 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-179 — Profielbeheer UX round 4
 
-- **Status:** done · **Datum:** 2026-12-10 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-178
-- **Resultaat:** MC/Bibalie akkoordknop «Ja, start mijn abonnement»; aanbod/start-brief «Je tikt alleen aan of je gegevens kloppen»; MC claim-stappen 4 (samengevoegd); Bibalie access-intro zonder herhaling; plain-text URL’s op eigen regel; «1 nieuwe review»; Jamie-fotomail zonder toegang-zin + schilder/Bibalie-fotomail-previews. Pest AccessUx/MailPreview/FactSheet; E2E 28.
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #331 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-178
+- **Resultaat:** UX-copy (akkoordknop, je gegevens, MC/Bibalie, plain URL’s, fotomail). Help onderaan «Lukt het niet?» + belverzoek/Dagbord. Places-twijfel → `onbekend` + Ja/Nee/Weet ik niet. geen_profiel: idle-scherm, `create_profile`-taak, profile-created follow-up, day0 zonder reminders tot klaar. Access-mails per route + previews; pilot `onbekend-schilder`. Pest HelpPanel/GeenProfielTask/AccessUx; E2E 28.
 
 ### BL-178 — Profielbeheer UX round 3
 

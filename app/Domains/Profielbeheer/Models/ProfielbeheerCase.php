@@ -48,6 +48,7 @@ use Illuminate\Support\Str;
  * @property bool|null $has_analytics
  * @property Carbon|null $callback_requested_at
  * @property array<string, mixed>|null $callback_payload
+ * @property array<int, mixed>|null $tasks
  */
 class ProfielbeheerCase extends Model
 {
@@ -90,6 +91,7 @@ class ProfielbeheerCase extends Model
         'has_analytics',
         'callback_requested_at',
         'callback_payload',
+        'tasks',
     ];
 
     /**
@@ -118,6 +120,7 @@ class ProfielbeheerCase extends Model
             'has_analytics' => 'boolean',
             'callback_requested_at' => 'datetime',
             'callback_payload' => 'array',
+            'tasks' => 'array',
         ];
     }
 
@@ -206,6 +209,7 @@ class ProfielbeheerCase extends Model
             ProfilePresence::HeeftProfiel => (string) config('profielbeheer.default_access_route', 'invite_manager'),
             ProfilePresence::NietGeclaimd => 'claim_then_manager',
             ProfilePresence::GeenProfiel => 'agency_create_client_owner',
+            ProfilePresence::Onbekend => 'unknown',
         };
     }
 

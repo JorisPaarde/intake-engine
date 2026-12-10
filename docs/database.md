@@ -1,6 +1,6 @@
 # Databaseschema — Digitale Opname
 
-> **Documentversie:** 3.26 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 3.27 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: dit document beschrijft het **geïmplementeerde schema**, inclusief de uitbreidende dossiermigratie van BL-030 en BL-035 t/m BL-042 en de zelfstandige publieke interesse-inzendingen van BL-043. Bestaande antwoord-, bron-, upload-, review- en routetabellen blijven bewust bestaan naast de nieuwe dossierobjecten.
 ## Ontwerpprincipes
@@ -112,7 +112,7 @@ Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (
 | `place_id` | string nullable index | Google place_id (idempotent import) |
 | `entry` | string(16) | `mail` \| `brief` |
 | `case_status` | string(32) | o.a. `intake`, `active`, `terugbellen` |
-| `profile_presence` | string(32) | `heeft_profiel` / `niet_geclaimd` / `geen_profiel` |
+| `profile_presence` | string(32) | `heeft_profiel` / `niet_geclaimd` / `geen_profiel` / `onbekend` |
 | `is_claimed` | bool nullable | Uit feitenblad `geclaimd.waarde` |
 | `verification_status` | string(32) | |
 | `access_route` | string(64) nullable | Default `invite_manager` (config; legacy `request_access` blijft) |
@@ -126,7 +126,8 @@ Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (
 | `access_status` | json nullable | |
 | `website_pages` / `extraction_sources` / `profile_lookup_raw` | json nullable | |
 | `has_search_console` / `has_analytics` | bool nullable | |
-| `callback_requested_at` / `callback_payload` | | Bel-mij |
+| `callback_requested_at` / `callback_payload` | | Belverzoek (Dagbord `open_callbacks`) |
+| `tasks` | json nullable | Dagbord-taken (o.a. `create_profile` bij geen_profiel) |
 | `timestamps` | | |
 
 Zie [docs/profielbeheer.md](profielbeheer.md).

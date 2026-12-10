@@ -29,9 +29,13 @@ use App\Http\Controllers\Installer\IntakeUploadController as InstallerIntakeUplo
 use App\Http\Controllers\Installer\MetricsController;
 use App\Http\Controllers\Installer\SurveyWorkspaceController;
 use App\Http\Controllers\ProductInterestController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerCallbacksController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerDagbordController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerImportController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerMailPreviewController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerProfileCreatedController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerStatusController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerTasksController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\EnsureProfielbeheerInternalToken;
@@ -75,6 +79,20 @@ Route::get('/profielbeheer/{code}/status.json', ProfielbeheerStatusController::c
 Route::post('/internal/profielbeheer/import', ProfielbeheerImportController::class)
     ->middleware(['throttle:30,1', EnsureProfielbeheerInternalToken::class])
     ->name('profielbeheer.internal.import');
+
+Route::get('/internal/profielbeheer/callbacks', ProfielbeheerCallbacksController::class)
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
+    ->name('profielbeheer.internal.callbacks');
+Route::get('/internal/profielbeheer/tasks', ProfielbeheerTasksController::class)
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
+    ->name('profielbeheer.internal.tasks');
+Route::get('/internal/profielbeheer/dagbord', ProfielbeheerDagbordController::class)
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
+    ->name('profielbeheer.internal.dagbord');
+Route::post('/internal/profielbeheer/cases/{code}/profile-created', ProfielbeheerProfileCreatedController::class)
+    ->middleware(['throttle:30,1', EnsureProfielbeheerInternalToken::class])
+    ->where('code', '[A-Za-z0-9]+')
+    ->name('profielbeheer.internal.profile-created');
 
 Route::get('/internal/profielbeheer/mail-previews', [ProfielbeheerMailPreviewController::class, 'index'])
     ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])

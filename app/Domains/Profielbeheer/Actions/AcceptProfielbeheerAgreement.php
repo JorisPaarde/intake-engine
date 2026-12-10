@@ -14,6 +14,10 @@ use Illuminate\Support\Carbon;
  */
 final class AcceptProfielbeheerAgreement
 {
+    public function __construct(
+        private readonly EnsureCreateProfileTask $ensureCreateProfileTask,
+    ) {}
+
     public function handle(ProfielbeheerCase $case, ?Carbon $at = null): ProfielbeheerCase
     {
         $case->accepted_at = $at ?? now();
@@ -25,6 +29,6 @@ final class AcceptProfielbeheerAgreement
         }
         $case->save();
 
-        return $case->fresh() ?? $case;
+        return $this->ensureCreateProfileTask->handle($case->fresh() ?? $case);
     }
 }

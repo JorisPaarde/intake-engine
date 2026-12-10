@@ -6,6 +6,7 @@ namespace App\Domains\Profielbeheer\Support;
 
 use App\Domains\Profielbeheer\Enums\AccessType;
 use App\Domains\Profielbeheer\Enums\CaseStatus;
+use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 
 final class NextStepResolver
@@ -17,6 +18,21 @@ final class NextStepResolver
     {
         if ($case->case_status === CaseStatus::Terugbellen) {
             return ['key' => 'terugbellen', 'label' => 'Terugbellen'];
+        }
+
+        if (HelpPanel::hasOpenCallback($case)) {
+            return ['key' => 'callback', 'label' => 'Eerst terugbellen'];
+        }
+
+        if (CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE)) {
+            return [
+                'key' => 'create_profile',
+                'label' => 'Google-profiel aanmaken voor '.$case->company_name,
+            ];
+        }
+
+        if ($case->profile_presence === ProfilePresence::Onbekend) {
+            return ['key' => 'profile_question', 'label' => 'Heb je al een Google-bedrijfsprofiel?'];
         }
 
         $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];

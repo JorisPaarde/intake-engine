@@ -7,6 +7,7 @@ namespace App\Domains\Profielbeheer\Services;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Enums\VerificationStatus;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\CaseTasks;
 
 /**
  * Stap-voor-stap uitleg voor «Laat zien hoe» (UX hertest 2, 10 dec 2026).
@@ -23,6 +24,7 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
  *   intro: string,
  *   manager_role_note: string|null,
  *   show_top_callback: bool,
+ *   customer_idle: bool,
  *   waiting_message: string|null,
  *   primary: InstructionBlock,
  *   fallback: InstructionBlock|null,
@@ -64,6 +66,7 @@ final class AccessInstructionBuilder
             ProfilePresence::HeeftProfiel => $this->heeftProfiel($case, $route, $managerEmail),
             ProfilePresence::NietGeclaimd => $this->nietGeclaimd($managerEmail),
             ProfilePresence::GeenProfiel => $this->geenProfiel($case, $managerEmail),
+            ProfilePresence::Onbekend => $this->onbekend($managerEmail),
         };
     }
 
@@ -79,7 +82,8 @@ final class AccessInstructionBuilder
             // Eén zin: geen herhaling van eigenaar/afhalen in een aparte alinea (UX round 4).
             'intro' => 'Dat gaat zonder wachtwoord: jij nodigt mij uit als beheerder. Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en je kunt me er altijd weer afhalen.',
             'manager_role_note' => null,
-            'show_top_callback' => true,
+            'show_top_callback' => false,
+            'customer_idle' => false,
             'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
             'success' => 'Gelukt als je '.$managerEmail.' ziet staan onder ‘In behandeling’.',
             'verification_note' => $this->verificationNoteFor($case),
@@ -133,7 +137,8 @@ final class AccessInstructionBuilder
             'title' => 'Eerst claim je je profiel',
             'intro' => 'Er staat al een profiel voor je bedrijf op Google, maar dat is nog niet van jou. Claim het eerst. Daarna nodig je mij uit als beheerder.',
             'manager_role_note' => 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.',
-            'show_top_callback' => true,
+            'show_top_callback' => false,
+            'customer_idle' => false,
             'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
             'primary' => [
                 'title' => 'Zo claim je je profiel',
@@ -164,41 +169,78 @@ final class AccessInstructionBuilder
      */
     private function geenProfiel(ProfielbeheerCase $case, string $managerEmail): array
     {
-        $termsDone = $case->terms_confirmed_at !== null;
-        $agencyOk = (bool) (($case->confirmed_fields['_agency_create_ok'] ?? false) === true);
-        $showConsent = ! $termsDone && ! $agencyOk;
-
-        $steps = [
-            'Je krijgt een mail van Google. Tik daarin op de knop om eigenaar te worden, met je eigen Google-account.',
-            'Staat er ‘Geverifieerd worden’? Tik daarop. Google vraagt je dan één keer om te bevestigen dat het jouw bedrijf is. Google kiest zelf hoe, bijvoorbeeld per sms, e-mail, video of briefkaart.',
-            'Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
-            'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’. Vul '.$managerEmail.' in, kies bij ‘Toegang’: ‘Beheerder’ en tik op ‘Uitnodigen’.',
-        ];
+        $profileReady = CaseTasks::isProfileCreated($case);
 
         return [
             'presence' => ProfilePresence::GeenProfiel->value,
             'route' => 'agency_create_client_owner',
-            'title' => 'Nieuw profiel met jou als eigenaar',
-            'intro' => 'Je hebt nog geen Bedrijfsprofiel op Google. Ik maak het aan. Jij wordt eigenaar en bevestigt dat het jouw bedrijf is. Daarna houd ik je profiel bij als beheerder.',
-            'manager_role_note' => 'Een beheerder kan je profiel aanpassen, maar het niet verwijderen. Jij blijft eigenaar en kunt me er altijd weer afhalen.',
-            'show_top_callback' => true,
-            'waiting_message' => 'Je hoeft nu niets te doen. Google kan er even over doen. Ik zie het zodra het binnen is en laat het je weten.',
+            'title' => 'Ik maak je Google-profiel aan',
+            'intro' => 'Ik maak je Google-profiel voor je aan en voeg jou toe als beheerder.',
+            'manager_role_note' => null,
+            'show_top_callback' => false,
+            'customer_idle' => ! $profileReady,
+            'waiting_message' => $profileReady
+                ? 'Je hebt een uitnodiging van Google gekregen. Tik op Accepteren. Daarna zie ik je staan en kan ik verder.'
+                : 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.',
             'primary' => [
-                'title' => 'Wat jij doet',
-                'body' => 'Ik regel het aanmaken. Jij krijgt een uitnodiging van Google.',
-                'steps' => $showConsent ? [] : $steps,
+                'title' => 'Wat er gebeurt',
+                'body' => $profileReady
+                    ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google.'
+                    : 'Ik doe het werk. Dit kun je verwachten:',
+                'steps' => $profileReady
+                    ? [
+                        'Open de mail of melding van Google en tik op Accepteren.',
+                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post. Ik help je daarbij.',
+                    ]
+                    : [
+                        'Je krijgt een uitnodiging van Google. Tik dan op Accepteren.',
+                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
+                    ],
             ],
             'fallback' => null,
-            'success' => 'Gelukt als jij eigenaar bent en ik als beheerder onder ‘Mensen en toegang’ sta.',
+            'success' => 'Gelukt als jij als beheerder onder ‘Mensen en toegang’ staat.',
             'verification_note' => null,
             'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
             'help_url' => self::HELP_CLAIM_OR_CREATE,
-            'help_label' => 'Zo maak je een bedrijfsprofiel aan',
-            'toevoegen_help_url' => self::HELP_ADD_MANAGER,
-            'toevoegen_help_label' => 'Zo voeg je iemand toe',
-            'show_create_consent' => $showConsent,
-            'create_consent_label' => $showConsent ? 'Ja, maak mijn profiel aan' : null,
+            'help_label' => 'Uitleg van Google',
+            'toevoegen_help_url' => null,
+            'toevoegen_help_label' => null,
+            'show_create_consent' => false,
+            'create_consent_label' => null,
+        ];
+    }
+
+    /**
+     * @return Instructions
+     */
+    private function onbekend(string $managerEmail): array
+    {
+        return [
+            'presence' => ProfilePresence::Onbekend->value,
+            'route' => 'unknown',
+            'title' => 'Heb je al een Google-bedrijfsprofiel?',
+            'intro' => 'Ik kon dat niet zeker zien. Kies wat klopt, dan weet ik wat de volgende stap is.',
+            'manager_role_note' => null,
+            'show_top_callback' => false,
+            'customer_idle' => false,
+            'waiting_message' => null,
+            'primary' => [
+                'title' => 'Kies één antwoord',
+                'body' => '',
+                'steps' => [],
+            ],
+            'fallback' => null,
+            'success' => '',
+            'verification_note' => null,
+            'screenshots' => $this->visibleScreenshots([]),
+            'manager_email' => $managerEmail,
+            'help_url' => '',
+            'help_label' => '',
+            'toevoegen_help_url' => null,
+            'toevoegen_help_label' => null,
+            'show_create_consent' => false,
+            'create_consent_label' => null,
         ];
     }
 

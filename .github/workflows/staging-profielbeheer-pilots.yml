@@ -1,6 +1,6 @@
 name: Staging profielbeheer pilots
 
-# Alleen staging: maakt Jamie / De Kwast / MC van Galen / Bibalie via SSH + artisan.
+# Alleen staging: maakt Jamie / De Kwast / MC van Galen / Bibalie / onbekend-schilder via SSH + artisan.
 # Geen production-secrets, geen tag, geen mail.
 # Input fresh=true → elke pilot een nieuwe code in eerste staat (geen terms/access).
 
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   create-pilots:
-    name: Create Jamie, De Kwast, MC van Galen, Bibalie on staging
+    name: Create Jamie, De Kwast, MC, Bibalie, onbekend-schilder on staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -112,6 +112,8 @@ jobs:
             $ART profielbeheer:create-pilot jamie --trial=2 --as="\$AS_EMAIL"
             echo '=== de-kwast ==='
             $ART profielbeheer:create-pilot de-kwast --trial=0 --as="\$AS_EMAIL"
+            echo '=== onbekend-schilder ==='
+            $ART profielbeheer:create-pilot onbekend-schilder --trial=0 --as="\$AS_EMAIL"
             echo '=== mc-van-galen ==='
             $ART profielbeheer:import '$REMOTE_TMP/01-mc-van-galen-heemstede.json' \\
               --entry=brief \\
@@ -142,7 +144,7 @@ jobs:
           python3 - <<'PY'
           import json, re, pathlib
           text = pathlib.Path("/tmp/pb-pilots-out/artisan-out.txt").read_text()
-          sections = {"jamie": "", "de-kwast": "", "mc-van-galen": "", "bibalie": ""}
+          sections = {"jamie": "", "de-kwast": "", "onbekend-schilder": "", "mc-van-galen": "", "bibalie": ""}
           current = None
           for line in text.splitlines():
               if line.startswith("=== ") and line.endswith(" ==="):
@@ -176,6 +178,7 @@ jobs:
           result = {
               "jamie": {**parse(sections["jamie"]), "entry": "mail"},
               "de_kwast": {**parse(sections["de-kwast"]), "entry": "mail"},
+              "onbekend_schilder": {**parse(sections["onbekend-schilder"]), "entry": "mail"},
               "mc_van_galen": {**parse(sections["mc-van-galen"]), "entry": "brief"},
               "bibalie": {**parse(sections["bibalie"]), "entry": "brief"},
           }

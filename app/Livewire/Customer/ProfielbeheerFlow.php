@@ -16,15 +16,22 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Services\AccessInstructionBuilder;
 use App\Domains\Profielbeheer\Services\StatusPresenter;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
+use App\Domains\Profielbeheer\Support\CalmHelpLinks;
+use App\Domains\Profielbeheer\Support\CaseTasks;
+use App\Domains\Profielbeheer\Support\DutchPhone;
+use App\Domains\Profielbeheer\Support\HelpPanel;
 use App\Domains\Profielbeheer\Support\ReviewBlocks;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * UX B/C/D/E/G: Klopt dit? → Bijna klaar → Gelukt → Laat zien hoe → Foto's.
+ * UX: Klopt dit? → Bijna klaar → Gelukt → Laat zien hoe → Foto's.
+ * Help: bottom «Lukt het niet?» + auto-open triggers; belverzoek; onbekend-vraag.
  */
 final class ProfielbeheerFlow extends Component
 {
@@ -32,7 +39,7 @@ final class ProfielbeheerFlow extends Component
 
     public string $code = '';
 
-    /** website | no_website | review | agreement | done | access | photos */
+    /** website | no_website | profile_question | claim_question | review | agreement | done | access | photos */
     public string $screen = 'review';
 
     public bool $hasWebsite = true;
@@ -55,11 +62,15 @@ final class ProfielbeheerFlow extends Component
 
     public bool $termsAccepted = false;
 
+    public bool $helpOpen = false;
+
     public bool $showCallback = false;
 
-    public string $callbackSlot = '';
+    public bool $callbackConfirmed = false;
 
-    public string $callbackNote = '';
+    public string $callbackName = '';
+
+    public string $callbackPhone = '';
 
     public string $copyFlash = '';
 
@@ -67,6 +78,8 @@ final class ProfielbeheerFlow extends Component
     public array $photoUploads = [];
 
     public bool $photosSent = false;
+
+    public int $helpStuckMs = 180_000;
 
     public function mount(string $code): void
     {
@@ -90,6 +103,10 @@ final class ProfielbeheerFlow extends Component
             );
         }
 
+        $this->callbackName = trim((string) ($case->intake->customer_name ?? ''));
+        $this->callbackPhone = trim((string) ($case->intake->customer_phone ?? ''));
+        $this->helpStuckMs = HelpPanel::STUCK_SECONDS * 1000;
+
         $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
         $decisions = is_array($fields['_decisions'] ?? null) ? $fields['_decisions'] : [];
         foreach (['company', 'work', 'where_when'] as $id) {
@@ -103,17 +120,24 @@ final class ProfielbeheerFlow extends Component
 
         $stap = (string) request()->query('stap', '');
         if ($case->terms_confirmed_at !== null || ($case->accepted_at !== null && ! $case->needsTermsOnlyConfirmation())) {
-            $this->screen = match ($stap) {
+            $initial = match ($stap) {
                 'fotos' => 'photos',
                 'toegang' => AccessMailGate::accessStepDone($case) ? 'photos' : 'access',
                 'bedankt' => 'done',
                 default => AccessMailGate::accessStepDone($case) ? 'photos' : 'done',
             };
+            $this->enterScreen($initial);
 
             return;
         }
 
-        // Geen apart «Vertel kort wat je doet»-scherm: altijd direct «Klopt dit?».
+        if ($case->profile_presence === ProfilePresence::Onbekend
+            && ! (bool) ($fields['_profile_presence_answered'] ?? false)) {
+            $this->enterScreen('profile_question');
+
+            return;
+        }
+
         if ($this->websiteUrl !== '') {
             if (! ($fields['_website_confirmed'] ?? false)) {
                 $fields['_website_confirmed'] = true;
@@ -126,7 +150,7 @@ final class ProfielbeheerFlow extends Component
             $case->confirmed_fields = $fields;
             $case->save();
         }
-        $this->screen = 'review';
+        $this->enterScreen('review');
     }
 
     public function confirmWebsite(): void
@@ -139,7 +163,7 @@ final class ProfielbeheerFlow extends Component
         $case->confirmed_fields = $fields;
         $case->save();
         $this->hasWebsite = true;
-        $this->screen = 'review';
+        $this->enterScreen($this->nextAfterWebsite($case->fresh() ?? $case));
     }
 
     public function skipWebsite(): void
@@ -153,7 +177,7 @@ final class ProfielbeheerFlow extends Component
         $case->website_url = null;
         $case->confirmed_fields = $fields;
         $case->save();
-        $this->screen = 'no_website';
+        $this->enterScreen('no_website');
     }
 
     public function saveNoWebsite(): void
@@ -172,7 +196,7 @@ final class ProfielbeheerFlow extends Component
         $fields['_no_website_done'] = true;
         $case->confirmed_fields = $fields;
         $case->save();
-        $this->screen = 'review';
+        $this->enterScreen($this->nextAfterWebsite($case->fresh() ?? $case));
     }
 
     public function skipNoWebsite(): void
@@ -182,7 +206,59 @@ final class ProfielbeheerFlow extends Component
         $fields['_no_website_done'] = true;
         $case->confirmed_fields = $fields;
         $case->save();
-        $this->screen = 'review';
+        $this->enterScreen($this->nextAfterWebsite($case->fresh() ?? $case));
+    }
+
+    public function answerHasProfile(): void
+    {
+        $case = $this->case();
+        $lookup = is_array($case->profile_lookup_raw) ? $case->profile_lookup_raw : [];
+        $claimed = $lookup['is_claimed'] ?? null;
+
+        app(OverrideProfilePresence::class)->handle(
+            $case,
+            ProfilePresence::HeeftProfiel,
+            is_bool($claimed) ? $claimed : true,
+        );
+        $case = $this->markProfileAnswered($this->case());
+
+        if ($claimed === null) {
+            $this->enterScreen('claim_question');
+
+            return;
+        }
+
+        $this->enterScreen('review');
+    }
+
+    public function answerNoProfile(): void
+    {
+        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::GeenProfiel, null);
+        $this->markProfileAnswered($this->case());
+        $this->enterScreen('review');
+    }
+
+    public function answerUnknownProfile(): void
+    {
+        // Route blijft onbekend; help opent meteen (extra trigger).
+        $this->markProfileAnswered($this->case(), answered: false);
+        $this->helpOpen = true;
+        $this->enterScreen('profile_question', skipAutoHelp: true);
+        $this->helpOpen = true;
+    }
+
+    public function answerClaimedYes(): void
+    {
+        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::HeeftProfiel, true);
+        $this->markProfileAnswered($this->case());
+        $this->enterScreen('review');
+    }
+
+    public function answerClaimedNo(): void
+    {
+        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::NietGeclaimd, false);
+        $this->markProfileAnswered($this->case());
+        $this->enterScreen('review');
     }
 
     public function markBlockOk(string $blockId): void
@@ -226,7 +302,11 @@ final class ProfielbeheerFlow extends Component
 
     public function markProfileNotMine(): void
     {
-        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::NietGeclaimd->value);
+        app(OverrideProfilePresence::class)->handle($this->case(), ProfilePresence::NietGeclaimd, false);
+        $case = $this->case();
+        if ($case->terms_confirmed_at !== null || ($case->accepted_at !== null && ! $case->needsTermsOnlyConfirmation())) {
+            $this->enterScreen('access');
+        }
         $this->dispatch('notify', message: 'Ik pas de stappen aan: eerst claimen, daarna toegang.');
     }
 
@@ -236,6 +316,7 @@ final class ProfielbeheerFlow extends Component
         $blocks = ReviewBlocks::forCase($case);
         if (! ReviewBlocks::allDecided($blocks)) {
             $this->addError('blocks', 'Tik eerst bij elk blok op Klopt, Aanpassen of Overslaan.');
+            $this->openHelpForValidation();
 
             return;
         }
@@ -243,13 +324,14 @@ final class ProfielbeheerFlow extends Component
         $fields['_review_complete'] = true;
         $case->confirmed_fields = $fields;
         $case->save();
-        $this->screen = 'agreement';
+        $this->enterScreen('agreement');
     }
 
     public function acceptOffer(): void
     {
         if (! $this->termsAccepted) {
             $this->addError('termsAccepted', 'Vink dit aan om te starten.');
+            $this->openHelpForValidation();
 
             return;
         }
@@ -263,22 +345,22 @@ final class ProfielbeheerFlow extends Component
             app(AcceptAgreement::class)->handle($case);
         }
         $case = $this->case();
-        $this->screen = AccessMailGate::accessStepDone($case) ? 'photos' : 'done';
+        $this->enterScreen(AccessMailGate::accessStepDone($case) ? 'photos' : 'done');
     }
 
     public function openAccess(): void
     {
         if (AccessMailGate::accessStepDone($this->case())) {
-            $this->screen = 'photos';
+            $this->enterScreen('photos');
 
             return;
         }
-        $this->screen = 'access';
+        $this->enterScreen('access');
     }
 
     public function openPhotos(): void
     {
-        $this->screen = 'photos';
+        $this->enterScreen('photos');
     }
 
     public function copyManagerEmail(): void
@@ -293,35 +375,97 @@ final class ProfielbeheerFlow extends Component
         $fields['_agency_create_ok'] = true;
         $case->confirmed_fields = $fields;
         $case->save();
-        $this->screen = 'access';
+        $this->enterScreen('access');
+    }
+
+    public function toggleHelp(): void
+    {
+        if ($this->helpOpen) {
+            $this->helpOpen = false;
+            $this->showCallback = false;
+            HelpPanel::markDismissed($this->case(), $this->screen);
+
+            return;
+        }
+        $this->callbackConfirmed = false;
+        $this->helpOpen = true;
+    }
+
+    public function openHelpFromTimer(): void
+    {
+        $case = $this->case();
+        if (HelpPanel::isDismissed($case, $this->screen)) {
+            return;
+        }
+        if ($this->helpOpen) {
+            return;
+        }
+        if (! HelpPanel::stepUnfinished($case, $this->screen)) {
+            return;
+        }
+        $this->helpOpen = true;
+        HelpPanel::markDismissed($case, $this->screen);
     }
 
     public function toggleCallback(): void
     {
+        $this->callbackConfirmed = false;
         $this->showCallback = ! $this->showCallback;
+        if ($this->showCallback) {
+            $this->helpOpen = true;
+        }
     }
 
     public function submitCallback(): void
     {
+        $key = 'profielbeheer-callback:'.$this->code;
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            $this->addError('callback', 'Je hebt net al een belverzoek gestuurd. Probeer het later nog eens.');
+
+            return;
+        }
+
+        $this->callbackName = trim($this->callbackName);
+        $this->callbackPhone = trim($this->callbackPhone);
+        if ($this->callbackName === '') {
+            $this->addError('callbackName', 'Vul je naam in.');
+
+            return;
+        }
+        if (! DutchPhone::isValid($this->callbackPhone)) {
+            $this->addError('callbackPhone', 'Vul een geldig Nederlands telefoonnummer in.');
+
+            return;
+        }
+
+        RateLimiter::hit($key, 3600);
+
         $case = $this->case();
         app(RequestCallback::class)->handle($case, [
-            'name' => $case->intake?->customer_name,
-            'phone' => $case->intake?->customer_phone,
-            'slot' => $this->callbackSlot !== '' ? $this->callbackSlot : 'zo snel mogelijk',
-            'note' => $this->callbackNote,
+            'name' => $this->callbackName,
+            'phone' => $this->callbackPhone,
+            'screen' => $this->screen,
         ]);
         $this->showCallback = false;
-        $this->dispatch('notify', message: 'Ik bel je terug.');
+        $this->callbackConfirmed = true;
+        $this->helpOpen = true;
+        $this->dispatch(
+            'notify',
+            message: 'Ik bel je zo snel mogelijk terug. Ga er dan even bij je computer zitten, dan lopen we het samen door.',
+        );
     }
 
     public function sendPhotos(): void
     {
-        // Upload opslaan is optioneel in deze MVP: markeer photos access + lokale melding.
-        // Echte opslag via IntakeUpload kan later; UX eist geen verplichte bijschriften.
-        $this->validate([
-            'photoUploads' => ['array', 'max:12'],
-            'photoUploads.*' => ['image', 'max:10240'],
-        ]);
+        try {
+            $this->validate([
+                'photoUploads' => ['array', 'max:12'],
+                'photoUploads.*' => ['image', 'max:10240'],
+            ]);
+        } catch (ValidationException $e) {
+            $this->openHelpForValidation();
+            throw $e;
+        }
 
         $case = $this->case();
         $status = is_array($case->access_status) ? $case->access_status : [];
@@ -364,6 +508,7 @@ final class ProfielbeheerFlow extends Component
         $accessDone = AccessMailGate::accessStepDone($case);
         $doneCopy = match (true) {
             $case->profile_presence === ProfilePresence::GeenProfiel => 'Ik heb je gegevens. De volgende stap is je Google-profiel.',
+            $case->profile_presence === ProfilePresence::Onbekend => 'Ik heb je gegevens. Eerst even: heb je al een Google-bedrijfsprofiel?',
             $accessDone => 'Ik heb je gegevens. Stuur me nu foto’s van je werk.',
             default => 'Ik heb je gegevens. De volgende stap is mij toegang geven tot je Google-profiel.',
         };
@@ -385,7 +530,66 @@ final class ProfielbeheerFlow extends Component
             'gbpReceived' => (bool) (($case->accessStatusMap()['gbp']['received'] ?? false)),
             'accessDone' => $accessDone,
             'doneCopy' => $doneCopy,
+            'helpMailto' => CalmHelpLinks::helpEmail($case),
+            'profileCreated' => CaseTasks::isProfileCreated($case),
+            'createProfileOpen' => CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE),
         ])->layout('layouts.profielbeheer');
+    }
+
+    private function enterScreen(string $screen, bool $skipAutoHelp = false): void
+    {
+        $this->screen = $screen;
+        $this->showCallback = false;
+        if (! $this->callbackConfirmed) {
+            // keep confirmation visible across screens until dismissed via toggle
+        }
+
+        $case = $this->case();
+        if ($screen === 'access') {
+            $case = HelpPanel::ensureAccessRequestedAt($case);
+        }
+
+        $shouldOpen = ! $skipAutoHelp && HelpPanel::shouldAutoOpenOnEnter($case, $screen);
+        HelpPanel::markSeen($case, $screen);
+
+        if ($shouldOpen) {
+            $this->helpOpen = true;
+            HelpPanel::markDismissed($this->case(), $screen);
+        } elseif (! $skipAutoHelp) {
+            $this->helpOpen = false;
+        }
+    }
+
+    private function openHelpForValidation(): void
+    {
+        $case = $this->case();
+        if (HelpPanel::isDismissed($case, $this->screen)) {
+            // Validation may reopen even after dismiss? User: open on failed attempt.
+            // "Open it at most once per step on its own" — validation is a trigger, allow open.
+        }
+        $this->helpOpen = true;
+        HelpPanel::markDismissed($case, $this->screen);
+    }
+
+    private function nextAfterWebsite(ProfielbeheerCase $case): string
+    {
+        $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
+        if ($case->profile_presence === ProfilePresence::Onbekend
+            && ! (bool) ($fields['_profile_presence_answered'] ?? false)) {
+            return 'profile_question';
+        }
+
+        return 'review';
+    }
+
+    private function markProfileAnswered(ProfielbeheerCase $case, bool $answered = true): ProfielbeheerCase
+    {
+        $fields = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
+        $fields['_profile_presence_answered'] = $answered;
+        $case->confirmed_fields = $fields;
+        $case->save();
+
+        return $case->fresh() ?? $case;
     }
 
     private function case(): ProfielbeheerCase
