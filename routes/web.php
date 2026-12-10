@@ -29,9 +29,13 @@ use App\Http\Controllers\Installer\IntakeUploadController as InstallerIntakeUplo
 use App\Http\Controllers\Installer\MetricsController;
 use App\Http\Controllers\Installer\SurveyWorkspaceController;
 use App\Http\Controllers\ProductInterestController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerImportController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerStatusController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\EnsureProfielbeheerInternalToken;
 use App\Livewire\Customer\IntakeWizard;
+use App\Livewire\Customer\ProfielbeheerFlow;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -53,6 +57,23 @@ Route::post('/interesse', ProductInterestController::class)
     ->name('product-interest.store');
 
 Route::get('/health', HealthController::class)->name('health');
+
+Route::get('/profielbeheer/{code}', ProfielbeheerFlow::class)
+    ->middleware('throttle:customer-intake')
+    ->where('code', '[A-Za-z0-9]+')
+    ->name('profielbeheer.entry');
+Route::get('/p/{code}', ProfielbeheerFlow::class)
+    ->middleware('throttle:customer-intake')
+    ->where('code', '[A-Za-z0-9]+')
+    ->name('profielbeheer.show');
+Route::get('/profielbeheer/{code}/status.json', ProfielbeheerStatusController::class)
+    ->middleware('throttle:60,1')
+    ->where('code', '[A-Za-z0-9]+')
+    ->name('profielbeheer.status');
+
+Route::post('/internal/profielbeheer/import', ProfielbeheerImportController::class)
+    ->middleware(['throttle:30,1', EnsureProfielbeheerInternalToken::class])
+    ->name('profielbeheer.internal.import');
 
 // Staging/local iframe-host voor happy-path smoke (BL-153); production → 404.
 Route::get('/embed-test', EmbedStagingTestController::class)

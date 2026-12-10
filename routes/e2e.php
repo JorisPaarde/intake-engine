@@ -13,4 +13,5 @@ Route::prefix('__e2e__')->group(function (): void {
     Route::get('/intakes/{intakeId}/answers', [E2eHelperController::class, 'answers'])->name('e2e.answers');
     Route::post('/embed/prepare', [E2eHelperController::class, 'prepareEmbed'])->name('e2e.embed.prepare');
     Route::post('/embed/address-stub', [E2eHelperController::class, 'enableEmbedAddressStub'])->name('e2e.embed.address-stub');
+    Route::post('/profielbeheer/prepare', [E2eHelperController::class, 'prepareProfielbeheer'])->name('e2e.profielbeheer.prepare');
 });

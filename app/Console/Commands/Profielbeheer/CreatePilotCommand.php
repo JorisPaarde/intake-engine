@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands\Profielbeheer;
+
+use App\Domains\Profielbeheer\Actions\CreateProfielbeheerPilotCase;
+use Illuminate\Console\Command;
+use InvalidArgumentException;
+use Throwable;
+
+final class CreatePilotCommand extends Command
+{
+    protected $signature = 'profielbeheer:create-pilot
+                            {persona=jamie : jamie|de-kwast}
+                            {--trial= : Aantal gratis maanden (0 = geen proef; overschrijft persona)}';
+
+    protected $description = 'Maakt een persoonlijke Profielbeheer-link (geen mail).';
+
+    public function handle(CreateProfielbeheerPilotCase $create): int
+    {
+        $trialOption = $this->option('trial');
+        $trialMonths = null;
+        if ($trialOption !== null && $trialOption !== '') {
+            if (! is_numeric($trialOption) || (int) $trialOption < 0) {
+                $this->error('--trial moet een niet-negatief geheel getal zijn.');
+
+                return self::FAILURE;
+            }
+            $trialMonths = (int) $trialOption;
+        }
+
+        try {
+            $result = $create->handle((string) $this->argument('persona'), null, $trialMonths);
+        } catch (InvalidArgumentException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        } catch (Throwable $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $case = $result['case'];
+
+        $this->line($case->profielbeheerUrl());
+        $this->line('customer_url: '.$case->customerUrl());
+        $this->line('status_json_url: '.$case->statusJsonUrl());
+        $this->info('Code: '.$case->code);
+        $this->line('profile_presence: '.$case->profile_presence->value);
+        $this->line('trial_months: '.$case->trialMonths());
+        if (is_string($case->place_id) && $case->place_id !== '') {
+            $this->line('place_id: '.$case->place_id);
+        }
+        $this->comment('Geen mail verstuurd.');
+
+        return self::SUCCESS;
+    }
+}

@@ -1,0 +1,346 @@
+{
+  "site": "nuaircolatenplaatsen.nl",
+  "extracted_from": [
+    "afspraak.html",
+    "home.html",
+    "product-daikin.html",
+    "product-haier.html",
+    "product-lg.html",
+    "product-mitsubishi.html",
+    "product-valliant.html"
+  ],
+  "aggregate": {
+    "phones": [
+      "+31615004360"
+    ],
+    "emails": [
+      "elderenbos-installatietechniek@hotmail.com"
+    ],
+    "work_area_cities": [
+      "Amsterdam",
+      "Bussum",
+      "Haarlem",
+      "Muiden",
+      "Muiderberg",
+      "Naarden",
+      "Vechtstreek",
+      "Weesp",
+      "’t Gooi"
+    ],
+    "brands": [
+      "daikin",
+      "Daikin Airco – Airco Laten Plaatsen – Elderenbos",
+      "haier",
+      "Haier Airco – Airco Laten Plaatsen – Elderenbos",
+      "lg",
+      "LG Airco – Airco Laten Plaatsen – Elderenbos",
+      "mitsubishi",
+      "Mitsubishi Airco – Airco Laten Plaatsen – Elderenbos",
+      "valliant",
+      "Valliant Airco – Airco Laten Plaatsen – Elderenbos"
+    ],
+    "logo_urls": [
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/daikin-logo.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/haier-logo.png",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/lg-logo.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/mitsubishi-logo.webp",
+      "https://nuaircolatenplaatsen.nl/wp-content/uploads/2026/01/Vaillant-logo-origineel.png"
+    ],
+    "company_logo_url": "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+    "guarantee_snippets": [
+      "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie",
+      "Na installatie krijg je uitleg over het gebruik en onderhoud. Je bent verzekerd van garantie én service.",
+      "Offerte binnen 24 uur, vaak in 1 dag geplaatst. Inclusief uitleg en garantie op montage + fabrieksgarantie."
+    ]
+  },
+  "per_file": {
+    "afspraak.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/afspraak-maken-om-airco-te-laten-plaatsen/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Altijd een oplossing op maat",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Onderhoud door gecertificeerde monteurs",
+        "Persoonlijk advies bij jou thuis",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Snelle levering en installatie",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie",
+        "Na installatie krijg je uitleg over het gebruik en onderhoud. Je bent verzekerd van garantie én service."
+      ],
+      "brands": []
+    },
+    "home.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/daikin-logo.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/haier-logo.png",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/lg-logo.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/mitsubishi-logo.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2026/01/Vaillant-logo-origineel.png"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie",
+        "Offerte binnen 24 uur, vaak in 1 dag geplaatst. Inclusief uitleg en garantie op montage + fabrieksgarantie."
+      ],
+      "brands": []
+    },
+    "product-daikin.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/daikin-airco/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie"
+      ],
+      "brands": [
+        "daikin",
+        "Daikin Airco – Airco Laten Plaatsen – Elderenbos"
+      ]
+    },
+    "product-haier.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/haier-airco/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie"
+      ],
+      "brands": [
+        "haier",
+        "Haier Airco – Airco Laten Plaatsen – Elderenbos"
+      ]
+    },
+    "product-lg.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/lg-airco/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie"
+      ],
+      "brands": [
+        "lg",
+        "LG Airco – Airco Laten Plaatsen – Elderenbos"
+      ]
+    },
+    "product-mitsubishi.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/mitsubishi-airco/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie"
+      ],
+      "brands": [
+        "mitsubishi",
+        "Mitsubishi Airco – Airco Laten Plaatsen – Elderenbos"
+      ]
+    },
+    "product-valliant.html": {
+      "source_url": "https://nuaircolatenplaatsen.nl/index.php/product/valliant-airco/",
+      "phones": [
+        "+31615004360"
+      ],
+      "emails": [
+        "elderenbos-installatietechniek@hotmail.com"
+      ],
+      "icon_list_texts": [
+        "+31 6 15004360",
+        "Adres: Jan Prinsstraat 48",
+        "Amsterdam",
+        "Bussum",
+        "elderenbos-installatietechniek@hotmail.com",
+        "Email: elderenbos-installatietechniek@hotmail.com",
+        "Haarlem",
+        "Kvk: 95149872",
+        "Muiden",
+        "Muiderberg",
+        "Naarden",
+        "Plaats: Weesp",
+        "Postcode: 1382 SP",
+        "Vechtstreek",
+        "Weesp",
+        "’t Gooi"
+      ],
+      "logo_urls": [
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-100x100.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond-300x300.webp",
+        "https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp"
+      ],
+      "logo_alts": [],
+      "guarantee_snippets": [
+        "Binnen 24 uur reactie • Vakkundige montage • 5 jaar garantie"
+      ],
+      "brands": [
+        "valliant",
+        "Valliant Airco – Airco Laten Plaatsen – Elderenbos"
+      ]
+    }
+  }
+}

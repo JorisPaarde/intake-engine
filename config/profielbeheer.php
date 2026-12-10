@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    'template_key' => 'profielbeheer',
+
+    'manager_email' => env('PROFIELBEHEER_MANAGER_EMAIL', 'info@jpwebcreation.nl'),
+
+    /*
+    | Interne bearer voor POST /internal/profielbeheer/import. Nooit loggen.
+    */
+    'internal_token' => env('PROFIELBEHEER_INTERNAL_TOKEN', ''),
+
+    'phone' => env('PROFIELBEHEER_PHONE', '06 21 22 88 84'),
+
+    'phone_tel' => env('PROFIELBEHEER_PHONE_TEL', '+31621228884'),
+
+    'whatsapp_url' => env('PROFIELBEHEER_WHATSAPP_URL', 'https://wa.me/31621228884'),
+
+    'terms_url' => env('PROFIELBEHEER_TERMS_URL', 'https://jpwebcreation.nl/algemene-voorwaarden/'),
+
+    'offer' => [
+        'monthly_price_excl_btw' => 79,
+        'posts_per_month' => 4,
+        'pilot_free_months' => 2,
+        'cancel_notice' => 'Maandelijks opzegbaar.',
+        'currency' => 'EUR',
+    ],
+
+    /*
+    | Interne melding naar manager (nooit naar de klant). Standaard uit.
+    */
+    'notify_manager' => (bool) env('PROFIELBEHEER_NOTIFY_MANAGER', false),
+
+    'notify_mail_to' => env('PROFIELBEHEER_NOTIFY_MAIL_TO', 'info@jpwebcreation.nl'),
+
+    'max_website_pages' => (int) env('PROFIELBEHEER_MAX_WEBSITE_PAGES', 10),
+
+    'fixtures_path' => env('PROFIELBEHEER_FIXTURES_PATH', base_path('tests/fixtures/profielbeheer')),
+
+    'fixture_hosts' => [
+        'nuaircolatenplaatsen.nl',
+        'www.nuaircolatenplaatsen.nl',
+        'schildersbedrijf-de-kwast.example',
+        'www.schildersbedrijf-de-kwast.example',
+    ],
+
+    'fixtures_root' => env('PROFIELBEHEER_FIXTURES_PATH', base_path('tests/fixtures/profielbeheer')),
+
+    /*
+    | Default toegang-route bij bestaand profiel.
+    | request_access = ik vraag toegang; klant keurt mail goed (fallback: zelf beheerder toevoegen).
+    | Official Google Help (4566671, 10 dec 2026) bevestigt eigendomsaanvraag + 3 dagen.
+    | Management-rol in het formulier: niet letterlijk op de helppagina → fallback blijft beschikbaar.
+    */
+    'default_access_route' => env('PROFIELBEHEER_DEFAULT_ACCESS_ROUTE', 'request_access'),
+
+    'pilot_creator_email' => env('PROFIELBEHEER_PILOT_CREATOR_EMAIL', 'installateur@example.com'),
+
+    'jp_company' => [
+        'slug' => 'jp-web-creation',
+        'name' => 'JP Web Creation',
+    ],
+
+    /**
+     * @var array<string, array<string, mixed>>
+     */
+    'personas' => [
+        'jamie' => [
+            'company_name' => 'Elderenbos Installatietechniek',
+            'website_url' => 'https://nuaircolatenplaatsen.nl',
+            'kvk_number' => '95149872',
+            'place_id' => 'ChIJOflgSgENxkcR9IdXr7v22yE',
+            'profile_presence' => 'heeft_profiel',
+            'is_claimed' => true,
+            'customer_name' => 'Jamie Elderenbos',
+            'customer_email' => 'elderenbos-installatietechniek@hotmail.com',
+            'customer_phone' => '+31615004360',
+            'address_line' => 'Jan Prinsstraat 48',
+            'address_postal_code' => '1382BC',
+            'address_house_number' => 48,
+            'address_city' => 'Weesp',
+            'fixture_slug' => 'nuaircolatenplaatsen.nl',
+            'trial_months' => 2,
+            'prefill' => [
+                'company_name' => 'Elderenbos Installatietechniek',
+                'address' => 'Jan Prinsstraat 48, 1382 BC Weesp',
+                'phone' => '+31 6 15004360',
+                'email' => 'elderenbos-installatietechniek@hotmail.com',
+                'whatsapp' => 'https://wa.me/31615004360',
+                'website' => 'https://nuaircolatenplaatsen.nl',
+                'services' => 'Airco plaatsen (single-split en multi-split, koelen en verwarmen), onderhoud en reiniging, advies aan huis, offerte binnen 24 uur. Warmtepompen: wel plaatsing (uit review), nog geen aparte pagina.',
+                'brands' => 'Vaillant, LG, Mitsubishi, Daikin, Haier',
+                'work_area' => 'Weesp, Muiden, Muiderberg, Naarden, Bussum, Amsterdam, Haarlem, \'t Gooi, Vechtstreek',
+                'opening_hours' => 'Ma–vr 08:00–17:00, za 08:00–12:00, zo gesloten (van Google; niet op de site)',
+                'logo_url' => 'https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp',
+            ],
+        ],
+        'de-kwast' => [
+            'company_name' => 'Schildersbedrijf De Kwast',
+            'website_url' => 'https://schildersbedrijf-de-kwast.example',
+            'kvk_number' => null,
+            'place_id' => null,
+            'profile_presence' => 'geen_profiel',
+            'is_claimed' => null,
+            'customer_name' => 'Mark de Kwast',
+            'customer_email' => 'mark@schildersbedrijf-de-kwast.example',
+            'customer_phone' => '+31612345678',
+            'address_line' => 'Koogstraat 12',
+            'address_postal_code' => '1441AA',
+            'address_house_number' => 12,
+            'address_city' => 'Purmerend',
+            'fixture_slug' => 'schildersbedrijf-de-kwast',
+            'trial_months' => 0,
+            'prefill' => [
+                'company_name' => 'Schildersbedrijf De Kwast',
+                'address' => 'Koogstraat 12, Purmerend',
+                'phone' => '+31 6 12345678',
+                'email' => 'mark@schildersbedrijf-de-kwast.example',
+                'whatsapp' => null,
+                'website' => 'https://schildersbedrijf-de-kwast.example',
+                'services' => 'Binnenschilderwerk, buitenschilderwerk, behangen',
+                'brands' => null,
+                'work_area' => 'Purmerend en omstreken',
+                'opening_hours' => null,
+                'logo_url' => null,
+            ],
+        ],
+    ],
+
+    'hand_reference_date' => '2026-11-29',
+
+    'google_docs_fetched_at' => '2026-12-10',
+
+];

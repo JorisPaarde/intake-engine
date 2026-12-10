@@ -1,6 +1,6 @@
 # Databaseschema — Digitale Opname
 
-> **Documentversie:** 3.24 · **Laatste update:** 2026-11-09 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 3.25 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: dit document beschrijft het **geïmplementeerde schema**, inclusief de uitbreidende dossiermigratie van BL-030 en BL-035 t/m BL-042 en de zelfstandige publieke interesse-inzendingen van BL-043. Bestaande antwoord-, bron-, upload-, review- en routetabellen blijven bewust bestaan naast de nieuwe dossierobjecten.
 ## Ontwerpprincipes
@@ -95,6 +95,41 @@ erDiagram
 ```
 
 ## Huidige tabellen (geïmplementeerd)
+
+### `profielbeheer_cases`
+
+Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (template `profielbeheer`). Geen airco-dossier; wel hergebruik van intake/uploads voor foto’s.
+
+| Kolom | Type | Toelichting |
+|-------|------|-------------|
+| `id` | bigint PK | |
+| `intake_id` | FK unique → intakes | Cascade delete |
+| `code` | string(64) unique | Persoonlijke URL `/profielbeheer/{code}` |
+| `slug` | string(191) nullable unique | Feitenblad-slug (idempotent import) |
+| `company_name` | string | |
+| `website_url` | string nullable | Null → geen-website pad |
+| `kvk_number` | string(32) nullable | |
+| `place_id` | string nullable index | Google place_id (idempotent import) |
+| `entry` | string(16) | `mail` \| `brief` |
+| `case_status` | string(32) | o.a. `intake`, `active`, `terugbellen` |
+| `profile_presence` | string(32) | `heeft_profiel` / `niet_geclaimd` / `geen_profiel` |
+| `is_claimed` | bool nullable | Uit feitenblad `geclaimd.waarde` |
+| `verification_status` | string(32) | |
+| `access_route` | string(64) nullable | Default `request_access` |
+| `trial_months` | tinyint nullable | Jamie 2, brief/schilders 0 |
+| `accepted_at` | timestamp nullable | |
+| `accepted_via` | string(32) nullable | `formulier` \| `aanvraag` |
+| `terms_confirmed_at` | timestamp nullable | Bij brief-ja alleen voorwaarden |
+| `aanvraag` | json nullable | naam/telefoon/keuze/at van QR-aanvraag |
+| `fact_sheet` | json nullable | Ruwe feitenblad-snapshot |
+| `confirmed_fields` | json nullable | Prefill + Klopt dit?-beslissingen |
+| `access_status` | json nullable | |
+| `website_pages` / `extraction_sources` / `profile_lookup_raw` | json nullable | |
+| `has_search_console` / `has_analytics` | bool nullable | |
+| `callback_requested_at` / `callback_payload` | | Bel-mij |
+| `timestamps` | | |
+
+Zie [docs/profielbeheer.md](profielbeheer.md).
 
 ### `product_interests`
 
