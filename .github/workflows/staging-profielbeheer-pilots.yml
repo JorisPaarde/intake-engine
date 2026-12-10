@@ -1,0 +1,187 @@
+name: Staging profielbeheer pilots
+
+# Alleen staging: maakt Jamie / De Kwast / MC van Galen via SSH + artisan.
+# Geen production-secrets, geen tag, geen mail.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: staging-profielbeheer-pilots
+  cancel-in-progress: false
+
+jobs:
+  create-pilots:
+    name: Create Jamie, De Kwast, MC van Galen on staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://staging.intake-engine.nl/
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          CONTROL_PATH="$HOME/.ssh/cm-pb-pilots.sock"
+          echo "SSH_CONTROL_PATH=$CONTROL_PATH" >> "$GITHUB_ENV"
+          if [ -n "${SSH_KNOWN_HOSTS//[[:space:]]/}" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            : > ~/.ssh/known_hosts
+            ssh-keyscan -p "$PORT" "$HOST" >> ~/.ssh/known_hosts
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Open SSH ControlMaster
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          ssh -fNM \
+            -i ~/.ssh/deploy_key \
+            -p "$PORT" \
+            -o ControlMaster=yes \
+            -o "ControlPath=$SSH_CONTROL_PATH" \
+            -o ControlPersist=10m \
+            -o StrictHostKeyChecking=yes \
+            "$USER@$HOST"
+
+      - name: Upload feitenblad + run artisan
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
+          PHP_BIN: ${{ secrets.STAGING_PHP_BIN }}
+        run: |
+          set -euo pipefail
+          case "$DEPLOY_PATH" in
+            */intake-engine-staging) ;;
+            *) echo "Onveilig staging-deploypad: $DEPLOY_PATH"; exit 1 ;;
+          esac
+
+          SSH=(ssh -i ~/.ssh/deploy_key -p "$PORT" -o "ControlPath=$SSH_CONTROL_PATH" -o ControlMaster=no)
+          SCP=(scp -i ~/.ssh/deploy_key -P "$PORT" -o "ControlPath=$SSH_CONTROL_PATH" -o ControlMaster=no)
+
+          REMOTE_TMP="$("${SSH[@]}" "$USER@$HOST" 'mktemp -d /tmp/pb-pilots.XXXXXX')"
+          echo "REMOTE_TMP=$REMOTE_TMP"
+
+          "${SCP[@]}" \
+            tests/fixtures/profielbeheer/feitenbladen/01-mc-van-galen-heemstede.json \
+            "$USER@$HOST:$REMOTE_TMP/01-mc-van-galen-heemstede.json"
+
+          ART="$PHP_BIN artisan"
+          CURRENT="$DEPLOY_PATH/current"
+
+          "${SSH[@]}" "$USER@$HOST" "bash -s" <<EOF
+          set -euo pipefail
+          cd '$CURRENT'
+          mkdir -p '$REMOTE_TMP'
+          AS_EMAIL=\$($ART tinker --execute='echo (string) (\\App\\Models\\User::query()->orderBy("id")->value("email") ?? "");')
+          if [ -z "\$AS_EMAIL" ]; then
+            echo 'Geen user op staging; DemoInstallerSeeder / PROFIELBEHEER_PILOT_CREATOR_EMAIL nodig.' >&2
+            exit 1
+          fi
+          echo "creator=\$AS_EMAIL"
+          {
+            echo '=== jamie ==='
+            $ART profielbeheer:create-pilot jamie --trial=2 --as="\$AS_EMAIL"
+            echo '=== de-kwast ==='
+            $ART profielbeheer:create-pilot de-kwast --trial=0 --as="\$AS_EMAIL"
+            echo '=== mc-van-galen ==='
+            $ART profielbeheer:import '$REMOTE_TMP/01-mc-van-galen-heemstede.json' \\
+              --entry=brief \\
+              --aanvraag-naam='Mark van Galen' \\
+              --aanvraag-telefoon='06 38113397' \\
+              --aanvraag-keuze=kennismaken \\
+              --aanvraag-at='2026-12-01T10:00:00+01:00' \\
+              --as="\$AS_EMAIL"
+          } | tee '$REMOTE_TMP/out.txt'
+          EOF
+
+          mkdir -p /tmp/pb-pilots-out
+          "${SCP[@]}" "$USER@$HOST:$REMOTE_TMP/out.txt" /tmp/pb-pilots-out/artisan-out.txt
+          "${SSH[@]}" "$USER@$HOST" "rm -rf '$REMOTE_TMP'" || true
+
+          python3 - <<'PY'
+          import json, re, pathlib
+          text = pathlib.Path("/tmp/pb-pilots-out/artisan-out.txt").read_text()
+          sections = {"jamie": "", "de-kwast": "", "mc-van-galen": ""}
+          current = None
+          for line in text.splitlines():
+              if line.startswith("=== ") and line.endswith(" ==="):
+                  current = line.strip("= ").strip()
+                  continue
+              if current in sections:
+                  sections[current] += line + "\n"
+
+          def parse(block: str) -> dict:
+              url = None
+              code = None
+              presence = None
+              trial = None
+              for line in block.splitlines():
+                  if "profielbeheer/" in line and url is None and line.startswith("http"):
+                      url = line.strip()
+                  if line.startswith("Code:"):
+                      code = line.split(":", 1)[1].strip()
+                  if line.startswith("Aangemaakt:"):
+                      code = line.split(":", 1)[1].strip()
+                  if line.startswith("profile_presence:"):
+                      presence = line.split(":", 1)[1].strip()
+                  if line.startswith("trial_months:"):
+                      trial = int(line.split(":", 1)[1].strip())
+                  if url is None and re.search(r"https?://\S+/profielbeheer/\S+", line):
+                      url = re.search(r"https?://\S+/profielbeheer/\S+", line).group(0)
+              if code is None and url:
+                  code = url.rstrip("/").split("/")[-1]
+              return {"url": url, "code": code, "profile_presence": presence, "trial_months": trial}
+
+          result = {
+              "jamie": {**parse(sections["jamie"]), "entry": "mail"},
+              "de_kwast": {**parse(sections["de-kwast"]), "entry": "mail"},
+              "mc_van_galen": {**parse(sections["mc-van-galen"]), "entry": "brief"},
+          }
+          pathlib.Path("/tmp/pb-pilots-out/codes.json").write_text(
+              json.dumps(result, indent=2) + "\n"
+          )
+          print(json.dumps(result, indent=2))
+          for name, row in result.items():
+              assert row.get("url") and row.get("code"), f"missing url/code for {name}: {row}"
+          PY
+
+      - name: Upload codes artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-profielbeheer-codes
+          path: |
+            /tmp/pb-pilots-out/codes.json
+            /tmp/pb-pilots-out/artisan-out.txt
+
+      - name: Summary
+        run: |
+          echo '## Staging Profielbeheer codes' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/pb-pilots-out/codes.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Close SSH ControlMaster
+        if: always()
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+          USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          if [ -n "${SSH_CONTROL_PATH:-}" ]; then
+            ssh -O exit -p "$PORT" -o "ControlPath=$SSH_CONTROL_PATH" "$USER@$HOST" || true
+          fi

@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.0 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.1 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
 
@@ -21,7 +21,9 @@ Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwe
 | `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes wél hier, niet in de UI) |
 | `POST /internal/profielbeheer/import` | Feitenblad-import (Bearer `PROFIELBEHEER_INTERNAL_TOKEN`, token nooit loggen) |
 
-Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`.
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
+
+**Staging-pilots:** GitHub Actions → workflow_dispatch **Staging profielbeheer pilots** (environment `staging` only). Maakt Jamie (mail, trial 2), De Kwast (geen trial) en MC van Galen (feitenblad-import, brief/`kennismaken`); artifact `staging-profielbeheer-codes`. Deploy rsynct `tests/` niet mee; create-pilot faalt soft als fixtures ontbreken.
 
 ## Import (brief)
 

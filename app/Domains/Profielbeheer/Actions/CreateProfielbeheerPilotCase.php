@@ -93,7 +93,12 @@ final class CreateProfielbeheerPilotCase
 
             $fixtureSlug = (string) ($definition['fixture_slug'] ?? '');
             if ($fixtureSlug !== '') {
-                $this->ingestWebsiteFixturesForCase->handle($case->fresh() ?? $case, $fixtureSlug);
+                try {
+                    $this->ingestWebsiteFixturesForCase->handle($case->fresh() ?? $case, $fixtureSlug);
+                } catch (RuntimeException $e) {
+                    // Staging/production deploys sluiten tests/fixtures uit; persona-prefill blijft leidend.
+                    report($e);
+                }
             }
 
             return [

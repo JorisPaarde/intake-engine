@@ -71,3 +71,12 @@ test('status route en artisan status geven dezelfde code terug', function () {
     expect($http)->toBe($case->code)
         ->and($cli['code'])->toBe($case->code);
 });
+
+test('create-pilot slaagt zonder fixture-map (staging-rsync)', function () {
+    config(['profielbeheer.fixtures_path' => sys_get_temp_dir().'/pb-missing-fixtures-'.uniqid()]);
+    expect(Artisan::call('profielbeheer:create-pilot', ['persona' => 'jamie']))->toBe(0);
+    $case = ProfielbeheerCase::query()->latest('id')->first();
+    expect($case)->not->toBeNull()
+        ->and($case->trialMonths())->toBe(2)
+        ->and($case->profile_presence->value)->toBe('heeft_profiel');
+});
