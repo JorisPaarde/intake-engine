@@ -7,6 +7,7 @@ use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use Illuminate\Support\Facades\Artisan;
 
 test('profile presence takken zetten access_route', function (string $presence, string $route) {
+    config(['profielbeheer.internal_token' => 'test-internal-token-pb']);
     $case = ProfielbeheerCase::factory()->create();
 
     expect(Artisan::call('profielbeheer:profile', [
@@ -14,7 +15,8 @@ test('profile presence takken zetten access_route', function (string $presence, 
         'presence' => $presence,
     ]))->toBe(0);
 
-    $this->getJson('/profielbeheer/'.$case->code.'/status.json')
+    $this->withToken('test-internal-token-pb')
+        ->getJson('/profielbeheer/'.$case->code.'/status.json')
         ->assertJsonPath('profile_presence', $presence)
         ->assertJsonPath('access_route', $route);
 })->with([

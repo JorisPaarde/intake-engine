@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.1 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.2 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
 
@@ -18,8 +18,8 @@ Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwe
 | Route | Doel |
 |-------|------|
 | `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
-| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes wél hier, niet in de UI) |
-| `POST /internal/profielbeheer/import` | Feitenblad-import (Bearer `PROFIELBEHEER_INTERNAL_TOKEN`, token nooit loggen) |
+| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes + bedrijfs-PII). **Bearer** `PROFIELBEHEER_INTERNAL_TOKEN` verplicht — niet publiek (bevat o.a. bedrijfsnaam, KvK, place_id, klantlink). Token nooit loggen. CLI: `profielbeheer:status` |
+| `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer, token nooit loggen) |
 
 Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
 
@@ -40,7 +40,7 @@ Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen c
 
 ## Status / volgende stap
 
-`profielbeheer:status` / status.json: `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`).
+`profielbeheer:status` (CLI, lokaal/SSH) en `GET …/status.json` (HTTP + Bearer): `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`). Zonder Bearer → HTTP 401.
 
 ## Google-docs (geraadpleegd 2026-12-10)
 

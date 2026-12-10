@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Profielbeheer status.json niet meer publiek (BL-176):** `GET /profielbeheer/{code}/status.json` vereist Bearer `PROFIELBEHEER_INTERNAL_TOKEN` (zelfde middleware als import). Zonder token: 401. Voorkomt lek van bedrijfsnaam, KvK, place_id en klantlink. CLI `profielbeheer:status` blijft zonder HTTP-auth. Pest `StatusJsonAuthTest`.
 - **Profielbeheer create-pilot op staging:** ontbrekende `tests/fixtures` (rsync-exclude) blokkeert create niet meer; persona-prefill blijft.
 - **Profielbeheer fixtures_path:** lege `PROFIELBEHEER_FIXTURES_PATH=` (zoals in `.env.example` / CI `cp .env.example .env`) wist de default niet meer; valt terug op `tests/fixtures/profielbeheer`.
 

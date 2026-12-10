@@ -14,8 +14,11 @@ beforeEach(function () {
     config(['profielbeheer.pilot_creator_email' => $this->user->email]);
 });
 
-test('onbekende code geeft 404 op status.json', function () {
-    $this->getJson('/profielbeheer/onbekendecode123/status.json')
+test('onbekende code met bearer geeft 404 op status.json', function () {
+    config(['profielbeheer.internal_token' => 'test-internal-token-pb']);
+
+    $this->withToken('test-internal-token-pb')
+        ->getJson('/profielbeheer/onbekendecode123/status.json')
         ->assertNotFound();
 });
 
@@ -58,10 +61,12 @@ test('create-pilot de-kwast is geen_profiel zonder place_id', function () {
 });
 
 test('status route en artisan status geven dezelfde code terug', function () {
+    config(['profielbeheer.internal_token' => 'test-internal-token-pb']);
     $intake = Intake::factory()->create(['created_by' => $this->user->id]);
     $case = ProfielbeheerCase::factory()->create(['intake_id' => $intake->id]);
 
-    $http = $this->getJson('/profielbeheer/'.$case->code.'/status.json')
+    $http = $this->withToken('test-internal-token-pb')
+        ->getJson('/profielbeheer/'.$case->code.'/status.json')
         ->assertOk()
         ->json('code');
 

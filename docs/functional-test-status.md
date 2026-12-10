@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.41 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.42 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -8,11 +8,12 @@ Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
 Bijwerken door wie de test daadwerkelijk heeft uitgevoerd: een menselijke tester **of** een testende agent (bijv. een agent die de app via een browser bedient). Niet invullen op basis van alleen implementatie — er moet echt functioneel getest zijn. Implementerende agents voegen alleen nieuwe `todo`-regels toe voor functionaliteit die zij introduceren.
 
-Laatste testsessie: 2026-09-03 (staging; opnamedetail BL-084–090 op 1280×800 en 400×924 via publieke demo + voorbeelddossier)
+Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / MC van Galen op 390×844 en 1440×900)
 
 | Onderdeel | Status | Getest op | Notities |
 |-----------|--------|-----------|----------|
-| Profielbeheer mail+brief (BL-175) | todo | — | Jamie mail: website → Klopt dit? → Bijna klaar met trial 2 mnd. MC van Galen brief-import: geen website → tipscherm → Klopt dit? → «Klopt, ga verder» (geen nieuw ja, geen trial). `terugbellen` → 410 zonder formlink. Screenshots 390 + 1440 (`pb-*-390.png` / `pb-*-1440.png`). E2E `28-profielbeheer-mail-brief`. |
+| Profielbeheer mail+brief (BL-175) | done | 2026-12-10 | Staging codes Jamie `t4imyw…`, De Kwast `9gbqq…`, MC `r5fau…`. 390+1440: Jamie «2 maanden gratis» + «Ja, start mijn twee gratis maanden»; De Kwast géén gratis + «Ja, ik doe mee»; MC «Klopt, ga verder» (terms-only). Access-routes request_access / agency_create / claim_then_manager. Geen letterlijke «Lukt het niet?» (wel Bel me liever / bel me terug). TODO-placeholders zichtbaar op toegang. Shots `/opt/cursor/artifacts/{jamie,dekwast,mcvangalen}-*-{390,1440}-*.png` + video `dekwast-390-flow-klopt-dit-to-gelukt.webm`. status.json was publiek met PII → BL-176. |
+| Profielbeheer status.json Bearer (BL-176) | todo | — | Na merge: zonder Bearer 401; met `PROFIELBEHEER_INTERNAL_TOKEN` 200 + bedrijfsbare velden; CLI `profielbeheer:status` blijft. |
 | Controlepagina “Dit hebben we gevonden” airco v35 (BL-174) | todo | — | Staging embed 2037GR 273: na wensen de controlepagina met luchtfoto, woning/ruimtes/wensen met herkomst, foto’s; “Klopt niet?” vult het correctieveld; versturen terwijl AI nog bezig is; installateur ziet de correctie en eventuele aangepaste feiten. |
 | Eenvoudige klantopname airco v34 (BL-172) | todo | — | Staging embed 2037GR 273, 3 kamers 3×5 (390 + 1440): aanvraagtekst → 3× kamerfoto + gevelkant → buitenunit → meterkast → wensen (voorbeeldvragen alleen voor onbekende onderwerpen) → versturen; installateur ziet AI-feiten uit tekst/foto’s/wensen in het dossier. |
 | UX-review stap 1/Afronden/merk/known-summary (BL-169) | done | 2026-11-13 | Playwright 390×844 + 1440×900: stap 1 één pandregel + spatie-postcode, geen woonfunctie-/energielabel-melding; leeg reden-veld blokkeert met veldmelding; known-summary één rij/ruimte + “De rest vragen we hierna.”; merkstap radio+select, sticky balk dekt geen opties; Afronden “Klaar om te versturen?” / “Versturen naar …” / één “Vink dit aan…”. Screenshots `/opt/cursor/artifacts/bl169-stap1-390.png`, `…-1440.png`, `bl169-known-summary-390.png`, `…-1440.png`, `bl169-merkstap-390.png`, `…-1440.png`, `bl169-afronden-390.png`, `…-1440.png`. E2E `26-bl169-ux-wizard-fix` groen. |
