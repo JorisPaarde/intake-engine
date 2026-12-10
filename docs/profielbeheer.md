@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.1 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.3 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
 
@@ -18,8 +18,8 @@ Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwe
 | Route | Doel |
 |-------|------|
 | `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
-| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes wél hier, niet in de UI) |
-| `POST /internal/profielbeheer/import` | Feitenblad-import (Bearer `PROFIELBEHEER_INTERNAL_TOKEN`, token nooit loggen) |
+| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes + bedrijfs-PII). **Bearer** `PROFIELBEHEER_INTERNAL_TOKEN` verplicht — niet publiek (bevat o.a. bedrijfsnaam, KvK, place_id, klantlink). Token nooit loggen. CLI: `profielbeheer:status` |
+| `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer, token nooit loggen) |
 
 Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
 
@@ -36,11 +36,11 @@ Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `websit
 
 ## UX-schermen (klant)
 
-Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`) → Gelukt → Laat zien hoe (toegang; default `request_access`) → Foto’s uploaden. Telefoon uit config (`PROFIELBEHEER_PHONE`).
+Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende website → direct Klopt dit? (geen aparte website-stap). Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`; op de kaart alleen «Lukt het niet?») → Gelukt (geen mailbelofte als er geen mail uitgaat) → Laat zien hoe (toegang; default `request_access`; Google-UI-labels tussen aanhalingstekens; «Uitleg van Google»; screenshot-assets alleen als er een echte URL is; verificatieparagraaf alleen als niet `verified`) → Foto’s. Footer overal: «Bel me liever · {telefoon}». Telefoon uit config (`PROFIELBEHEER_PHONE`).
 
 ## Status / volgende stap
 
-`profielbeheer:status` / status.json: `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`).
+`profielbeheer:status` (CLI, lokaal/SSH) en `GET …/status.json` (HTTP + Bearer): `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`). Zonder Bearer → HTTP 401.
 
 ## Google-docs (geraadpleegd 2026-12-10)
 

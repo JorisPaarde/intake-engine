@@ -67,7 +67,7 @@ Route::get('/p/{code}', ProfielbeheerFlow::class)
     ->where('code', '[A-Za-z0-9]+')
     ->name('profielbeheer.show');
 Route::get('/profielbeheer/{code}/status.json', ProfielbeheerStatusController::class)
-    ->middleware('throttle:60,1')
+    ->middleware(['throttle:60,1', EnsureProfielbeheerInternalToken::class])
     ->where('code', '[A-Za-z0-9]+')
     ->name('profielbeheer.status');
 

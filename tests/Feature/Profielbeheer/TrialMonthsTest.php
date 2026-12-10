@@ -89,7 +89,9 @@ test('akkoordscherm toont trial-copy bij trial_months 2', function () {
         ->assertSee('Je krijgt 2 maanden gratis', false)
         ->assertSee('Ja, start mijn twee gratis maanden', false)
         ->assertDontSee('Ja, ik doe mee', false)
-        ->assertDontSee('Het is €79 per maand excl. btw. Je krijgt elke maand een factuur.', false);
+        ->assertDontSee('Het is €79 per maand excl. btw. Je krijgt elke maand een factuur.', false)
+        ->assertDontSee('Liever bellen?', false)
+        ->assertSee('Lukt het niet?', false);
 });
 
 test('akkoordscherm toont geen gratis-tekst zonder trial', function () {

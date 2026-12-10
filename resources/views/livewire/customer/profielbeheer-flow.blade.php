@@ -13,9 +13,6 @@
         $link = 'inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2';
     @endphp
 
-    {{-- Bel-mij altijd als tekstlink onderaan elk scherm --}}
-    @php $callFooter = true; @endphp
-
     @if ($screen === 'website')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-website">
             <h1 class="text-xl font-bold tracking-tight">Heb je een website?</h1>
@@ -24,6 +21,7 @@
             <input id="websiteUrl" type="url" wire:model="websiteUrl" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]" data-testid="website-url">
             <button type="button" wire:click="confirmWebsite" class="{{ $btnPrimary }} mt-4" data-testid="confirm-website">Ja, dit is mijn website</button>
             <button type="button" wire:click="skipWebsite" class="{{ $link }} mt-2" data-testid="skip-website">Ik heb geen website</button>
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
@@ -39,6 +37,7 @@
             <input id="specialitiesText" type="text" wire:model="specialitiesText" class="mt-1 block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm">
             <button type="button" wire:click="saveNoWebsite" class="{{ $btnPrimary }} mt-4" data-testid="save-no-website">Verder</button>
             <button type="button" wire:click="skipNoWebsite" class="{{ $link }} mt-2" data-testid="skip-no-website">Overslaan, dat vul ik later aan</button>
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
@@ -129,6 +128,7 @@
                 class="{{ $btnPrimary }} mt-5"
                 data-testid="review-ready"
             >Klaar</button>
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
@@ -170,17 +170,18 @@
             @else
                 <button type="button" wire:click="acceptOffer" class="{{ $btnPrimary }} mt-4" data-testid="accept-offer">Ja, ik doe mee</button>
             @endif
-            <a href="tel:{{ $phoneTel }}" class="{{ $link }} mt-2" data-testid="call-link">Liever bellen? {{ $phone }}</a>
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
     @if ($screen === 'done')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-done">
             <h1 class="text-xl font-bold tracking-tight">Gelukt, bedankt</h1>
-            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">
-                Ik heb je gegevens. Je krijgt zo een mail met één ding dat je moet doen: mij toegang geven tot je profiel. Dat is de enige stap.
+            <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="done-copy">
+                Ik heb je gegevens. De volgende stap is mij toegang geven tot je Google-profiel.
             </p>
-            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-4" data-testid="callback-from-done">Liever dat ik je bel? Tik hier.</button>
+            <button type="button" wire:click="openAccess" class="{{ $btnPrimary }} mt-4" data-testid="goto-access">Laat zien hoe</button>
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
@@ -242,22 +243,46 @@
             <p class="mt-2 text-sm text-[#414b45]">{{ $instructions['success'] }}</p>
 
             @if ($instructions['verification_note'])
-                <p class="mt-3 text-sm text-[#5e6862]">{{ $instructions['verification_note'] }}</p>
+                <p class="mt-3 text-sm text-[#5e6862]" data-testid="verification-note">{{ $instructions['verification_note'] }}</p>
             @endif
 
-            <ul class="mt-4 space-y-2">
-                @foreach ($instructions['screenshots'] as $shot)
-                    <li class="rounded-lg border border-dashed border-[#c5ccc4] bg-[#f7f8f6] px-3 py-2 text-xs text-[#5e6862]" data-todo-screenshot="{{ $shot['key'] }}">
-                        {{ $shot['label'] }}
-                    </li>
-                @endforeach
-            </ul>
+            @php
+                $visibleShots = collect($instructions['screenshots'] ?? [])
+                    ->filter(fn ($shot) => is_array($shot) && filled($shot['asset_url'] ?? null))
+                    ->values();
+            @endphp
+            @if ($visibleShots->isNotEmpty())
+                <ul class="mt-4 space-y-2" data-testid="access-screenshots">
+                    @foreach ($visibleShots as $shot)
+                        <li wire:key="shot-{{ $shot['key'] }}">
+                            <img
+                                src="{{ $shot['asset_url'] }}"
+                                alt="{{ $shot['label'] }}"
+                                class="w-full rounded-lg border border-[#dde2da]"
+                                data-access-screenshot="{{ $shot['key'] }}"
+                            >
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if (! empty($instructions['help_url']))
+                <p class="mt-3">
+                    <a
+                        href="{{ $instructions['help_url'] }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="text-xs font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2"
+                        data-testid="google-help-link"
+                    >Uitleg van Google</a>
+                </p>
+            @endif
 
             <p class="mt-3 text-sm text-[#5e6862]">
-                Zie je <strong>Toevoegen</strong> niet? Dan ben je misschien geen eigenaar van dit profiel. Geen probleem,
-                <button type="button" class="underline" wire:click="toggleCallback">bel me terug</button>
-                en ik zoek het met je uit.
+                Zie je ‘Toevoegen’ niet? Dan ben je misschien geen eigenaar van dit profiel.
             </p>
+
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
 
             @if ($gbpReceived)
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
@@ -292,6 +317,7 @@
                     rel="noopener"
                 >Liever via WhatsApp?</a>
             @endif
+            <button type="button" wire:click="toggleCallback" class="{{ $link }} mt-3" data-testid="lukt-het-niet">Lukt het niet?</button>
         </section>
     @endif
 
@@ -313,11 +339,9 @@
         </section>
     @endif
 
-    @if ($callFooter && ! in_array($screen, ['done'], true))
-        <p class="pt-2 text-center">
-            <button type="button" wire:click="toggleCallback" class="{{ $link }}" data-testid="bel-me-liever">Bel me liever</button>
-            <span class="mx-2 text-[#c5ccc4]">·</span>
-            <a href="tel:{{ $phoneTel }}" class="{{ $link }}">{{ $phone }}</a>
-        </p>
-    @endif
+    <p class="pt-2 text-center text-sm" data-testid="call-footer">
+        <button type="button" wire:click="toggleCallback" class="{{ $link }}" data-testid="bel-me-liever">Bel me liever</button>
+        <span class="mx-2 text-[#c5ccc4]">·</span>
+        <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
+    </p>
 </div>

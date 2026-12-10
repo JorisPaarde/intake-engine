@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.41 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.43 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -8,11 +8,13 @@ Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
 Bijwerken door wie de test daadwerkelijk heeft uitgevoerd: een menselijke tester **of** een testende agent (bijv. een agent die de app via een browser bedient). Niet invullen op basis van alleen implementatie — er moet echt functioneel getest zijn. Implementerende agents voegen alleen nieuwe `todo`-regels toe voor functionaliteit die zij introduceren.
 
-Laatste testsessie: 2026-09-03 (staging; opnamedetail BL-084–090 op 1280×800 en 400×924 via publieke demo + voorbeelddossier)
+Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / MC van Galen op 390×844 en 1440×900)
 
 | Onderdeel | Status | Getest op | Notities |
 |-----------|--------|-----------|----------|
-| Profielbeheer mail+brief (BL-175) | todo | — | Jamie mail: website → Klopt dit? → Bijna klaar met trial 2 mnd. MC van Galen brief-import: geen website → tipscherm → Klopt dit? → «Klopt, ga verder» (geen nieuw ja, geen trial). `terugbellen` → 410 zonder formlink. Screenshots 390 + 1440 (`pb-*-390.png` / `pb-*-1440.png`). E2E `28-profielbeheer-mail-brief`. |
+| Profielbeheer mail+brief (BL-175) | done | 2026-12-10 | Eerste staging-run Jamie/De Kwast/MC 390+1440 (pre-UX-fix). Hertest ná #328: zie «Profielbeheer UX-fix». |
+| Profielbeheer UX-fix (#328) | todo | — | Na merge + verse pilots-codes: 390+1440 review/agreement/done/access — geen PROFIELBEHEER-label, geen TODO-shots, «Lukt het niet?», website niet dubbel, Gelukt zonder mailbelofte, «Uitleg van Google», ‘In behandeling’. |
+| Profielbeheer status.json Bearer (BL-176) | todo | — | Na merge: zonder Bearer 401; met token 200. Bevestig staging token SET (nooit printen). CLI `profielbeheer:status` blijft. |
 | Controlepagina “Dit hebben we gevonden” airco v35 (BL-174) | todo | — | Staging embed 2037GR 273: na wensen de controlepagina met luchtfoto, woning/ruimtes/wensen met herkomst, foto’s; “Klopt niet?” vult het correctieveld; versturen terwijl AI nog bezig is; installateur ziet de correctie en eventuele aangepaste feiten. |
 | Eenvoudige klantopname airco v34 (BL-172) | todo | — | Staging embed 2037GR 273, 3 kamers 3×5 (390 + 1440): aanvraagtekst → 3× kamerfoto + gevelkant → buitenunit → meterkast → wensen (voorbeeldvragen alleen voor onbekende onderwerpen) → versturen; installateur ziet AI-feiten uit tekst/foto’s/wensen in het dossier. |
 | UX-review stap 1/Afronden/merk/known-summary (BL-169) | done | 2026-11-13 | Playwright 390×844 + 1440×900: stap 1 één pandregel + spatie-postcode, geen woonfunctie-/energielabel-melding; leeg reden-veld blokkeert met veldmelding; known-summary één rij/ruimte + “De rest vragen we hierna.”; merkstap radio+select, sticky balk dekt geen opties; Afronden “Klaar om te versturen?” / “Versturen naar …” / één “Vink dit aan…”. Screenshots `/opt/cursor/artifacts/bl169-stap1-390.png`, `…-1440.png`, `bl169-known-summary-390.png`, `…-1440.png`, `bl169-merkstap-390.png`, `…-1440.png`, `bl169-afronden-390.png`, `…-1440.png`. E2E `26-bl169-ux-wizard-fix` groen. |

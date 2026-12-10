@@ -9,7 +9,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Bearer-token voor interne Profielbeheer-import. Token nooit loggen.
+ * Bearer-token voor interne Profielbeheer-endpoints (import + status.json).
+ * Token nooit loggen.
  */
 final class EnsureProfielbeheerInternalToken
 {

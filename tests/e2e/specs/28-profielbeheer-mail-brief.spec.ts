@@ -18,12 +18,14 @@ test.describe('Profielbeheer mail + brief (BL-175)', () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
 
-    // Jamie: website first → confirm → Klopt dit?
+    // Jamie: bekende website → direct Klopt dit? (geen dubbele website-vraag)
     await page.goto(data.jamie.url);
-    await expect(page.getByTestId('screen-website')).toBeVisible({ timeout: 15_000 });
-    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-jamie-website-390.png'), fullPage: true });
-    await page.getByTestId('confirm-website').click();
-    await expect(page.getByTestId('screen-review')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('screen-review')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('screen-website')).toHaveCount(0);
+    await expect(page.getByTestId('lukt-het-niet')).toBeVisible();
+    await expect(page.getByText('Je Google-profiel')).toBeVisible();
+    await expect(page.getByText('PROFIELBEHEER')).toHaveCount(0);
+    await page.screenshot({ path: path.join(shotDir, 'pb-e2e-jamie-review-390.png'), fullPage: true });
     for (const id of ['company', 'work', 'where_when']) {
       await page.getByTestId(`ok-${id}`).click();
     }
@@ -31,6 +33,8 @@ test.describe('Profielbeheer mail + brief (BL-175)', () => {
     await expect(page.getByTestId('screen-agreement')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('screen-agreement')).toHaveAttribute('data-trial-months', '2');
     await expect(page.getByTestId('agreement-copy-trial')).toBeVisible();
+    await expect(page.getByTestId('lukt-het-niet')).toBeVisible();
+    await expect(page.getByText('Liever bellen?')).toHaveCount(0);
     await page.screenshot({ path: path.join(shotDir, 'pb-e2e-jamie-agreement-trial-390.png'), fullPage: true });
 
     // MC van Galen: geen website → tipkeuzes → review → voorwaarden zonder nieuw ja

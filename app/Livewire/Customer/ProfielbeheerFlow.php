@@ -112,9 +112,19 @@ final class ProfielbeheerFlow extends Component
             return;
         }
 
-        if ($this->websiteUrl !== '' && ! ($fields['_website_confirmed'] ?? false)) {
-            $this->screen = 'website';
-        } elseif ($this->websiteUrl === '' && ! ($fields['_no_website_done'] ?? false)) {
+        // Bekende website alleen in «Klopt dit?» — geen aparte bevestigingsstap.
+        if ($this->websiteUrl !== '') {
+            if (! ($fields['_website_confirmed'] ?? false)) {
+                $fields['_website_confirmed'] = true;
+                $case->confirmed_fields = $fields;
+                $case->save();
+            }
+            $this->screen = 'review';
+
+            return;
+        }
+
+        if (! ($fields['_no_website_done'] ?? false)) {
             $this->screen = 'no_website';
         } else {
             $this->screen = 'review';
