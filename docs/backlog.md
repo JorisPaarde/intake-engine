@@ -40,7 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-176 | Profielbeheer status.json: Bearer verplicht (geen publieke bedrijfs-PII) | E5 | in_progress | high | na BL-175 · zelfde token als import |
+| — | BL-176 | Profielbeheer status.json: Bearer verplicht (geen publieke bedrijfs-PII) | E5 | done | high | 2026-12-10 · PR #328 · na BL-175 · zelfde token als import |
 | — | BL-175 | Profielbeheer-keten: mail+brief entry, feitenblad-import, Klopt dit?/toegang/foto’s, trial per klant | E1/E5/E7 | done | high | 2026-12-10 · entry brief\|mail · `profielbeheer:import` + internal POST · zie `docs/profielbeheer.md` |
 | — | BL-172 | Eenvoudige klantopname: aanvraagtekst → kamerfoto + gevelkant → buitenunit → meterkast → wensen; overige vragen installateur | E1/E3/E7 | done | high | airco v34 · ADR-0017 · prompt request-prefill-v16 · 2026-11-27 · PR #323 |
 | — | BL-174 | Klantpagina “Dit hebben we gevonden” (luchtfoto, foto’s, bevindingen, correcties) + Versturen naar installateur | E1/E7 | done | high | airco v35 · prompt request-prefill-v17 · 2026-11-27 · gestapeld op PR #323 |
@@ -736,9 +736,9 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-176 — Profielbeheer status.json Bearer-only
 
-- **Status:** in_progress · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-175
+- **Status:** done · **Datum:** 2026-12-10 · **PR:** #328 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-175
 - **Aanleiding:** `GET /profielbeheer/{code}/status.json` was publiek en toonde o.a. `company_name`, `kvk_number`, `place_id` en `customer_url` (klanttoken).
-- **Doel:** zelfde Bearer `PROFIELBEHEER_INTERNAL_TOKEN` als import; zonder token 401. CLI `profielbeheer:status` blijft voor SSH. Pest `StatusJsonAuthTest`.
+- **Resultaat:** zelfde Bearer `PROFIELBEHEER_INTERNAL_TOKEN` als import; zonder token 401. CLI `profielbeheer:status` blijft voor SSH. Pest `StatusJsonAuthTest`.
 
 ### BL-175 — Profielbeheer-keten (mail + brief/QR)
 
