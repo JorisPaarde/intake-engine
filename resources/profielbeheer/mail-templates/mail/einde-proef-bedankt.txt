@@ -1,0 +1,11 @@
+---
+id: einde-proef-bedankt
+subject: Bedankt – je gaat door met je Google-profiel
+---
+Hoi {{voornaam}},
+
+Bedankt. Vanaf {{factuur_start}} krijg je elke maand een factuur van {{prijs_maand_excl}} {{btw}}.
+
+Ik houd je profiel bij. Zeggen per maand op kan altijd via [deze link]({{opzeg_url}}).
+
+Groet,

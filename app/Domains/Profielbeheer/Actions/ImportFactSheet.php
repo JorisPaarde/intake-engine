@@ -36,7 +36,8 @@ final class ImportFactSheet
      *   aanvraag_telefoon?: string|null,
      *   aanvraag_keuze?: string|null,
      *   aanvraag_at?: string|null,
-     *   trial_months?: int|null
+     *   trial_months?: int|null,
+     *   fresh?: bool
      * }  $options
      * @return array{case: ProfielbeheerCase, created: bool, url: string|null}
      */
@@ -49,12 +50,18 @@ final class ImportFactSheet
             throw new InvalidArgumentException('Feitenblad mist slug én maps.place_id.');
         }
 
+        $fresh = (bool) ($options['fresh'] ?? false);
+        if ($fresh && $slug !== null) {
+            // Nieuwe case in eerste staat; bestaande cases blijven onaangeroerd.
+            $slug = $slug.'-fresh-'.now()->format('YmdHis').'-'.Str::lower(Str::random(4));
+        }
+
         $creator ??= $this->resolveCreator();
         $keuze = $this->normalizeKeuze($options['aanvraag_keuze'] ?? null);
         $aanvraagAt = $this->parseAt($options['aanvraag_at'] ?? null);
 
-        return DB::transaction(function () use ($sheet, $options, $entry, $slug, $placeId, $creator, $keuze, $aanvraagAt): array {
-            $existing = $this->findExisting($placeId, $slug);
+        return DB::transaction(function () use ($sheet, $options, $entry, $slug, $placeId, $creator, $keuze, $aanvraagAt, $fresh): array {
+            $existing = $fresh ? null : $this->findExisting($placeId, $slug);
             $created = $existing === null;
 
             $companyName = $this->nestedString($sheet, ['naam', 'waarde']) ?? 'Onbekend bedrijf';

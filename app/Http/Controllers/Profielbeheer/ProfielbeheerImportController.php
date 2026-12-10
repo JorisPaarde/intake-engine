@@ -46,6 +46,7 @@ final class ProfielbeheerImportController extends Controller
                 'aanvraag_keuze' => $request->input('aanvraag_keuze'),
                 'aanvraag_at' => $request->input('aanvraag_at'),
                 'trial_months' => $trialMonths,
+                'fresh' => $request->boolean('fresh'),
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

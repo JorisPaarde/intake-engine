@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.3 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.4 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt alleen intake-engine.
+Status: BL-175 + UX-hertest (access-copy, fresh pilots, mail-previews). Mails/herinneringen/Rompslomp blijven in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews.
 
 ## Doel
 
@@ -10,24 +10,29 @@ Status: eerste levering (BL-175). Mails/herinneringen/Rompslomp blijven in `jpwe
 
 | `entry` | Wie | Standaard trial |
 |---------|-----|-----------------|
-| `mail` | Jamie e.d. via persoonlijke maillink | 2 maanden (`trial_months`) |
-| `brief` | Schilders via QR/brief → bestaande landingspagina + `aanvraag.php` (ongewijzigd) | 0 |
+| `mail` | Jamie e.d. via persoonlijke maillink | 2 maanden (`trial_months`) — alleen Jamie |
+| `brief` | Schilders via QR/brief → bestaande landingspagina + `aanvraag.py` (ongewijzigd) | 0 (€79/mnd, geen «gratis») |
 
 ## Routes
 
 | Route | Doel |
 |-------|------|
 | `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
-| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes + bedrijfs-PII). **Bearer** `PROFIELBEHEER_INTERNAL_TOKEN` verplicht — niet publiek (bevat o.a. bedrijfsnaam, KvK, place_id, klantlink). Token nooit loggen. CLI: `profielbeheer:status` |
-| `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer, token nooit loggen) |
+| `GET /profielbeheer/{code}/status.json` | Interne status (bron-URL’s + quotes + bedrijfs-PII). **Bearer** `PROFIELBEHEER_INTERNAL_TOKEN` verplicht — niet publiek. Token nooit loggen. CLI: `profielbeheer:status` |
+| `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer; optioneel `fresh=true`) |
+| `GET /internal/profielbeheer/mail-previews` · `…/{file}.html` | Statische HTML-mailpreviews (zelfde Bearer). Geen send. |
 
-Artisan: `profielbeheer:create-pilot`, `profielbeheer:import`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:extract-compare`. Optioneel `--as=email` voor de creator (staging).
 
-**Staging-pilots:** GitHub Actions → workflow_dispatch **Staging profielbeheer pilots** (environment `staging` only). Maakt Jamie (mail, trial 2), De Kwast (geen trial) en MC van Galen (feitenblad-import, brief/`kennismaken`); artifact `staging-profielbeheer-codes`. Deploy rsynct `tests/` niet mee; create-pilot faalt soft als fixtures ontbreken.
+**Staging-pilots:** GitHub Actions → workflow_dispatch **Staging profielbeheer pilots** (environment `staging` only). Input `fresh` (boolean): elke pilot een **nieuwe** code in eerste staat (geen `terms_confirmed_at`, geen access); bestaande cases blijven staan. Pilots: Jamie (mail, trial 2), De Kwast (geen trial), MC van Galen (feitenblad, `niet_geclaimd`), Bibalie (feitenblad 09, `heeft_profiel`, geen website, trial 0, `accepted_via=aanvraag`). Codes in job-log + artifact `staging-profielbeheer-codes` + step summary. Deploy rsynct `tests/` niet mee; create-pilot faalt soft als fixtures ontbreken. Feitenbladen worden in de workflow geüpload naar een temp-pad.
+
+```bash
+gh workflow run staging-profielbeheer-pilots.yml -f fresh=true
+```
 
 ## Import (brief)
 
-Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `website.url`, `maps.place_id`, `geclaimd.waarde`, …). Idempotent op `place_id` of `slug`.
+Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `website.url`, `maps.place_id`, `geclaimd.waarde`, …). Idempotent op `place_id` of `slug`. Met `--fresh` / `fresh=true`: altijd nieuwe case met unieke slug-suffix; andere cases onaangeroerd.
 
 `aanvraag-keuze`:
 
@@ -36,16 +41,22 @@ Bron: feitenblad-JSON (velden `naam.waarde`, `adres`, `telefoon.nummer`, `websit
 
 ## UX-schermen (klant)
 
-Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende website → direct Klopt dit? (geen aparte website-stap). Klopt dit? (drie blokken, bronlabels «van Google» / «van je website», geen citaten) → Bijna klaar (trial- of factuurtekst volgens `trial_months`; op de kaart alleen «Lukt het niet?») → Gelukt (geen mailbelofte als er geen mail uitgaat) → Laat zien hoe (toegang; default `request_access`; Google-UI-labels tussen aanhalingstekens; «Uitleg van Google»; screenshot-assets alleen als er een echte URL is; verificatieparagraaf alleen als niet `verified`) → Foto’s. Footer overal: «Bel me liever · {telefoon}». Telefoon uit config (`PROFIELBEHEER_PHONE`).
+Kop: «Je Google-profiel» + JP Web Creation (geen productlabel «Profielbeheer»). Bekende website → direct Klopt dit?. Klopt dit? → Bijna klaar (trial alleen bij `trial_months` > 0; schilders geen «gratis») → Gelukt (geen mailbelofte) → Laat zien hoe → Foto’s.
+
+**Toegang (hertest 10 dec):** Google Help-woorden per variant; help-link 44px met label per route (2911778 claim/aanmaken, 3403100 toevoegen); beheerder-uitleg; «Zie je Toevoegen niet?» + Bel mij terug; claim-variant: hulp CTA bovenaan + wachttekst onder «Nog niet binnen»; De Kwast: geen lege akkoordstap na voorwaarden, klant nodigt zelf uit als beheerder; kopieerknop toont 3 s «✓ Gekopieerd: …» met `aria-live`. Op toegang één bel-CTA (geen dubbele «Lukt het niet?» / «Bel me liever»). Telefoon uit config (`PROFIELBEHEER_PHONE`).
+
+## Mail-previews
+
+Dry-run HTML uit mirrored templates (`resources/profielbeheer/mail-templates/`, bron `jpwebcreation-scripts` branch `cursor/profielbeheer-ad68`). Output: `resources/profielbeheer/mail-previews/*.html` + `index.json`. Jamie (trial) + De Kwast (geen trial). Geen inventie van ontbrekende send-flows; intake-engine verstuurt deze klantmails niet.
 
 ## Status / volgende stap
 
-`profielbeheer:status` (CLI, lokaal/SSH) en `GET …/status.json` (HTTP + Bearer): `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step` (`intake` | `terms` | `toegang` | `fotos` | `factuur_klaarzetten` | `terugbellen`). Zonder Bearer → HTTP 401.
+`profielbeheer:status` (CLI) en `GET …/status.json` (HTTP + Bearer): `entry`, `accepted_via`, `profile_presence`, `trial_months`, `first_invoice_at`, `next_step`. Zonder Bearer → HTTP 401.
 
-## Google-docs (geraadpleegd 2026-12-10)
+## Google-docs (geraadpleegd 10 dec 2026)
 
+- Aanmaken / claimen: support.google.com/business/answer/2911778
 - Beheerder / Mensen en toegang: support.google.com/business/answer/3403100
-- Eigendom / claim / Geverifieerd worden: support.google.com/business/answer/4566671
 - Videoverificatie: support.google.com/business/answer/14271705
 
-Default bij bestaand profiel: `request_access` (ik vraag toegang; klant keurt Goedkeuren in Google-mail). Handmatige Beheerder-stappen als fallback.
+Default bij bestaand profiel: `request_access` (ik vraag toegang; klant keurt Goedkeuren). Handmatige Beheerder-stappen als fallback.

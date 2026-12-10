@@ -1,0 +1,83 @@
+{
+  "nr": "09",
+  "slug": "09-bibalie-zandvoort",
+  "naam": {
+    "waarde": "Bibalie Schilder & Verbouw Projecten",
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET)"
+  },
+  "plaats": {
+    "waarde": "Zandvoort",
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET) veld address_info.city / afgeleid in sitecheck"
+  },
+  "adres": {
+    "waarde": "Oranjestraat 5, 2042 GR Zandvoort",
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET)"
+  },
+  "telefoon": {
+    "in_profiel": true,
+    "nummer": "+31235734122",
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET) veld phone; bevestigd in raw/mbi/09-14307096244193681935.json items[0]; DataForSEO business_data/google/my_business_info/live, keyword cid:14307096244193681935, locatie 2528 nl, 2026-11-29 18:08 CET"
+  },
+  "website": {
+    "url": null,
+    "https_bereikbaar": null,
+    "status": null,
+    "final_url": null,
+    "fout": null,
+    "heeft_formulier": null,
+    "sitetitel": null,
+    "bron_profiel": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET) veld url",
+    "bron_https": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET) (geen url in profiel, daarom geen https-check)"
+  },
+  "geclaimd": {
+    "waarde": true,
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET); raw/mbi/09-14307096244193681935.json items[0]; DataForSEO business_data/google/my_business_info/live, keyword cid:14307096244193681935, locatie 2528 nl, 2026-11-29 18:08 CET veld is_claimed"
+  },
+  "rating": {
+    "waarde": null,
+    "bron": "factsheet-09-trim"
+  },
+  "reviews": {
+    "waarde": 0,
+    "bron": "factsheet-09-trim"
+  },
+  "fotos": {
+    "waarde": 0,
+    "bron": "factsheet-09-trim"
+  },
+  "hoofdcategorie": {
+    "waarde": "Schilder",
+    "bron": "factsheet-09-trim"
+  },
+  "extra_categorieen": {
+    "waarde": [],
+    "bron": "factsheet-09-trim"
+  },
+  "openingstijden_aanwezig": {
+    "waarde": false,
+    "bron": "factsheet-09-trim",
+    "rooster": null
+  },
+  "beschrijving_aanwezig": {
+    "waarde": false,
+    "bron": "factsheet-09-trim",
+    "tekst": null
+  },
+  "maps": {
+    "cid": "14307096244193681935",
+    "place_id": "ChIJP5twDhLsxUcRD2J9WjsEjcY",
+    "url": "https://www.google.com/maps?cid=14307096244193681935",
+    "latitude": 52.371362,
+    "longitude": 4.530136,
+    "bron": "raw/maps-schilder-zandvoort.json items[cid=14307096244193681935]; DataForSEO serp/google/maps/live/advanced, 2026-11-29 17:29 CET; samengevat in raw/schilders-20-sitecheck.json (2026-11-29 17:32 CET) velden cid, place_id, latitude, longitude"
+  },
+  "volledigheid": {
+    "ontbrekend": [
+      "website",
+      "openingstijden",
+      "beschrijving"
+    ],
+    "bron": "afgeleid"
+  },
+  "landingspagina_pad_voorstel": "/voor/09-bibalie-zandvoort/"
+}

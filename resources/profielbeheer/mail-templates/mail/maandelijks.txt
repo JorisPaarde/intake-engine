@@ -1,0 +1,20 @@
+---
+id: maandelijks
+subject: Dit deed je Google-profiel in {{maand}}
+button_label: {{cta_label}}
+button_url: {{cta_url}}
+---
+Hoi {{voornaam}},
+
+Je profiel in {{maand}}
+
+{{#if keer_gevonden}}{{keer_gevonden}} keer gevonden
+{{/if}}{{#if keer_gebeld}}{{keer_gebeld}} keer gebeld
+{{/if}}{{#if nieuwe_reviews}}{{nieuwe_reviews}} nieuwe reviews
+{{/if}}
+[{{button_label}}]({{cta_url}})
+
+Je reviewlink om naar klanten te sturen: {{review_link}}
+Opzeggen? [Zeg hier op]({{opzeg_url}}). Dat kan per maand.
+
+Groet,

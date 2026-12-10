@@ -1,0 +1,17 @@
+---
+id: toegang-dag2-invitation
+subject: Nog één ding: geef me toegang tot je Google-profiel
+button_label: Laat zien hoe
+button_url: {{uitleg_url}}
+---
+Hoi {{voornaam}},
+
+Gisteren stuurde ik je een mail over toegang. Hier is hij nog een keer.
+
+Nodig info@jpwebcreation.nl uit als beheerder, of open de stappen:
+
+[{{button_label}}]({{uitleg_url}})
+
+Liever dat ik je bel? Tik hier: {{terugbel_url}}
+
+Groet,
