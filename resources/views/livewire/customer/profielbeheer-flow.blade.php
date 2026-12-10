@@ -306,7 +306,7 @@
             @if (! empty($instructions['verification_video']))
                 <div class="mt-4 rounded-xl bg-[#f7f8f6] p-4" data-testid="verification-video">
                     <h2 class="text-base font-semibold">{{ $instructions['verification_video']['title'] }}</h2>
-                    <ol class="mt-3 list-decimal space-y-2 pl-5 text-base text-[#18201d]">
+                    <ol class="mt-3 list-[lower-alpha] space-y-2 pl-5 text-base text-[#18201d]" data-testid="verification-video-steps">
                         @foreach ($instructions['verification_video']['steps'] as $step)
                             <li class="min-h-11 leading-snug">{{ $step }}</li>
                         @endforeach

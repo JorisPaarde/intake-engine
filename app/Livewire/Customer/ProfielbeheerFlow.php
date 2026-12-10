@@ -431,6 +431,13 @@ final class ProfielbeheerFlow extends Component
         $this->copyFlash = (string) config('profielbeheer.manager_email');
     }
 
+    public function updatedAgencyCreateConsent(bool $value): void
+    {
+        if ($value) {
+            $this->resetErrorBag('agencyCreateConsent');
+        }
+    }
+
     public function confirmAgencyCreate(): void
     {
         $this->recordCustomerTick();

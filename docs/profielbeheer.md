@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.14 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.15 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-183 (UX round 8/8b/8c: geen_profiel toestemmingsvinkje + verificatievideo; Beheerder-only). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-183 (UX round 8/9: geen_profiel toestemmingsvinkje + verificatievideo; Beheerder-only; layout zonder dubbele Alpine). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -58,7 +58,7 @@ Klant nodigt `info@jpwebcreation.nl` uit als **Beheerder** (Mensen en toegang �
 
 ## UX-schermen
 
-Kop: «Je Google-profiel». Klopt dit? (Klopt|Aanpassen naast elkaar, Overslaan eronder) → Bijna klaar → Gelukt → Laat zien hoe (niet bij onbekend) → Foto’s. Geen help bovenaan. Toegangsmails HTML: «Bel mij terug» als tikbare link (≥44 px); plain text houdt de URL op een eigen regel.
+Kop: «Je Google-profiel». Klopt dit? (Klopt|Aanpassen naast elkaar, Overslaan eronder) → Bijna klaar → Gelukt → Laat zien hoe (niet bij onbekend) → Foto’s. Geen help bovenaan. Layout: `customer.js` (geen `Alpine.start`; Livewire 3 is de enige Alpine). Toegangsmails HTML: «Bel mij terug» als tikbare link (≥44 px); plain text houdt de URL op een eigen regel. Verificatievideo-stappen op scherm/mail als a–d.
 
 ## Mail-previews (o.a.)
 

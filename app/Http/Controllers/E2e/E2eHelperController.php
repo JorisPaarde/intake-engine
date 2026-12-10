@@ -8,6 +8,7 @@ use App\Domains\AI\Support\E2eAiScenario;
 use App\Domains\Intake\Actions\PrepareEmbedStagingTest;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Support\E2eEmbedAddressStub;
+use App\Domains\Profielbeheer\Actions\AcceptProfielbeheerAgreement;
 use App\Domains\Profielbeheer\Actions\CreateProfielbeheerPilotCase;
 use App\Domains\Profielbeheer\Actions\ImportFactSheet;
 use App\Models\User;
@@ -106,6 +107,7 @@ final class E2eHelperController
     public function prepareProfielbeheer(
         CreateProfielbeheerPilotCase $createPilot,
         ImportFactSheet $import,
+        AcceptProfielbeheerAgreement $acceptAgreement,
     ): JsonResponse {
         $this->guard();
 
@@ -131,6 +133,25 @@ final class E2eHelperController
             $jamieCase = $jamie['case'];
             $mcCase = $mc['case'];
 
+            // Round 9: verse load ?stap=toegang — geen_profiel consent + heeft_profiel hulp.
+            $consentCase = $createPilot->handle('de-kwast', $user, 0)['case'];
+            $consentCase = $acceptAgreement->handle($consentCase);
+            $consentCase->agency_create_consent_at = null;
+            $consentCase->agency_create_consent_text = null;
+            $consentCase->save();
+            $consentCase = $consentCase->fresh() ?? $consentCase;
+
+            $heeftAccess = $createPilot->handle('jamie', $user, 2)['case'];
+            $heeftAccess->access_status = null;
+            $fields = is_array($heeftAccess->confirmed_fields) ? $heeftAccess->confirmed_fields : [];
+            unset($fields['_manager_confirmed']);
+            $heeftAccess->confirmed_fields = $fields;
+            $heeftAccess->save();
+            $heeftAccess = $acceptAgreement->handle($heeftAccess->fresh() ?? $heeftAccess);
+            $heeftAccess->access_status = null;
+            $heeftAccess->save();
+            $heeftAccess = $heeftAccess->fresh() ?? $heeftAccess;
+
             return response()->json([
                 'ok' => true,
                 'jamie' => [
@@ -145,6 +166,16 @@ final class E2eHelperController
                     'entry' => 'brief',
                     'trial_months' => $mcCase->trialMonths(),
                     'accepted_via' => $mcCase->accepted_via?->value,
+                ],
+                'geen_profiel_consent' => [
+                    'code' => $consentCase->code,
+                    'url' => $consentCase->accessStepUrl(),
+                    'profile_presence' => $consentCase->profile_presence->value,
+                ],
+                'heeft_profiel_access' => [
+                    'code' => $heeftAccess->code,
+                    'url' => $heeftAccess->accessStepUrl(),
+                    'profile_presence' => $heeftAccess->profile_presence->value,
                 ],
             ]);
         } catch (\Throwable $e) {

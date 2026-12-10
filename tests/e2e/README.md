@@ -72,6 +72,8 @@ php artisan queue:work --queue=ai-photo,default --sleep=1 --tries=2
 | `specs/24-bl166-klant-hertest.spec.ts` | Bedankt/pand/huur/teksten screenshots 390+1440 (BL-166) |
 | `specs/25-bl169-ux-review-embed-landlord-differs.spec.ts` | UX-review punten 7–9: embed-test/AVG, verhuurder, differs-link + Opgeslagen (BL-169; screenshots `ux169-*`) |
 | `specs/27-bl172-simple-flow.spec.ts` | Eenvoudige klantopname airco v35: aanvraag → kamerfoto + gevelkant → buitenunit → meterkast → wensen → controlepagina + correctie → bedankt op 390 px (BL-172/174; screenshots `bl172-*`, `bl174-review-390`). Overige specs draaien op v33 via `INTAKE_SEED_LATEST_AIRCO_TEMPLATE_VERSION=33` |
+| `specs/28-profielbeheer-mail-brief.spec.ts` | Profielbeheer Jamie mail + MC brief |
+| `specs/29-profielbeheer-access-stap.spec.ts` | Verse load `?stap=toegang`: geen_profiel consent-klik + heeft_profiel «Lukt het niet?»; geen Alpine-dubbel (round 9) |
 
 ## Helpers
 
