@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands\Profielbeheer;
 
 use App\Domains\Profielbeheer\Actions\CreateProfielbeheerPilotCase;
+use App\Models\User;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 use Throwable;
@@ -13,7 +14,8 @@ final class CreatePilotCommand extends Command
 {
     protected $signature = 'profielbeheer:create-pilot
                             {persona=jamie : jamie|de-kwast}
-                            {--trial= : Aantal gratis maanden (0 = geen proef; overschrijft persona)}';
+                            {--trial= : Aantal gratis maanden (0 = geen proef; overschrijft persona)}
+                            {--as= : E-mail van de installateur/creator (overschrijft PROFIELBEHEER_PILOT_CREATOR_EMAIL)}';
 
     protected $description = 'Maakt een persoonlijke Profielbeheer-link (geen mail).';
 
@@ -30,8 +32,19 @@ final class CreatePilotCommand extends Command
             $trialMonths = (int) $trialOption;
         }
 
+        $creator = null;
+        $as = trim((string) $this->option('as'));
+        if ($as !== '') {
+            $creator = User::query()->where('email', $as)->first();
+            if ($creator === null) {
+                $this->error("Geen user met e-mail [{$as}].");
+
+                return self::FAILURE;
+            }
+        }
+
         try {
-            $result = $create->handle((string) $this->argument('persona'), null, $trialMonths);
+            $result = $create->handle((string) $this->argument('persona'), $creator, $trialMonths);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
 

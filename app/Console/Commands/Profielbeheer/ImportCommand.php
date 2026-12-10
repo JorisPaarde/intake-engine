@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands\Profielbeheer;
 
 use App\Domains\Profielbeheer\Actions\ImportFactSheet;
+use App\Models\User;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 use Throwable;
@@ -18,7 +19,8 @@ final class ImportCommand extends Command
                             {--aanvraag-telefoon=}
                             {--aanvraag-keuze= : kennismaken|profiel-eerst|terugbellen}
                             {--aanvraag-at=}
-                            {--trial=}';
+                            {--trial=}
+                            {--as= : E-mail van de installateur/creator}';
 
     protected $description = 'Importeert een schilders-feitenblad in de Profielbeheer-keten (idempotent).';
 
@@ -49,6 +51,17 @@ final class ImportCommand extends Command
             $trialMonths = (int) $trial;
         }
 
+        $creator = null;
+        $as = trim((string) $this->option('as'));
+        if ($as !== '') {
+            $creator = User::query()->where('email', $as)->first();
+            if ($creator === null) {
+                $this->error("Geen user met e-mail [{$as}].");
+
+                return self::FAILURE;
+            }
+        }
+
         try {
             $result = $import->handle($decoded, [
                 'entry' => (string) $this->option('entry'),
@@ -57,7 +70,7 @@ final class ImportCommand extends Command
                 'aanvraag_keuze' => $this->option('aanvraag-keuze'),
                 'aanvraag_at' => $this->option('aanvraag-at'),
                 'trial_months' => $trialMonths,
-            ]);
+            ], $creator);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
 
