@@ -1,6 +1,6 @@
 # Databaseschema — Digitale Opname
 
-> **Documentversie:** 3.25 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 3.26 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: dit document beschrijft het **geïmplementeerde schema**, inclusief de uitbreidende dossiermigratie van BL-030 en BL-035 t/m BL-042 en de zelfstandige publieke interesse-inzendingen van BL-043. Bestaande antwoord-, bron-, upload-, review- en routetabellen blijven bewust bestaan naast de nieuwe dossierobjecten.
 ## Ontwerpprincipes
@@ -115,7 +115,7 @@ Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (
 | `profile_presence` | string(32) | `heeft_profiel` / `niet_geclaimd` / `geen_profiel` |
 | `is_claimed` | bool nullable | Uit feitenblad `geclaimd.waarde` |
 | `verification_status` | string(32) | |
-| `access_route` | string(64) nullable | Default `request_access` |
+| `access_route` | string(64) nullable | Default `invite_manager` (config; legacy `request_access` blijft) |
 | `trial_months` | tinyint nullable | Jamie 2, brief/schilders 0 |
 | `accepted_at` | timestamp nullable | |
 | `accepted_via` | string(32) nullable | `formulier` \| `aanvraag` |
