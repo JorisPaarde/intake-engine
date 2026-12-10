@@ -69,7 +69,8 @@ test('onbekend done has no Laat zien hoe and uses waiting copy', function () {
     Livewire::test(ProfielbeheerFlow::class, ['code' => $case->code])
         ->assertSet('screen', 'done')
         ->assertSee('Gelukt, bedankt', false)
-        ->assertSee('Ik heb je gegevens. Ik zoek uit hoe jouw Google-profiel er voor staat en bel je daarover. Je hoeft nu niets te doen.', false)
+        ->assertSee('Ik zoek uit hoe jouw Google-profiel ervoor staat en bel je daarover. Je hoeft nu niets te doen.', false)
+        ->assertDontSee('Ik heb je gegevens.', false)
         ->assertDontSee('Laat zien hoe', false)
         ->assertDontSeeHtml('data-testid="goto-access"');
 });
