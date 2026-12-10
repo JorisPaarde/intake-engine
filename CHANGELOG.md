@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer UX round 9:** Playwright E2E `29-profielbeheer-access-stap` (verse load `?stap=toegang`, geen Alpine-dubbel).
 - **Staging Profielbeheer pilot `de_kwast_klaar`:** persona `de-kwast-klaar` (geen_profiel + consent + profile-created, geen mail); workflow schrijft key `de_kwast_klaar` met `?stap=toegang` voor het videoscherm.
 - **Profielbeheer UX round 8 (BL-183):** geen_profiel verplicht toestemmingsvinkje (`agency_create_consent_at`/`agency_create_consent_text`); verificatievideo-uitleg op scherm + profile-created-mail; Pest UxRound8.
 - **Profielbeheer UX round 7 (BL-182):** klant nodigt Joris uit als Beheerder (niet eigenaar); geen_profiel → klant wordt eigenaar, Joris blijft beheerder; Dagbord «… en eigendom overdragen aan de klant»; Pest UxRound7.
@@ -25,6 +26,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Profielbeheer UX round 9:** layout laadt `customer.js` i.p.v. `app.js` (geen tweede Alpine naast Livewire); verse `?stap=toegang` knoppen werken weer; consent-fout verdwijnt bij vinkje; videostappen a–d (scherm + mail).
 - **Profielbeheer UX round 5 (BL-180):** hulpbalk in beeld; Bel me terug als hoofdknop; wachttekst «Nog niet binnen» / Doe eerst de stappen; geen_profiel zonder «Gelukt als…»; plain-text toegangsmails URL op eigen regel; maandelijkse HTML «Opzeggen» als linktekst.
 - **Profielbeheer UX round 4 (BL-179):** help niet meer bovenaan; Places-fail → onbekend i.p.v. stille geen_profiel; «Dit profiel is nog niet van mij» → claim-route; geen_profiel idle-scherm (Joris maakt profiel); MC/Bibalie knop «Ja, start mijn abonnement»; «je gegevens»; MC claim-stappen; Bibalie intro; plain URL’s; «1 nieuwe review».
 - **Profielbeheer UX round 3 (BL-178):** geen «geen website»-scherm; Klopt dit? lege blokken/Overslaan + groene bevestiging; Bijna klaar CTA «Ja, start mijn abonnement» (trial behoudt gratis-CTA); access default `invite_manager` zonder Goedkeuren (`.env.example` align); mail CTA 44px + «Groet, Joris»; plain URLs `/p/{code}`; Kwast aanbod noemt Google-bedrijfsprofiel. Pest AccessUx/MailPreview/TrialMonths/FactSheet.

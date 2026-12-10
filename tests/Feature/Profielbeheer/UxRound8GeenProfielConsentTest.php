@@ -36,7 +36,9 @@ test('geen_profiel without consent shows checkbox and blocks confirm', function 
         ->call('confirmAgencyCreate')
         ->assertHasErrors(['agencyCreateConsent' => AgencyCreateConsent::ERROR])
         ->assertSee(AgencyCreateConsent::ERROR)
-        ->assertDispatched('focus-agency-create-consent');
+        ->assertDispatched('focus-agency-create-consent')
+        ->set('agencyCreateConsent', true)
+        ->assertHasNoErrors('agencyCreateConsent');
 
     $case->refresh();
     expect($case->agency_create_consent_at)->toBeNull()
@@ -149,6 +151,7 @@ test('profile-created access and mail include verification video steps', functio
         ->assertSee('Maak de verificatievideo.')
         ->assertSee('Ik blijf beheerder, zodat ik het bij kan houden.')
         ->assertSee('Zo maak je de verificatievideo')
+        ->assertSeeHtml('list-[lower-alpha]')
         ->assertSee('Nu laten verifiëren')
         ->assertSee('straatnaambord')
         ->assertSee('Minstens 30 seconden')
@@ -172,6 +175,11 @@ test('profile-created access and mail include verification video steps', functio
         ->and($rendered['plain'])->toContain('Je doet twee dingen:')
         ->and($rendered['plain'])->toContain('Tik in de mail van Google op Accepteren.')
         ->and($rendered['plain'])->toContain('Zo maak je de verificatievideo')
+        ->and($rendered['plain'])->toContain('a) Open je bedrijfsprofiel')
+        ->and($rendered['plain'])->toContain('b) Minstens 30 seconden')
+        ->and($rendered['plain'])->toContain('c) Laat drie dingen zien')
+        ->and($rendered['plain'])->toContain('d) Geen gezichten')
+        ->and($rendered['plain'])->not->toContain('1. Open je bedrijfsprofiel')
         ->and($rendered['plain'])->toContain('Nu laten verifiëren')
         ->and($rendered['plain'])->toContain('straatnaambord')
         ->and($rendered['plain'])->toContain('Klaar met de video? Dan hoef je niets meer te doen. Google kijkt je video na. Ik houd het voor je in de gaten en laat het je weten.')
@@ -179,6 +187,7 @@ test('profile-created access and mail include verification video steps', functio
         ->and(substr_count($rendered['plain'], 'uitnodiging van Google om eigenaar te worden'))->toBe(1)
         ->and($rendered['plain'])->toContain("https://support.google.com/business/answer/14271705\n")
         ->and($rendered['html'])->toContain('>Uitleg van Google</a>')
+        ->and($rendered['html'])->toContain('a) Open je bedrijfsprofiel')
         ->and($rendered['html'])->not->toMatch('/>(https?:\/\/support\.google\.com[^<]*)</');
 });
 
