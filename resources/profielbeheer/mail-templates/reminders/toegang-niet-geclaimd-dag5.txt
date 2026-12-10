@@ -12,7 +12,8 @@ Claim eerst je profiel, daarna nodig je mij uit als beheerder met {{info_email}}
 
 [{{button_label}}]({{uitleg_url}})
 
-Of [bel mij terug]({{terugbel_url}}).
+Of bel mij terug:
+{{terugbel_url}}
 
 Groet,
 Joris

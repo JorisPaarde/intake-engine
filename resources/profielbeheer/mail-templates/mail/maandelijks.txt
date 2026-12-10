@@ -17,8 +17,7 @@ Je profiel in {{maand}}
 Je reviewlink om naar klanten te sturen:
 {{review_link}}
 
-Opzeggen? Dat kan per maand:
-{{opzeg_url}}
+[Opzeggen]({{opzeg_url}})
 
 Groet,
 Joris

@@ -12,7 +12,10 @@ Daarna kan ik je profiel bijhouden. Google wil het profiel waarschijnlijk nog be
 
 [{{button_label}}]({{uitleg_url}})
 
-Heb je hulp nodig? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+Heb je hulp nodig? Bel mij terug:
+{{terugbel_url}}
+
+Of bel {{telefoon}}.
 
 Groet,
 Joris

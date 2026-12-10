@@ -12,7 +12,7 @@ Om je profiel bij te kunnen houden, moet ik erbij kunnen. Dat gaat zonder wachtw
 
 [{{button_label}}]({{uitleg_url}})
 
-Liever dat ik het met je doe? Bel mij terug:
+Of bel mij terug:
 {{terugbel_url}}
 
 Groet,

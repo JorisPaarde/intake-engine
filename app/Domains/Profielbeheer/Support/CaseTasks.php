@@ -15,6 +15,10 @@ final class CaseTasks
 {
     public const TYPE_CREATE_PROFILE = 'create_profile';
 
+    public const TYPE_ROUTE_UNKNOWN = 'route_unknown';
+
+    public const LABEL_ROUTE_UNKNOWN = 'route onbekend, bel de klant';
+
     /**
      * @return list<array<string, mixed>>
      */
@@ -79,6 +83,30 @@ final class CaseTasks
     public static function isProfileCreated(ProfielbeheerCase $case): bool
     {
         return self::profileCreatedAt($case) !== null;
+    }
+
+    /**
+     * «Weet ik niet» on route or claim: Joris belled the customer to pick the route.
+     */
+    public static function ensureRouteUnknownTask(ProfielbeheerCase $case): ProfielbeheerCase
+    {
+        if (self::hasOpen($case, self::TYPE_ROUTE_UNKNOWN)) {
+            return $case;
+        }
+
+        $tasks = self::all($case);
+        $tasks[] = [
+            'type' => self::TYPE_ROUTE_UNKNOWN,
+            'label' => self::LABEL_ROUTE_UNKNOWN,
+            'open' => true,
+            'created_at' => now()->toIso8601String(),
+            'completed_at' => null,
+            'data' => [],
+        ];
+        $case->tasks = $tasks;
+        $case->save();
+
+        return $case->fresh() ?? $case;
     }
 
     /**

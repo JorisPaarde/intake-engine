@@ -2,16 +2,30 @@
     class="space-y-5"
     data-testid="profielbeheer-flow"
     data-screen="{{ $screen }}"
-    @if ($screen === 'access')
-        wire:poll.5s="$refresh"
-    @endif
+    data-help-open="{{ $helpOpen ? '1' : '0' }}"
+    data-help-stuck-ms="{{ (int) $helpStuckMs }}"
+    @class([
+        'pb-48' => $helpOpen,
+    ])
 >
     @php
         $btnPrimary = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-base font-semibold text-[var(--tenant-on-primary)] disabled:cursor-not-allowed disabled:opacity-40';
-        $btnOutline = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
+        $btnOutline = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#18201d] bg-white px-4 text-sm font-semibold text-[#18201d]';
         $btnYes = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--tenant-primary)] px-4 text-sm font-semibold text-[var(--tenant-on-primary)]';
         $link = 'inline-flex min-h-11 items-center text-sm font-medium text-[var(--tenant-primary)] underline decoration-[var(--tenant-primary)]/40 underline-offset-2';
     @endphp
+
+    @if ($routeSwitchStatus !== '')
+        <p
+            class="flex min-h-11 items-center gap-2 rounded-xl border border-[#cfe8da] bg-[#eef8f2] px-3 text-sm font-medium text-[#1f6b4a]"
+            role="status"
+            aria-live="polite"
+            data-testid="route-switch-status"
+        >
+            <span aria-hidden="true">✓</span>
+            <span>{{ $routeSwitchStatus }}</span>
+        </p>
+    @endif
 
     @if ($screen === 'website')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-website">
@@ -28,11 +42,13 @@
     @if ($screen === 'profile_question')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-profile-question">
             <h1 class="text-xl font-bold tracking-tight">Heb je al een Google-bedrijfsprofiel?</h1>
-            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">Ik kon dat niet zeker zien. Kies wat klopt.</p>
+            <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="profile-question-help">
+                Dat is het kaartje met je bedrijf, je adres en je telefoonnummer dat je ziet als je je bedrijfsnaam opzoekt in Google of Google Maps.
+            </p>
             <div class="mt-4 space-y-3">
                 <button type="button" wire:click="answerHasProfile" class="{{ $btnPrimary }}" data-testid="profile-yes">Ja</button>
-                <button type="button" wire:click="answerNoProfile" class="{{ $btnOutline }} w-full" data-testid="profile-no">Nee</button>
-                <button type="button" wire:click="answerUnknownProfile" class="{{ $btnOutline }} w-full" data-testid="profile-unknown">Weet ik niet</button>
+                <button type="button" wire:click="answerNoProfile" class="{{ $btnOutline }}" data-testid="profile-no">Nee</button>
+                <button type="button" wire:click="answerUnknownProfile" class="{{ $btnOutline }}" data-testid="profile-unknown">Weet ik niet</button>
             </div>
             @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
@@ -41,10 +57,13 @@
     @if ($screen === 'claim_question')
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-claim-question">
             <h1 class="text-xl font-bold tracking-tight">Beheer jij dit profiel al zelf?</h1>
-            <p class="mt-3 text-sm leading-relaxed text-[#414b45]">Dan weet ik of je het eerst moet claimen.</p>
+            <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="claim-question-help">
+                Beheren betekent: jij kunt inloggen en de gegevens van je bedrijf aanpassen.
+            </p>
             <div class="mt-4 space-y-3">
                 <button type="button" wire:click="answerClaimedYes" class="{{ $btnPrimary }}" data-testid="claimed-yes">Ja, ik beheer het</button>
-                <button type="button" wire:click="answerClaimedNo" class="{{ $btnOutline }} w-full" data-testid="claimed-no">Nee, nog niet van mij</button>
+                <button type="button" wire:click="answerClaimedNo" class="{{ $btnOutline }}" data-testid="claimed-no">Nee, nog niet van mij</button>
+                <button type="button" wire:click="answerUnknownClaim" class="{{ $btnOutline }}" data-testid="claimed-unknown">Weet ik niet</button>
             </div>
             @include('livewire.customer.partials.profielbeheer-calm-help')
         </section>
@@ -53,6 +72,9 @@
     @if ($screen === 'review')
         <section data-testid="screen-review">
             <h1 class="text-xl font-bold tracking-tight">Klopt dit?</h1>
+            @if ($routeUnknownNote !== '')
+                <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="route-unknown-note">{{ $routeUnknownNote }}</p>
+            @endif
             <p class="mt-3 text-sm text-[#5e6862]">Dit heb ik gevonden. Tik per blok op Klopt, Aanpassen of Overslaan.</p>
 
             @error('blocks')
@@ -393,4 +415,67 @@
     <p class="pt-2 text-center text-sm" data-testid="call-footer">
         <a href="tel:{{ $phoneTel }}" class="{{ $link }}" data-testid="footer-phone">{{ $phone }}</a>
     </p>
+
+    @include('livewire.customer.partials.profielbeheer-help-bar')
 </div>
+
+@script
+<script>
+    let helpTimer = null;
+
+    const startHelpTimer = () => {
+        clearTimeout(helpTimer);
+        const ms = Number($wire.helpStuckMs || 90000);
+        helpTimer = setTimeout(() => {
+            $wire.openHelpFromTimer();
+        }, ms);
+    };
+
+    // Timer reset only (no Livewire call) so wire:click is never cancelled.
+    // «Gezien»/tick goes through Livewire actions (toggleHelp, answers, …).
+    const onCustomerTick = () => {
+        startHelpTimer();
+    };
+
+    startHelpTimer();
+    document.addEventListener('pointerdown', onCustomerTick);
+    document.addEventListener('keydown', onCustomerTick);
+
+    $wire.$watch('helpOpen', (open) => {
+        if (open) {
+            queueMicrotask(() => {
+                const panel = document.querySelector('[data-testid=help-panel]');
+                if (panel) {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+    });
+
+    $wire.$watch('helpStuckMs', () => {
+        startHelpTimer();
+    });
+
+    $wire.$watch('screen', () => {
+        startHelpTimer();
+    });
+
+    // Soft poll on access without cancelling wire:click (Livewire poll can drop concurrent actions).
+    let accessPoll = null;
+    const syncAccessPoll = () => {
+        if (accessPoll) {
+            clearInterval(accessPoll);
+            accessPoll = null;
+        }
+        if ($wire.screen === 'access') {
+            accessPoll = setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    $wire.$refresh();
+                }
+            }, 15000);
+        }
+    };
+    syncAccessPoll();
+    $wire.$watch('screen', () => syncAccessPoll());
+</script>
+@endscript

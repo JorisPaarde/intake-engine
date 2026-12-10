@@ -138,7 +138,8 @@ test('maandmail review enkelvoud en opzeg-url zonder punt', function () {
     expect($one['body'])->toContain('1 nieuwe review')
         ->and($one['body'])->not->toContain('1 nieuwe reviews')
         ->and($two['body'])->toContain('2 nieuwe reviews')
-        ->and($one['plain'])->toContain("Opzeggen? Dat kan per maand:\nhttps://example.test/p/x#opzeggen")
+        ->and($one['plain'])->toContain("Opzeggen:\nhttps://example.test/p/x#opzeggen")
+        ->and($one['html'])->toContain('>Opzeggen</a>')
         ->and($one['plain'])->not->toContain('#opzeggen.')
         ->and($one['html'])->toContain('min-height:44px');
 });

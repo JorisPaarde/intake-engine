@@ -10,7 +10,10 @@ Je Google-profiel staat klaar. Heb je de uitnodiging van Google al geaccepteerd?
 
 [{{button_label}}]({{uitleg_url}})
 
-Liever dat ik het met je doe? [Bel mij terug]({{terugbel_url}}) of bel {{telefoon}}.
+Liever dat ik het met je doe? Bel mij terug:
+{{terugbel_url}}
+
+Of bel {{telefoon}}.
 
 Groet,
 Joris

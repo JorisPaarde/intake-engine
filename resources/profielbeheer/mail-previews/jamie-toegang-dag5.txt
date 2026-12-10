@@ -12,7 +12,7 @@ Laat zien hoe:
 https://staging.intake-engine.nl/p/VOORBEELD-JAMIE?stap=toegang
 
 Of bel mij terug:
-https://staging.intake-engine.nl/p/VOORBEELD-JAMIE#terugbellen.
+https://staging.intake-engine.nl/p/VOORBEELD-JAMIE#terugbellen
 
 Groet,
 Joris
