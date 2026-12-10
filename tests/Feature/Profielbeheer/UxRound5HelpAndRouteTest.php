@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Services\AccessInstructionBuilder;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
 use App\Domains\Profielbeheer\Support\CaseTasks;
 use App\Domains\Profielbeheer\Support\HelpPanel;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
@@ -210,14 +211,26 @@ test('waiting copy for heeft_profiel and niet_geclaimd; geen_profiel keeps idle 
     $niet = app(AccessInstructionBuilder::class)->forCase(
         ProfielbeheerCase::factory()->create(['profile_presence' => ProfilePresence::NietGeclaimd])
     );
+    $geenNeedsConsent = app(AccessInstructionBuilder::class)->forCase(
+        ProfielbeheerCase::factory()->create([
+            'profile_presence' => ProfilePresence::GeenProfiel,
+            'agency_create_consent_at' => null,
+        ])
+    );
     $geen = app(AccessInstructionBuilder::class)->forCase(
-        ProfielbeheerCase::factory()->create(['profile_presence' => ProfilePresence::GeenProfiel])
+        ProfielbeheerCase::factory()->create([
+            'profile_presence' => ProfilePresence::GeenProfiel,
+            'agency_create_consent_at' => now(),
+            'agency_create_consent_text' => AgencyCreateConsent::TEXT,
+        ])
     );
 
     $waiting = 'Doe eerst de stappen hierboven. Daarna kan Google er even over doen. Ik zie het zodra het binnen is en laat het je weten.';
 
     expect($heeft['waiting_message'])->toBe($waiting)
         ->and($niet['waiting_message'])->toBe($waiting)
+        ->and($geenNeedsConsent['waiting_message'])->toBeNull()
+        ->and($geenNeedsConsent['show_create_consent'])->toBeTrue()
         ->and($geen['waiting_message'])->toBe('Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.')
         ->and($geen['success'])->toBe('');
 });

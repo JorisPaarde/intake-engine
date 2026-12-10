@@ -110,11 +110,14 @@ final class CaseTasks
     }
 
     /**
-     * Create the create_profile task once after agreement (geen_profiel only).
+     * Create the create_profile task once after agency-create consent (geen_profiel only).
      */
     public static function ensureCreateProfileTask(ProfielbeheerCase $case): ProfielbeheerCase
     {
         if ($case->profile_presence !== ProfilePresence::GeenProfiel) {
+            return $case;
+        }
+        if ($case->agency_create_consent_at === null) {
             return $case;
         }
         if ($case->accepted_at === null && $case->terms_confirmed_at === null) {
@@ -147,6 +150,9 @@ final class CaseTasks
             'services' => is_string($fields['services'] ?? null)
                 ? $fields['services']
                 : (is_string($prefill['services'] ?? null) ? $prefill['services'] : null),
+            'agency_create_consent_at' => $case->agency_create_consent_at?->toIso8601String(),
+            'agency_create_consent_text' => $case->agency_create_consent_text,
+            'agency_create_consent_version' => AgencyCreateConsent::VERSION,
         ];
 
         $tasks = self::all($case);
@@ -219,6 +225,11 @@ final class CaseTasks
             'created_at' => $task['created_at'] ?? null,
             'completed_at' => $task['completed_at'] ?? null,
             'data' => is_array($task['data'] ?? null) ? $task['data'] : [],
+            'agency_create_consent_at' => $case->agency_create_consent_at?->toIso8601String(),
+            'agency_create_consent_text' => $case->agency_create_consent_text,
+            'agency_create_consent_version' => $case->agency_create_consent_at !== null
+                ? AgencyCreateConsent::VERSION
+                : null,
             'customer_url' => $case->customerUrl(),
             'status_json_url' => $case->statusJsonUrl(),
         ];

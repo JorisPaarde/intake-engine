@@ -6,6 +6,7 @@ use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Services\AccessInstructionBuilder;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
 use App\Livewire\Customer\ProfielbeheerFlow;
 use Livewire\Livewire;
@@ -60,6 +61,10 @@ test('niet-geclaimd toont claimstappen; geen_profiel is idle zonder top-callback
         'profile_presence' => $presence,
         'access_route' => $route,
         'terms_confirmed_at' => now(),
+        'agency_create_consent_at' => $presence === ProfilePresence::GeenProfiel ? now() : null,
+        'agency_create_consent_text' => $presence === ProfilePresence::GeenProfiel
+            ? AgencyCreateConsent::TEXT
+            : null,
         'confirmed_fields' => ['_agency_create_ok' => true],
     ]);
 
@@ -72,7 +77,8 @@ test('niet-geclaimd toont claimstappen; geen_profiel is idle zonder top-callback
         expect(implode(' ', $copy['primary']['steps']))->toContain('Uitnodigen');
     } else {
         expect($copy['customer_idle'])->toBeTrue()
-            ->and($copy['intro'])->toContain('Ik maak je Google-profiel voor je aan');
+            ->and($copy['intro'])->toContain('Ik maak je Google-profiel voor je aan')
+            ->and($copy['show_create_consent'])->toBeFalse();
     }
 })->with([
     [ProfilePresence::NietGeclaimd, 'claim_then_manager'],

@@ -7,6 +7,7 @@ namespace App\Domains\Profielbeheer\Services;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Enums\VerificationStatus;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Support\AgencyCreateConsent;
 use App\Domains\Profielbeheer\Support\CaseTasks;
 
 /**
@@ -17,6 +18,7 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
  *
  * @phpstan-type InstructionBlock array{title: string, body: string, steps: list<string>}
  * @phpstan-type ScreenshotAsset array{key: string, label: string, asset_url: string|null}
+ * @phpstan-type VerificationVideo array{title: string, steps: list<string>, help_url: string, help_label: string}
  * @phpstan-type Instructions array{
  *   presence: string,
  *   route: string,
@@ -30,6 +32,7 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
  *   fallback: InstructionBlock|null,
  *   success: string,
  *   verification_note: string|null,
+ *   verification_video: VerificationVideo|null,
  *   screenshots: list<ScreenshotAsset>,
  *   manager_email: string,
  *   help_url: string,
@@ -37,7 +40,8 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
  *   toevoegen_help_url: string|null,
  *   toevoegen_help_label: string|null,
  *   show_create_consent: bool,
- *   create_consent_label: string|null
+ *   create_consent_label: string|null,
+ *   create_consent_text: string|null
  * }
  */
 final class AccessInstructionBuilder
@@ -45,6 +49,8 @@ final class AccessInstructionBuilder
     private const HELP_CLAIM_OR_CREATE = 'https://support.google.com/business/answer/2911778?hl=nl';
 
     private const HELP_ADD_MANAGER = 'https://support.google.com/business/answer/3403100?hl=nl';
+
+    private const HELP_VERIFICATION_VIDEO = 'https://support.google.com/business/answer/14271705';
 
     /**
      * @return Instructions
@@ -95,6 +101,8 @@ final class AccessInstructionBuilder
             'toevoegen_help_label' => null,
             'show_create_consent' => false,
             'create_consent_label' => null,
+            'create_consent_text' => null,
+            'verification_video' => null,
         ];
 
         // request_access blijft ondersteund, maar default/primary = zelf uitnodigen (Google Help).
@@ -160,6 +168,8 @@ final class AccessInstructionBuilder
             'toevoegen_help_label' => 'Zo voeg je iemand toe',
             'show_create_consent' => false,
             'create_consent_label' => null,
+            'create_consent_text' => null,
+            'verification_video' => null,
         ];
     }
 
@@ -169,6 +179,8 @@ final class AccessInstructionBuilder
     private function geenProfiel(ProfielbeheerCase $case, string $managerEmail): array
     {
         $profileReady = CaseTasks::isProfileCreated($case);
+        $hasConsent = $case->agency_create_consent_at !== null;
+        $needsConsent = ! $hasConsent && ! $profileReady;
 
         return [
             'presence' => ProfilePresence::GeenProfiel->value,
@@ -179,36 +191,43 @@ final class AccessInstructionBuilder
                 : 'Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder, zodat ik het bij kan houden.',
             'manager_role_note' => null,
             'show_top_callback' => false,
-            'customer_idle' => ! $profileReady,
+            'customer_idle' => $hasConsent && ! $profileReady,
             'waiting_message' => $profileReady
                 ? 'Je hebt een uitnodiging van Google gekregen om eigenaar te worden. Tik op Accepteren. Daarna zie ik je staan en kan ik verder.'
-                : 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.',
+                : ($hasConsent
+                    ? 'Je hoeft nu niets te doen. Ik regel het aanmaken en laat het je weten.'
+                    : null),
             'primary' => [
-                'title' => 'Wat er gebeurt',
-                'body' => $profileReady
-                    ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google om eigenaar te worden.'
-                    : 'Ik doe het werk. Dit kun je verwachten:',
-                'steps' => $profileReady
-                    ? [
-                        'Open de mail of melding van Google en tik op Accepteren (je wordt eigenaar).',
-                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post. Ik help je daarbij.',
-                    ]
-                    : [
-                        'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
-                        'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
-                    ],
+                'title' => $needsConsent ? '' : ($profileReady ? 'Wat jij doet' : 'Wat er gebeurt'),
+                'body' => $needsConsent
+                    ? ''
+                    : ($profileReady
+                        ? 'Je profiel staat klaar. Accepteer de uitnodiging van Google om eigenaar te worden.'
+                        : 'Ik doe het werk. Dit kun je verwachten:'),
+                'steps' => $needsConsent
+                    ? []
+                    : ($profileReady
+                        ? [
+                            'Open de mail of melding van Google en tik op Accepteren (je wordt eigenaar).',
+                        ]
+                        : [
+                            'Je krijgt een uitnodiging van Google om eigenaar te worden. Tik dan op Accepteren.',
+                            'Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post naar je bedrijfsadres. Ik help je daarbij.',
+                        ]),
             ],
             'fallback' => null,
             'success' => '',
             'verification_note' => null,
+            'verification_video' => $profileReady ? $this->verificationVideoBlock() : null,
             'screenshots' => $this->visibleScreenshots([]),
             'manager_email' => $managerEmail,
             'help_url' => self::HELP_CLAIM_OR_CREATE,
             'help_label' => 'Uitleg van Google',
             'toevoegen_help_url' => null,
             'toevoegen_help_label' => null,
-            'show_create_consent' => false,
-            'create_consent_label' => null,
+            'show_create_consent' => $needsConsent,
+            'create_consent_label' => AgencyCreateConsent::BUTTON_LABEL,
+            'create_consent_text' => AgencyCreateConsent::TEXT,
         ];
     }
 
@@ -242,6 +261,8 @@ final class AccessInstructionBuilder
             'toevoegen_help_label' => null,
             'show_create_consent' => false,
             'create_consent_label' => null,
+            'create_consent_text' => null,
+            'verification_video' => null,
         ];
     }
 
@@ -256,6 +277,24 @@ final class AccessInstructionBuilder
             'Tik op ‘Meer’ en dan op ‘Instellingen voor bedrijfsprofiel’.',
             'Tik op ‘Mensen en toegang’ en dan linksboven op ‘Toevoegen’.',
             'Vul '.$managerEmail.' in (of tik op Kopieer e-mailadres). Kies bij ‘Toegang’: ‘Beheerder’. Tik op ‘Uitnodigen’.',
+        ];
+    }
+
+    /**
+     * @return array{title: string, steps: list<string>, help_url: string, help_label: string}
+     */
+    private function verificationVideoBlock(): array
+    {
+        return [
+            'title' => 'Zo maak je de verificatievideo',
+            'steps' => [
+                'Google vraagt om een korte video om te laten zien dat je bedrijf echt bestaat. Die neem jij zelf op in de Google-app op je telefoon.',
+                'Minstens 30 seconden, in één keer, zonder te stoppen.',
+                'Laat zien dat je bedrijf bestaat: bijvoorbeeld je busje met de bedrijfsnaam, je gereedschap, of een factuur op jouw naam.',
+                'Geen gezichten van anderen, geen bank- of ID-nummers in beeld.',
+            ],
+            'help_url' => self::HELP_VERIFICATION_VIDEO,
+            'help_label' => 'Uitleg van Google',
         ];
     }
 

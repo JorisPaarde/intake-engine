@@ -28,7 +28,16 @@ final class AccessMailGate
 
     public static function shouldSendDay0(ProfielbeheerCase $case): bool
     {
-        return self::shouldSend($case);
+        if (! self::shouldSend($case)) {
+            return false;
+        }
+
+        // geen_profiel: day-0 pas ná toestemming om het profiel aan te maken.
+        if ($case->profile_presence === ProfilePresence::GeenProfiel) {
+            return $case->agency_create_consent_at !== null;
+        }
+
+        return true;
     }
 
     /**

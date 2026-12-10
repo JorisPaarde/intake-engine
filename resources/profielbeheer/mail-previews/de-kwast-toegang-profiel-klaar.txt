@@ -4,7 +4,16 @@ Hoi Mark,
 
 Je Google-profiel staat klaar. Je hebt een uitnodiging van Google gekregen om eigenaar te worden: tik op Accepteren.
 
-Ik blijf beheerder, zodat ik je profiel bij kan houden. Google wil het profiel waarschijnlijk nog bevestigen, met een video of een code per post. Ik help je daarbij.
+Ik blijf beheerder, zodat ik je profiel bij kan houden.
+
+Zo maak je de verificatievideo:
+1. Google vraagt om een korte video om te laten zien dat je bedrijf echt bestaat. Die neem jij zelf op in de Google-app op je telefoon.
+2. Minstens 30 seconden, in één keer, zonder te stoppen.
+3. Laat zien dat je bedrijf bestaat: bijvoorbeeld je busje met de bedrijfsnaam, je gereedschap, of een factuur op jouw naam.
+4. Geen gezichten van anderen, geen bank- of ID-nummers in beeld.
+
+Uitleg van Google:
+https://support.google.com/business/answer/14271705
 
 Laat zien hoe:
 https://staging.intake-engine.nl/p/VOORBEELD-KWAST?stap=toegang
