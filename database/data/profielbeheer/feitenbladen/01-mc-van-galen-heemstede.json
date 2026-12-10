@@ -1,0 +1,86 @@
+{
+  "nr": "01",
+  "slug": "01-mc-van-galen-heemstede",
+  "naam": {
+    "waarde": "MC van Galen Schilder & Onderhoudsbedrijf",
+    "bron": "internal"
+  },
+  "plaats": {
+    "waarde": "Heemstede",
+    "bron": "internal"
+  },
+  "adres": {
+    "waarde": "Jan Van Den Bergstraat 18, 2101 XC Heemstede",
+    "bron": "internal"
+  },
+  "telefoon": {
+    "in_profiel": true,
+    "nummer": "+31638113397",
+    "bron": "internal"
+  },
+  "website": {
+    "url": null,
+    "https_bereikbaar": null,
+    "status": null,
+    "final_url": null,
+    "fout": null,
+    "heeft_formulier": null,
+    "sitetitel": null,
+    "bron_profiel": "internal",
+    "bron_https": "internal"
+  },
+  "geclaimd": {
+    "waarde": false,
+    "bron": "internal"
+  },
+  "rating": {
+    "waarde": null,
+    "bron": "internal"
+  },
+  "reviews": {
+    "waarde": 0,
+    "bron": "internal"
+  },
+  "fotos": {
+    "waarde": 1,
+    "bron": "internal"
+  },
+  "hoofdcategorie": {
+    "waarde": "Schilder",
+    "bron": "internal"
+  },
+  "extra_categorieen": {
+    "waarde": [],
+    "bron": "internal"
+  },
+  "openingstijden_aanwezig": {
+    "waarde": false,
+    "bron": "internal",
+    "rooster": null
+  },
+  "beschrijving_aanwezig": {
+    "waarde": false,
+    "bron": "internal",
+    "tekst": null
+  },
+  "maps": {
+    "cid": "15677393229984404551",
+    "place_id": "ChIJZ99AbMzoxUcRR5RVjRRKkdk",
+    "url": "https://www.google.com/maps?cid=15677393229984404551",
+    "latitude": 52.352669399999996,
+    "longitude": 4.619454,
+    "bron": "internal"
+  },
+  "volledigheid": {
+    "ontbrekend": [
+      "geclaimd",
+      "website",
+      "openingstijden",
+      "beschrijving",
+      "reviews",
+      "beoordeling"
+    ],
+    "bron": "afgeleid"
+  },
+  "landingspagina_pad_voorstel": "/voor/01-mc-van-galen-heemstede/"
+}

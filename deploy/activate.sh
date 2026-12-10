@@ -75,6 +75,10 @@ if [ "$EXPECTED_ENV" = "staging" ]; then
     if ! "$PHP_BIN" artisan embed:prepare-staging-test; then
         echo "WAARSCHUWING: embed:prepare-staging-test mislukt; /embed-test werkt mogelijk niet tot handmatige retry."
     fi
+    # Profielbeheer smoke (Jamie / De Kwast / MC van Galen). Fail-soft.
+    if ! "$PHP_BIN" artisan profielbeheer:seed-staging-pilots; then
+        echo "WAARSCHUWING: profielbeheer:seed-staging-pilots mislukt; pilots handmatig via workflow Staging profielbeheer pilots."
+    fi
 fi
 
 echo "==> Caches verversen"
