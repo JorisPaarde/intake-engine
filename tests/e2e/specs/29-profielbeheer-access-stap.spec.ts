@@ -1,4 +1,4 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, test, type ConsoleMessage, type Page, type Response } from '@playwright/test';
 
 /**
  * BL-183 round 9: verse load ?stap=toegang must bind Livewire clicks
@@ -10,7 +10,16 @@ function alpineMultiInstanceWarning(msg: ConsoleMessage): boolean {
   return /multiple instances of Alpine/i.test(text);
 }
 
-async function waitForLivewire(page: Page): Promise<void> {
+/** Livewire 3 may use `/livewire/update` or hashed `/livewire-{id}/update`. */
+function isLivewirePost(response: Response): boolean {
+  if (response.request().method() !== 'POST') {
+    return false;
+  }
+
+  return /\/livewire/i.test(response.url());
+}
+
+async function waitForLivewireReady(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean(window.Livewire), null, { timeout: 15_000 });
 }
 
@@ -36,17 +45,17 @@ test.describe('Profielbeheer access stap=toegang (round 9)', () => {
 
     // --- geen_profiel: fresh load, check + confirm creates progress ---
     await page.goto(data.geen_profiel_consent.url, { waitUntil: 'networkidle' });
-    await waitForLivewire(page);
+    await waitForLivewireReady(page);
     await expect(page.getByTestId('screen-access')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('agency-create-consent')).toBeVisible();
 
+    const consentSync = page.waitForResponse(isLivewirePost, { timeout: 15_000 });
     await page.getByTestId('agency-create-consent-checkbox').check();
     await expect(page.getByTestId('agency-create-consent-checkbox')).toBeChecked();
+    const consentRes = await consentSync;
+    expect(consentRes.ok(), `Livewire consent sync status ${consentRes.status()}`).toBeTruthy();
 
-    const confirmResponse = page.waitForResponse(
-      (res) => res.url().includes('/livewire/') && res.request().method() === 'POST',
-      { timeout: 15_000 },
-    );
+    const confirmResponse = page.waitForResponse(isLivewirePost, { timeout: 15_000 });
     await page.getByTestId('confirm-agency-create').click();
     const response = await confirmResponse;
     expect(response.ok(), `Livewire confirm status ${response.status()}`).toBeTruthy();
@@ -56,14 +65,11 @@ test.describe('Profielbeheer access stap=toegang (round 9)', () => {
 
     // --- heeft_profiel: fresh load, Lukt het niet? opens help ---
     await page.goto(data.heeft_profiel_access.url, { waitUntil: 'networkidle' });
-    await waitForLivewire(page);
+    await waitForLivewireReady(page);
     await expect(page.getByTestId('screen-access')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('lukt-het-niet')).toBeVisible();
 
-    const helpResponse = page.waitForResponse(
-      (res) => res.url().includes('/livewire/') && res.request().method() === 'POST',
-      { timeout: 15_000 },
-    );
+    const helpResponse = page.waitForResponse(isLivewirePost, { timeout: 15_000 });
     await page.getByTestId('lukt-het-niet').click();
     const helpRes = await helpResponse;
     expect(helpRes.ok(), `Livewire help status ${helpRes.status()}`).toBeTruthy();
