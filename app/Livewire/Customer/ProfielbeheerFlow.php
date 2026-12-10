@@ -15,6 +15,7 @@ use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Services\AccessInstructionBuilder;
 use App\Domains\Profielbeheer\Services\StatusPresenter;
+use App\Domains\Profielbeheer\Support\AccessMailGate;
 use App\Domains\Profielbeheer\Support\ReviewBlocks;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -104,31 +105,28 @@ final class ProfielbeheerFlow extends Component
         if ($case->terms_confirmed_at !== null || ($case->accepted_at !== null && ! $case->needsTermsOnlyConfirmation())) {
             $this->screen = match ($stap) {
                 'fotos' => 'photos',
-                'toegang' => 'access',
+                'toegang' => AccessMailGate::accessStepDone($case) ? 'photos' : 'access',
                 'bedankt' => 'done',
-                default => 'done',
+                default => AccessMailGate::accessStepDone($case) ? 'photos' : 'done',
             };
 
             return;
         }
 
-        // Bekende website alleen in «Klopt dit?» — geen aparte bevestigingsstap.
+        // Geen apart «Vertel kort wat je doet»-scherm: altijd direct «Klopt dit?».
         if ($this->websiteUrl !== '') {
             if (! ($fields['_website_confirmed'] ?? false)) {
                 $fields['_website_confirmed'] = true;
                 $case->confirmed_fields = $fields;
                 $case->save();
             }
-            $this->screen = 'review';
-
-            return;
+        } elseif (! ($fields['_website_confirmed'] ?? false) || ! ($fields['_no_website_done'] ?? false)) {
+            $fields['_website_confirmed'] = true;
+            $fields['_no_website_done'] = true;
+            $case->confirmed_fields = $fields;
+            $case->save();
         }
-
-        if (! ($fields['_no_website_done'] ?? false)) {
-            $this->screen = 'no_website';
-        } else {
-            $this->screen = 'review';
-        }
+        $this->screen = 'review';
     }
 
     public function confirmWebsite(): void
@@ -237,7 +235,7 @@ final class ProfielbeheerFlow extends Component
         $case = $this->persistDecisions();
         $blocks = ReviewBlocks::forCase($case);
         if (! ReviewBlocks::allDecided($blocks)) {
-            $this->addError('blocks', 'Tik bij elk blok op Klopt of Aanpassen.');
+            $this->addError('blocks', 'Tik eerst bij elk blok op Klopt, Aanpassen of Overslaan.');
 
             return;
         }
@@ -264,11 +262,17 @@ final class ProfielbeheerFlow extends Component
         } else {
             app(AcceptAgreement::class)->handle($case);
         }
-        $this->screen = 'done';
+        $case = $this->case();
+        $this->screen = AccessMailGate::accessStepDone($case) ? 'photos' : 'done';
     }
 
     public function openAccess(): void
     {
+        if (AccessMailGate::accessStepDone($this->case())) {
+            $this->screen = 'photos';
+
+            return;
+        }
         $this->screen = 'access';
     }
 
@@ -357,6 +361,12 @@ final class ProfielbeheerFlow extends Component
         }
 
         $trialMonths = $case->trialMonths();
+        $accessDone = AccessMailGate::accessStepDone($case);
+        $doneCopy = match (true) {
+            $case->profile_presence === ProfilePresence::GeenProfiel => 'Ik heb je gegevens. De volgende stap is je Google-profiel.',
+            $accessDone => 'Ik heb je gegevens. Stuur me nu foto’s van je werk.',
+            default => 'Ik heb je gegevens. De volgende stap is mij toegang geven tot je Google-profiel.',
+        };
 
         return view('livewire.customer.profielbeheer-flow', [
             'case' => $case,
@@ -373,6 +383,8 @@ final class ProfielbeheerFlow extends Component
             'hasTrial' => $trialMonths > 0,
             'termsOnly' => $case->needsTermsOnlyConfirmation(),
             'gbpReceived' => (bool) (($case->accessStatusMap()['gbp']['received'] ?? false)),
+            'accessDone' => $accessDone,
+            'doneCopy' => $doneCopy,
         ])->layout('layouts.profielbeheer');
     }
 

@@ -27,7 +27,7 @@ final class ProfielbeheerMailPreviewController extends Controller
 
     public function show(Request $request, string $file): Response
     {
-        if (preg_match('/^[a-z0-9._-]+\.html$/i', $file) !== 1) {
+        if (preg_match('/^[a-z0-9._-]+\.(html|txt)$/i', $file) !== 1) {
             return response('Ongeldige bestandsnaam.', 404)
                 ->header('Content-Type', 'text/plain; charset=UTF-8');
         }
@@ -40,8 +40,12 @@ final class ProfielbeheerMailPreviewController extends Controller
                 ->header('Content-Type', 'text/plain; charset=UTF-8');
         }
 
+        $contentType = str_ends_with(strtolower($file), '.txt')
+            ? 'text/plain; charset=UTF-8'
+            : 'text/html; charset=UTF-8';
+
         return response((string) file_get_contents($realFile), 200, [
-            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Type' => $contentType,
             'Cache-Control' => 'private, no-store',
         ]);
     }

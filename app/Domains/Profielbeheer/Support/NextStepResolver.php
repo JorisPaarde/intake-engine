@@ -36,12 +36,11 @@ final class NextStepResolver
             return ['key' => 'intake', 'label' => 'Akkoord op het aanbod'];
         }
 
-        $access = $case->accessStatusMap();
-        $gbp = (bool) ($access[AccessType::GoogleBusinessProfile->value]['received'] ?? false);
-        if (! $gbp) {
+        if (! AccessMailGate::accessStepDone($case)) {
             return ['key' => 'toegang', 'label' => 'Toegang tot het Google-profiel'];
         }
 
+        $access = $case->accessStatusMap();
         $photos = (bool) ($access[AccessType::Photos->value]['received'] ?? false);
         if (! $photos) {
             return ['key' => 'fotos', 'label' => 'Foto’s van je werk'];

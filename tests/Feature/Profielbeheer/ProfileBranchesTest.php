@@ -20,7 +20,7 @@ test('profile presence takken zetten access_route', function (string $presence, 
         ->assertJsonPath('profile_presence', $presence)
         ->assertJsonPath('access_route', $route);
 })->with([
-    ['heeft_profiel', 'request_access'],
+    ['heeft_profiel', 'invite_manager'],
     ['niet_geclaimd', 'claim_then_manager'],
     ['geen_profiel', 'agency_create_client_owner'],
 ]);

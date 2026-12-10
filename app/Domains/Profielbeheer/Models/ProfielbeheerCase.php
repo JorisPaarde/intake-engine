@@ -203,7 +203,7 @@ class ProfielbeheerCase extends Model
     public function defaultAccessRoute(): string
     {
         return match ($this->profile_presence) {
-            ProfilePresence::HeeftProfiel => 'request_access',
+            ProfilePresence::HeeftProfiel => (string) config('profielbeheer.default_access_route', 'invite_manager'),
             ProfilePresence::NietGeclaimd => 'claim_then_manager',
             ProfilePresence::GeenProfiel => 'agency_create_client_owner',
         };

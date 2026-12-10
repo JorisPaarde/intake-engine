@@ -51,12 +51,11 @@ return [
     'fixtures_root' => env('PROFIELBEHEER_FIXTURES_PATH') ?: base_path('tests/fixtures/profielbeheer'),
 
     /*
-    | Default toegang-route bij bestaand profiel.
-    | request_access = ik vraag toegang; klant keurt mail goed (fallback: zelf beheerder toevoegen).
-    | Official Google Help (4566671, 10 dec 2026) bevestigt eigendomsaanvraag + 3 dagen.
-    | Management-rol in het formulier: niet letterlijk op de helppagina → fallback blijft beschikbaar.
+    | Default toegang-route bij bestaand (geclaimd) profiel.
+    | invite_manager = klant nodigt uit via Mensen en toegang → Toevoegen → Uitnodigen (Google Help 3403100).
+    | request_access = legacy: Google-mail ‘Goedkeuren’ (alleen als Joris dat letterlijk in Google ziet).
     */
-    'default_access_route' => env('PROFIELBEHEER_DEFAULT_ACCESS_ROUTE', 'request_access'),
+    'default_access_route' => env('PROFIELBEHEER_DEFAULT_ACCESS_ROUTE', 'invite_manager'),
 
     'pilot_creator_email' => env('PROFIELBEHEER_PILOT_CREATOR_EMAIL', 'installateur@example.com'),
 
@@ -85,17 +84,27 @@ return [
             'address_city' => 'Weesp',
             'fixture_slug' => 'nuaircolatenplaatsen.nl',
             'trial_months' => 2,
+            // Access al gedaan: info@ is beheerder sinds 29 nov 2026 (bevestigd door Joris).
+            // AccessMailGate leest deze case-data — geen hard-code op persoonsnaam.
+            'access_status' => [
+                'manager_confirmed' => true,
+                'manager_confirmed_at' => '2026-11-29T00:00:00+01:00',
+                'gbp' => [
+                    'received' => true,
+                    'received_at' => '2026-11-29T00:00:00+01:00',
+                ],
+            ],
             'prefill' => [
                 'company_name' => 'Elderenbos Installatietechniek',
                 'address' => 'Jan Prinsstraat 48, 1382 BC Weesp',
-                'phone' => '+31 6 15004360',
+                'phone' => '06 15 00 43 60',
                 'email' => 'elderenbos-installatietechniek@hotmail.com',
                 'whatsapp' => 'https://wa.me/31615004360',
                 'website' => 'https://nuaircolatenplaatsen.nl',
-                'services' => 'Airco plaatsen (single-split en multi-split, koelen en verwarmen), onderhoud en reiniging, advies aan huis, offerte binnen 24 uur. Warmtepompen: wel plaatsing (uit review), nog geen aparte pagina.',
+                'services' => "Airco plaatsen\nOnderhoud en reiniging\nAdvies aan huis\nWarmtepompen plaatsen",
                 'brands' => 'Vaillant, LG, Mitsubishi, Daikin, Haier',
                 'work_area' => 'Weesp, Muiden, Muiderberg, Naarden, Bussum, Amsterdam, Haarlem, \'t Gooi, Vechtstreek',
-                'opening_hours' => 'Ma–vr 08:00–17:00, za 08:00–12:00, zo gesloten (van Google; niet op de site)',
+                'opening_hours' => 'Ma–vr 08:00–17:00, za 08:00–12:00, zo gesloten',
                 'logo_url' => 'https://nuaircolatenplaatsen.nl/wp-content/uploads/2025/09/logo-geen-achtergrond.webp',
             ],
         ],
@@ -118,11 +127,11 @@ return [
             'prefill' => [
                 'company_name' => 'Schildersbedrijf De Kwast',
                 'address' => 'Koogstraat 12, Purmerend',
-                'phone' => '+31 6 12345678',
+                'phone' => '06 12 34 56 78',
                 'email' => 'mark@schildersbedrijf-de-kwast.example',
                 'whatsapp' => null,
                 'website' => 'https://schildersbedrijf-de-kwast.example',
-                'services' => 'Binnenschilderwerk, buitenschilderwerk, behangen',
+                'services' => "Binnenschilderwerk\nBuitenschilderwerk\nBehangen",
                 'brands' => null,
                 'work_area' => 'Purmerend en omstreken',
                 'opening_hours' => null,

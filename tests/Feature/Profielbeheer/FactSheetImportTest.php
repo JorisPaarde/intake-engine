@@ -144,8 +144,12 @@ test('brief met aanvraag-ja toont voorwaarden-scherm zonder nieuw ja', function 
         ->set('screen', 'agreement')
         ->assertSee('Klopt, ga verder', false)
         ->assertDontSee('Ja, start mijn twee gratis maanden', false)
+        ->assertDontSee('Ja, start mijn abonnement', false)
         ->assertDontSee('gratis', false)
-        ->assertSee('€79 per maand excl. btw', false);
+        ->assertSee('€79 per maand excl. btw', false)
+        ->assertSee('Je krijgt elke maand een factuur per mail.', false)
+        ->assertDontSee('SEPA', false)
+        ->assertDontSee('incasso', false);
 });
 
 test('jamie mail-entry behoudt trial 2 en accepted_via formulier', function () {

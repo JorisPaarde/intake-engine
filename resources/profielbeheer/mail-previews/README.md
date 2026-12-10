@@ -1,22 +1,24 @@
 # Profielbeheer mail-previews
 
-Bron: `jpwebcreation-scripts` `templates/profielbeheer/` (read-only mirror). Geen live verzending.
+HTML + plain text. URLs via `/p/{code}`. Geen live verzending.
 
-| Preview | Template | Pad | Staging (Bearer) |
+| Preview | Status | HTML | TXT |
 |---|---|---|---|
-| jamie-aanbod.html | `mail/aanbod.txt` | `resources/profielbeheer/mail-previews/jamie-aanbod.html` | `/internal/profielbeheer/mail-previews/jamie-aanbod.html` |
-| de-kwast-aanbod.html | `mail/aanbod.txt` | `resources/profielbeheer/mail-previews/de-kwast-aanbod.html` | `/internal/profielbeheer/mail-previews/de-kwast-aanbod.html` |
-| de-kwast-start-brief.html | `mail/start-brief.txt` | `resources/profielbeheer/mail-previews/de-kwast-start-brief.html` | `/internal/profielbeheer/mail-previews/de-kwast-start-brief.html` |
-| jamie-toegang.html | `mail/toegang.txt` | `resources/profielbeheer/mail-previews/jamie-toegang.html` | `/internal/profielbeheer/mail-previews/jamie-toegang.html` |
-| de-kwast-toegang.html | `mail/toegang.txt` | `resources/profielbeheer/mail-previews/de-kwast-toegang.html` | `/internal/profielbeheer/mail-previews/de-kwast-toegang.html` |
-| jamie-toegang-dag2.html | `reminders/toegang-dag2-request-access.txt` | `resources/profielbeheer/mail-previews/jamie-toegang-dag2.html` | `/internal/profielbeheer/mail-previews/jamie-toegang-dag2.html` |
-| de-kwast-toegang-dag2.html | `reminders/toegang-dag2.txt` | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html` | `/internal/profielbeheer/mail-previews/de-kwast-toegang-dag2.html` |
-| jamie-toegang-dag5.html | `reminders/toegang-dag5-request-access.txt` | `resources/profielbeheer/mail-previews/jamie-toegang-dag5.html` | `/internal/profielbeheer/mail-previews/jamie-toegang-dag5.html` |
-| de-kwast-toegang-dag5.html | `reminders/toegang-dag5.txt` | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html` | `/internal/profielbeheer/mail-previews/de-kwast-toegang-dag5.html` |
-| jamie-maandelijks.html | `mail/maandelijks.txt` | `resources/profielbeheer/mail-previews/jamie-maandelijks.html` | `/internal/profielbeheer/mail-previews/jamie-maandelijks.html` |
-| de-kwast-maandelijks.html | `mail/maandelijks.txt` | `resources/profielbeheer/mail-previews/de-kwast-maandelijks.html` | `/internal/profielbeheer/mail-previews/de-kwast-maandelijks.html` |
-| jamie-fotos.html | `mail/fotos.txt` | `resources/profielbeheer/mail-previews/jamie-fotos.html` | `/internal/profielbeheer/mail-previews/jamie-fotos.html` |
-| jamie-einde-proef.html | `mail/einde-proef.txt` | `resources/profielbeheer/mail-previews/jamie-einde-proef.html` | `/internal/profielbeheer/mail-previews/jamie-einde-proef.html` |
-| jamie-einde-proef-bedankt.html | `mail/einde-proef-bedankt.txt` | `resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html` | `/internal/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html` |
+| jamie-aanbod | present | `resources/profielbeheer/mail-previews/jamie-aanbod.html` | `resources/profielbeheer/mail-previews/jamie-aanbod.txt` |
+| de-kwast-aanbod | present | `resources/profielbeheer/mail-previews/de-kwast-aanbod.html` | `resources/profielbeheer/mail-previews/de-kwast-aanbod.txt` |
+| de-kwast-start-brief | present | `resources/profielbeheer/mail-previews/de-kwast-start-brief.html` | `resources/profielbeheer/mail-previews/de-kwast-start-brief.txt` |
+| jamie-toegang | present_send_skipped | `resources/profielbeheer/mail-previews/jamie-toegang.html` | `resources/profielbeheer/mail-previews/jamie-toegang.txt` |
+| de-kwast-toegang | present | `resources/profielbeheer/mail-previews/de-kwast-toegang.html` | `resources/profielbeheer/mail-previews/de-kwast-toegang.txt` |
+| jamie-toegang-dag2 | present_send_skipped | `resources/profielbeheer/mail-previews/jamie-toegang-dag2.html` | `resources/profielbeheer/mail-previews/jamie-toegang-dag2.txt` |
+| de-kwast-toegang-dag2 | present | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.html` | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag2.txt` |
+| jamie-toegang-dag5 | present_send_skipped | `resources/profielbeheer/mail-previews/jamie-toegang-dag5.html` | `resources/profielbeheer/mail-previews/jamie-toegang-dag5.txt` |
+| de-kwast-toegang-dag5 | present | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.html` | `resources/profielbeheer/mail-previews/de-kwast-toegang-dag5.txt` |
+| jamie-maandelijks | present | `resources/profielbeheer/mail-previews/jamie-maandelijks.html` | `resources/profielbeheer/mail-previews/jamie-maandelijks.txt` |
+| de-kwast-maandelijks | present | `resources/profielbeheer/mail-previews/de-kwast-maandelijks.html` | `resources/profielbeheer/mail-previews/de-kwast-maandelijks.txt` |
+| jamie-fotos | present | `resources/profielbeheer/mail-previews/jamie-fotos.html` | `resources/profielbeheer/mail-previews/jamie-fotos.txt` |
+| jamie-einde-proef | present | `resources/profielbeheer/mail-previews/jamie-einde-proef.html` | `resources/profielbeheer/mail-previews/jamie-einde-proef.txt` |
+| jamie-einde-proef-bedankt | present | `resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.html` | `resources/profielbeheer/mail-previews/jamie-einde-proef-bedankt.txt` |
 
-**Missing:** geen — alle gevraagde mails uit de keten (aanbod/start, toegang, dag2/dag5, maandelijks, foto’s, einde-proef) zijn aanwezig als template.
+**Missing:** geen.
+
+**Access-mails:** overgeslagen bij case-data `manager_confirmed` / `gbp.received` (Jamie-pilot heeft dit gezet per 2026-11-29).

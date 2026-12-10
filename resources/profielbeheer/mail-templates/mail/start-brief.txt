@@ -8,10 +8,13 @@ button_url: {{formulier_url}}
 
 Bedankt voor je aanvraag. Ik heb je gegevens al klaargezet.
 
-Ik houd je Google-bedrijfsprofiel bij: vier berichten per maand, ik beantwoord je reviews en je krijgt elke maand een korte mail. Geen opstartkosten.
+Ik houd je Google-bedrijfsprofiel bij: het profiel dat mensen zien als ze je bedrijf in Google of Google Maps opzoeken. Vier berichten per maand, ik beantwoord je reviews en je krijgt elke maand een korte mail. Geen opstartkosten.
 
-Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je krijgt elke maand een factuur. Je zegt per maand op.
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je krijgt elke maand een factuur per mail. Je zegt per maand op.
 
-Het invullen duurt ongeveer een minuut. Jij tikt alleen aan of de gegevens kloppen.
+Je hoeft alleen een paar keer te tikken of mijn gegevens kloppen.
 
 [{{button_label}}]({{formulier_url}})
+
+Groet,
+Joris

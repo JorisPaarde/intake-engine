@@ -8,7 +8,7 @@ Hoi {{voornaam}},
 
 {{#if jamie_openingsregel}}Geen haast met de prijstabel en de foto's voor je site.
 
-{{/if}}Ik houd je Google-bedrijfsprofiel bij: vier berichten per maand en elke maand een korte mail. Geen opstartkosten.
+{{/if}}Ik houd je Google-bedrijfsprofiel bij: het profiel dat mensen zien als ze je bedrijf in Google of Google Maps opzoeken. Vier berichten per maand en elke maand een korte mail. Geen opstartkosten.
 {{#if has_trial}}
 De eerste {{trial_label}} zijn gratis.
 
@@ -20,6 +20,9 @@ Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je zeg
 
 Ik beantwoord je reviews. En als kerstcadeau krijg je een reviewkaart om makkelijk reviews te vragen.
 {{/if}}
-Het invullen duurt ongeveer een minuut. Ik heb je gegevens al klaargezet, jij tikt alleen aan of ze kloppen.
+Je hoeft alleen een paar keer te tikken of mijn gegevens kloppen.
 
 [{{button_label}}]({{formulier_url}})
+
+Groet,
+Joris
