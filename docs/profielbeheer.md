@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.17 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.18 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 10 mailguard). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-185 + **BL-187** (GBP Performance in maandrapport). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
@@ -27,8 +27,9 @@ Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 1
 | `GET /internal/profielbeheer/dagbord` | Beide lijsten samen |
 | `POST /internal/profielbeheer/cases/{code}/profile-created` | Markeer Google-profiel aangemaakt (idempotent) |
 | `GET /internal/profielbeheer/mail-previews` · `…/{file}` | Statische HTML+TXT-mailpreviews |
+| `GET /dev/gbp-oauth` (+ `/redirect`, `/callback`) | Eenmalige Google OAuth-koppeling (dev-admin, scope `business.manage`) |
 
-Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:send-mail {code} {mail}`, `profielbeheer:mail-status`, `profielbeheer:extract-compare`.
+Artisan: `profielbeheer:create-pilot`, `profielbeheer:import` (`--fresh`), `profielbeheer:render-mail-previews`, `profielbeheer:status`, `profielbeheer:access`, `profielbeheer:profile`, `profielbeheer:profile-created {code}`, `profielbeheer:send-mail {code} {mail}`, `profielbeheer:mail-status`, `profielbeheer:extract-compare`, `profielbeheer:gbp-set-location`, `profielbeheer:gbp-list-locations`, `profielbeheer:gbp-fetch-metrics`.
 
 **Staging-pilots:** Jamie, De Kwast, **De Kwast klaar** (`de_kwast_klaar` → videoscherm), MC van Galen, Bibalie, onbekend-schilder, **route-nee**, **claim-nee**, **joris_e2e** (brief + `onbekend`, `info@jpwebcreation.nl`). Skip van access-mails alleen op case-data.
 
@@ -56,9 +57,24 @@ SMTP-status (geen secrets): `-f mode=smtp-status`. SMTP aanzetten als credential
 | `profile-ready` | `geen_profiel` na `profile-created` | `MarkProfileCreated` / `send-mail profile-ready` |
 | day-2 / day-5 | herinnering toegang; `geen_profiel` pas ná profile-created | gate + handmatig / scripts (geen Laravel-cron) |
 | `fotos` | na toegang / fotostap | handmatig / scripts |
-| `maandelijks` | maandelijks beheer | handmatig / scripts |
+| `maandelijks` | maandelijks beheer | handmatig / scripts; vult belklikken/route/website via GBP Performance als gekoppeld |
 | `einde-proef` (+ bedankt) | einde trial (Jamie) | handmatig / scripts |
 | belverzoek | «Bel me terug» | `RequestCallback` → `notify_mail_to` (ook via staging-sink) |
+
+## Google Bedrijfsprofiel Performance (BL-187)
+
+Maandmail (`mail/maandelijks.txt`) toont **Belklikken**, **Routeverzoeken** en **Websitekliks** uit `locations/{locationId}:fetchMultiDailyMetricsTimeSeries` (metrics `CALL_CLICKS`, `BUSINESS_DIRECTION_REQUESTS`, `WEBSITE_CLICKS`). Geen API-/GBP-jargon in klanttekst.
+
+| Onderdeel | Waar |
+|-----------|------|
+| Env | `GBP_ENABLED`, `GBP_OAUTH_CLIENT_ID`, `GBP_OAUTH_CLIENT_SECRET`, `GBP_OAUTH_REDIRECT_URI` (default `{APP_URL}/dev/gbp-oauth/callback`) |
+| Agency-tokens | tabel `profielbeheer_gbp_oauth_credentials` — `access_token`/`refresh_token` met Laravel `encrypted` cast; nooit loggen |
+| Case-koppeling | `profielbeheer_cases.gbp_location_id` (+ optionele `gbp_performance_cache`) — Places `place_id` volstaat **niet** |
+| OAuth UI | `/dev/gbp-oauth` (achter `auth` + `dev.access`) |
+| Location zetten | `php artisan profielbeheer:gbp-set-location {code} {locationId}` of list via `gbp-list-locations` |
+| Fallback | OAuth uit / geen location / API-fout → maandmail blijft werken; soft zin «…zodra alles gekoppeld is», geen «0» of «—» als nepmeting |
+
+Eenmalig (Joris): GCP-project → APIs **Business Profile Performance**, **Account Management**, **Business Information** aanzetten → OAuth-client (web) met redirect URI → `GBP_*=…` + `GBP_ENABLED=true` in staging/prod `.env` → inloggen op `/dev/gbp-oauth` met `info@jpwebcreation.nl` → per klant `gbp-set-location`.
 
 ## Route-logica (Places → presence)
 

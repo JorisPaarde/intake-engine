@@ -204,6 +204,10 @@ final class MailTemplateRenderer
             return $value != 0;
         }
         $text = trim((string) $value);
+        // Em-dash placeholders mean “not measured” — hide the conditional block.
+        if ($text === '—' || $text === '-' || $text === '–') {
+            return false;
+        }
 
         return $text !== '' && ! in_array(strtolower($text), ['0', 'false', 'none', 'null'], true);
     }

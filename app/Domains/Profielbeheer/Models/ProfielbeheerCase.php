@@ -27,6 +27,9 @@ use Illuminate\Support\Str;
  * @property string|null $website_url
  * @property string|null $kvk_number
  * @property string|null $place_id
+ * @property string|null $gbp_location_id
+ * @property array<string, mixed>|null $gbp_performance_cache
+ * @property Carbon|null $gbp_performance_fetched_at
  * @property EntryChannel $entry
  * @property CaseStatus $case_status
  * @property ProfilePresence $profile_presence
@@ -72,6 +75,9 @@ class ProfielbeheerCase extends Model
         'website_url',
         'kvk_number',
         'place_id',
+        'gbp_location_id',
+        'gbp_performance_cache',
+        'gbp_performance_fetched_at',
         'entry',
         'case_status',
         'profile_presence',
@@ -121,6 +127,8 @@ class ProfielbeheerCase extends Model
             'website_pages' => 'array',
             'extraction_sources' => 'array',
             'profile_lookup_raw' => 'array',
+            'gbp_performance_cache' => 'array',
+            'gbp_performance_fetched_at' => 'datetime',
             'has_search_console' => 'boolean',
             'has_analytics' => 'boolean',
             'callback_requested_at' => 'datetime',

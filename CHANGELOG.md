@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer GBP Performance maandrapport (BL-187):** OAuth `business.manage` via `/dev/gbp-oauth` (encrypted tokens in `profielbeheer_gbp_oauth_credentials`); case `gbp_location_id` + performance-cache; Performance API `CALL_CLICKS` / `BUSINESS_DIRECTION_REQUESTS` / `WEBSITE_CLICKS` opgeteld tot maandtotalen; maandmail toont Belklikken/Routeverzoeken/Websitekliks met graceful fallback; artisan `gbp-set-location` / `gbp-list-locations` / `gbp-fetch-metrics`. Pest Gbp* + DevGbpOAuth. Env: `GBP_ENABLED`, `GBP_OAUTH_*`.
 - **Profielbeheer website-start (BL-185):** publieke `GET`/`POST /profielbeheer/start` (optioneel `?branche=schilder`) voor nieuwe klanten zonder briefcode; maakt `ProfielbeheerCase` met `entry=website`, `trial_months=0`, Places-lookup met soft-fail naar `onbekend`, daarna redirect naar `/profielbeheer/{code}`. Throttle 10/min per IP. Pest `WebsiteStartRouteTest`.
 - **Profielbeheer round 10 (BL-184):** staging-pilot `joris_e2e` (brief + `onbekend`, `info@jpwebcreation.nl`); `StagingMailGuard` (`Mail::alwaysTo` alleen op staging); artisan `profielbeheer:send-mail` / `profielbeheer:mail-status`; workflow `staging-profielbeheer-send-mail.yml` (send / smtp-status / enable-smtp). Pest StagingMailGuard + JorisE2e + SendMail.
 - **Profielbeheer UX round 9:** Playwright E2E `29-profielbeheer-access-stap` (verse load `?stap=toegang`, geen Alpine-dubbel).
