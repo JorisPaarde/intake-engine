@@ -15,6 +15,7 @@ use App\Http\Controllers\Dev\DevAiInputTestController;
 use App\Http\Controllers\Dev\DevAiRunController;
 use App\Http\Controllers\Dev\DevAiTraceController;
 use App\Http\Controllers\Dev\DevDashboardController;
+use App\Http\Controllers\Dev\DevGbpOAuthController;
 use App\Http\Controllers\Dev\DevHealthController;
 use App\Http\Controllers\Dev\DevIntakeController;
 use App\Http\Controllers\Embed\EmbedIntakeController;
@@ -250,6 +251,9 @@ Route::middleware(['auth', 'verified', 'public.demo.scope', 'dev.access'])
         Route::get('/intakes/{intake}', [DevIntakeController::class, 'show'])
             ->withTrashed()
             ->name('intakes.show');
+        Route::get('/gbp-oauth', [DevGbpOAuthController::class, 'show'])->name('gbp-oauth');
+        Route::get('/gbp-oauth/redirect', [DevGbpOAuthController::class, 'redirect'])->name('gbp-oauth.redirect');
+        Route::get('/gbp-oauth/callback', [DevGbpOAuthController::class, 'callback'])->name('gbp-oauth.callback');
     });
 
 Route::middleware(['auth', 'public.demo.scope'])->group(function () {

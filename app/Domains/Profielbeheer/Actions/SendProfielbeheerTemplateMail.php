@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Profielbeheer\Actions;
 
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
+use App\Domains\Profielbeheer\Services\Gbp\MonthlyGbpMetricsResolver;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
 use App\Mail\ProfielbeheerAccessMail;
@@ -34,6 +35,7 @@ final class SendProfielbeheerTemplateMail
 
     public function __construct(
         private readonly MailTemplateRenderer $renderer,
+        private readonly MonthlyGbpMetricsResolver $gbpMetrics,
     ) {}
 
     /**
@@ -132,7 +134,11 @@ final class SendProfielbeheerTemplateMail
         $customerUrl = $case->customerUrl();
         $company = (string) $case->company_name;
 
-        return [
+        // Maandrapport: vorige kalendermaand (handmatige send in de nieuwe maand).
+        $reportMonth = now()->subMonthNoOverflow()->startOfMonth();
+        $gbp = $this->gbpMetrics->mailPlaceholders($case, $reportMonth);
+
+        return array_merge([
             'voornaam' => $voornaam !== '' ? $voornaam : null,
             'trial_months' => $case->trialMonths(),
             'formulier_url' => $customerUrl,
@@ -148,16 +154,16 @@ final class SendProfielbeheerTemplateMail
                 ? 'Hoi Joris, hierbij foto\'s van een klus van '.$company
                 : 'Hoi Joris, hierbij foto\'s van een klus',
             'jamie_openingsregel' => false,
-            'maand' => now()->translatedFormat('F'),
-            'keer_gevonden' => '—',
-            'keer_gebeld' => '—',
-            'nieuwe_reviews' => '—',
+            'maand' => $reportMonth->translatedFormat('F'),
+            // Zichtbaarheid / reviews blijven handmatig of later; null = regel verborgen.
+            'keer_gevonden' => null,
+            'nieuwe_reviews' => null,
             'cta_label' => 'Stuur foto\'s voor volgende maand',
             'samenvatting_werk' => 'het werk van deze maand',
             'factuur_start' => now()->addMonth()->startOfMonth()->translatedFormat('j F'),
             '_access_done' => AccessMailGate::accessStepDone($case),
             'no_access_step' => AccessMailGate::accessStepDone($case),
             'access_just_received' => ! AccessMailGate::accessStepDone($case),
-        ];
+        ], $gbp);
     }
 }

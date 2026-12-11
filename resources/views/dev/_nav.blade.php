@@ -5,6 +5,7 @@
         'dev.ai-runs' => 'AI-runs',
         'dev.ai-traces' => 'AI-traces',
         'dev.ai-input-test' => 'AI-invoer testen',
+        'dev.gbp-oauth' => 'GBP OAuth',
         'dev.activity' => 'Activiteit',
         'dev.health' => 'Systeem/health',
     ];

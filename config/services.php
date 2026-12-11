@@ -122,6 +122,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Google Business Profile (OAuth + Performance API) — Profielbeheer maandrapport
+    |--------------------------------------------------------------------------
+    |
+    | Agency OAuth (scope business.manage) voor info@jpwebcreation.nl.
+    | Refresh/access tokens: encrypted in profielbeheer_gbp_oauth_credentials.
+    | Per case: gbp_location_id (locations/{id}). Nooit secrets loggen.
+    |
+    */
+
+    'google_business_profile' => [
+        'enabled' => (bool) env('GBP_ENABLED', false),
+        'client_id' => env('GBP_OAUTH_CLIENT_ID'),
+        'client_secret' => env('GBP_OAUTH_CLIENT_SECRET'),
+        'redirect_uri' => env('GBP_OAUTH_REDIRECT_URI', env('APP_URL').'/dev/gbp-oauth/callback'),
+        'performance_base_url' => env('GBP_PERFORMANCE_BASE_URL', 'https://businessprofileperformance.googleapis.com'),
+        'account_management_base_url' => env('GBP_ACCOUNT_MANAGEMENT_BASE_URL', 'https://mybusinessaccountmanagement.googleapis.com'),
+        'business_information_base_url' => env('GBP_BUSINESS_INFORMATION_BASE_URL', 'https://mybusinessbusinessinformation.googleapis.com'),
+        'timeout_seconds' => (int) env('GBP_TIMEOUT_SECONDS', 15),
+        'cache_ttl_hours' => (int) env('GBP_CACHE_TTL_HOURS', 12),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | DataForSEO — optioneel is_claimed op Google Bedrijfsprofiel
     |--------------------------------------------------------------------------
     */

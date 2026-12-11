@@ -11,6 +11,7 @@ use App\Domains\Intake\Services\KadasterBagService;
 use App\Domains\Intake\Services\PdokAddressService;
 use App\Domains\Intake\Services\PdokAerialImageService;
 use App\Domains\Intake\Services\ThreeDBagService;
+use App\Domains\Profielbeheer\Models\GbpOAuthCredential;
 use App\Enums\AiRunStatus;
 use Illuminate\Support\Carbon;
 
@@ -133,6 +134,37 @@ final class ServiceStatusReport
                 'last_error' => null,
                 'failures' => 0,
             ],
+            $this->gbpRow(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function gbpRow(): array
+    {
+        $enabled = (bool) config('services.google_business_profile.enabled', false);
+        $clientId = trim((string) config('services.google_business_profile.client_id', ''));
+        $clientSecret = trim((string) config('services.google_business_profile.client_secret', ''));
+        $configured = $clientId !== '' && $clientSecret !== '';
+        $connected = GbpOAuthCredential::agency()?->hasRefreshToken() ?? false;
+
+        return [
+            'key' => 'gbp',
+            'label' => 'Google Bedrijfsprofiel (Performance)',
+            'category' => 'gbp',
+            'enabled' => $enabled,
+            'requires_key' => true,
+            'configured' => $configured,
+            'base_url' => (string) config('services.google_business_profile.performance_base_url'),
+            'timeout' => (int) config('services.google_business_profile.timeout_seconds', 15),
+            'detail' => $connected
+                ? 'OAuth gekoppeld — /dev/gbp-oauth'
+                : 'OAuth niet gekoppeld — /dev/gbp-oauth',
+            'last_at' => GbpOAuthCredential::agency()?->connected_at,
+            'last_status' => $connected ? AiRunStatus::Succeeded->value : null,
+            'last_error' => null,
+            'failures' => 0,
         ];
     }
 

@@ -8,9 +8,14 @@ Hoi {{voornaam}},
 
 Je profiel in {{maand}}
 
-{{#if keer_gevonden}}{{keer_gevonden}} keer gevonden
+{{#if has_gbp_actions}}Hoeveel mensen actie ondernamen via je Google-profiel:
+{{belklikken}} belklikken
+{{routeverzoeken}} routeverzoeken
+{{websitekliks}} websitekliks
+{{/if}}{{#if keer_gevonden}}{{keer_gevonden}} keer gevonden
 {{/if}}{{#if keer_gebeld}}{{keer_gebeld}} keer gebeld
 {{/if}}{{#if nieuwe_reviews_regel}}{{nieuwe_reviews_regel}}
+{{/if}}{{#if gbp_metrics_unavailable}}De actiecijfers van je Google-profiel zet ik erbij zodra alles gekoppeld is.
 {{/if}}
 [{{button_label}}]({{cta_url}})
 

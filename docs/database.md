@@ -1,6 +1,6 @@
 # Databaseschema — Digitale Opname
 
-> **Documentversie:** 3.27 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 3.28 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: dit document beschrijft het **geïmplementeerde schema**, inclusief de uitbreidende dossiermigratie van BL-030 en BL-035 t/m BL-042 en de zelfstandige publieke interesse-inzendingen van BL-043. Bestaande antwoord-, bron-, upload-, review- en routetabellen blijven bewust bestaan naast de nieuwe dossierobjecten.
 ## Ontwerpprincipes
@@ -110,7 +110,10 @@ Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (
 | `website_url` | string nullable | Null → geen-website pad |
 | `kvk_number` | string(32) nullable | |
 | `place_id` | string nullable index | Google place_id (idempotent import) |
-| `entry` | string(16) | `mail` \| `brief` |
+| `gbp_location_id` | string(64) nullable index | GBP listing id (`locations/{id}`); ≠ Places `place_id` |
+| `gbp_performance_cache` | json nullable | Laatste maandtotalen (call/direction/website + optioneel vorige maand) |
+| `gbp_performance_fetched_at` | timestamp nullable | Cache-tijd (TTL via `GBP_CACHE_TTL_HOURS`) |
+| `entry` | string(16) | `mail` \| `brief` \| `website` |
 | `case_status` | string(32) | o.a. `intake`, `active`, `terugbellen` |
 | `profile_presence` | string(32) | `heeft_profiel` / `niet_geclaimd` / `geen_profiel` / `onbekend` |
 | `is_claimed` | bool nullable | Uit feitenblad `geclaimd.waarde` |
@@ -131,6 +134,21 @@ Persoonlijke Profielbeheer-keten (BL-175), 1:1 gekoppeld aan een `intakes`-rij (
 | `timestamps` | | |
 
 Zie [docs/profielbeheer.md](profielbeheer.md).
+
+### `profielbeheer_gbp_oauth_credentials`
+
+Agency OAuth voor Google Bedrijfsprofiel (BL-187). Eén rij `label=agency`.
+
+| Kolom | Type | Toelichting |
+|-------|------|-------------|
+| `id` | bigint PK | |
+| `label` | string(64) unique | Standaard `agency` |
+| `google_account_email` | string nullable | Bijv. info@jpwebcreation.nl |
+| `access_token` / `refresh_token` | text nullable | Laravel `encrypted` cast — nooit loggen of in git |
+| `access_token_expires_at` | timestamp nullable | Auto-refresh via refresh_token |
+| `scopes` | string nullable | o.a. `business.manage` |
+| `connected_at` | timestamp nullable | |
+| `timestamps` | | |
 
 ### `product_interests`
 
