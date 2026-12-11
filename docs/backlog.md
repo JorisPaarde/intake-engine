@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.45 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.46 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -36,10 +36,12 @@ BL-030 en BL-035 t/m BL-042 zijn in één uitbreidende implementatie geleverd. H
 
 Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid en veilige stapsgewijze migratie. `done`/`dropped` staan zonder volgnummer.
 
-**Nummering:** … **BL-184** Profielbeheer round 10. **BL-185** Profielbeheer website-start. Nieuwe items starten bij BL-186.
+**Nummering:** … **BL-186** Samen regelen op toegang. **BL-187** GBP Performance API maandrapport. Nieuwe items starten bij BL-188.
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
+| — | BL-187 | Profielbeheer: GBP Performance API (CALL_CLICKS + BUSINESS_DIRECTION_REQUESTS) in maandrapport | E5 | backlog | medium | na OAuth + location-id · expert council schilders |
+| — | BL-186 | Profielbeheer toegang: «Samen regelen in 10 minuten» (bel/WhatsApp/terugbel) | E5 | done | high | 2026-12-11 · PR #341 · expert council schilders · na BL-185 |
 | — | BL-185 | Profielbeheer publieke website-start `/profielbeheer/start` | E5 | done | high | 2026-12-11 · na BL-184 / jpwebcreation.nl-instroom |
 | — | BL-184 | Profielbeheer round 10: joris_e2e + staging mail→info@ + send-mail workflow | E5 | in_progress | high | 2026-12-10 · na UX-hertoets 9 PASS / keten-test Joris |
 | — | BL-183 | Profielbeheer UX round 8: geen_profiel toestemmingsvinkje + verificatievideo | E5 | done | high | 2026-12-10 · na BL-182 / besluit Joris 15:19 || — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
@@ -741,6 +743,18 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Status:** backlog · **Prioriteit:** medium · **Epic:** E3/E9 · **Volgt op:** BL-172
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
+
+### BL-187 — Profielbeheer: GBP Performance API in maandrapport
+
+- **Status:** backlog · **Prioriteit:** medium · **Epic:** E5 · **Volgt op:** GBP OAuth + location-resource · **Aanleiding:** expert council schilders (belklikken + routeverzoeken naast kaartplek/reviews)
+- **Doel:** `CALL_CLICKS` + `BUSINESS_DIRECTION_REQUESTS` (en bestaande impressions) via `locations/{locationId}:fetchMultiDailyMetricsTimeSeries` netjes in maandmail/`maandelijks` met graceful fallback.
+- **Blokkers nu:** geen GBP OAuth/tokenopslag in intake-engine; alleen Places `place_id` (≠ location resource); maandcijfers zijn placeholders/`—` of handmatig in scripts. Buiten code: Performance API aanzetten in GCP, OAuth-scope `business.manage`, location-id resolven.
+- **Acceptatie:** mock-HTTP Pest; bestaande maandmails breken nooit als API/scope leeg teruggeeft.
+
+### BL-186 — Profielbeheer toegang: «Samen regelen in 10 minuten»
+
+- **Status:** done · **Datum:** 2026-12-11 · **PR:** #341 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-185 · **Aanleiding:** expert council schilders (afhaken op verificatie/beheerder toevoegen)
+- **Resultaat:** rustig hulpblok op toegangsstap (bel / WhatsApp met bedrijfsnaam / terugbel via bestaande `RequestCallback` + `note=samen_regelen`); zelf-doen-route intact; Pest `SamenRegelenAccessHelpTest`; screenshots `toegang-390.png` / `toegang-1440.png`.
 
 ### BL-185 — Profielbeheer website-start (`/profielbeheer/start`)
 

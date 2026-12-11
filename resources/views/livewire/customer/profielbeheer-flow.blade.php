@@ -430,6 +430,9 @@
             @if ($gbpReceived)
                 <button type="button" wire:click="openPhotos" class="{{ $btnPrimary }} mt-4" data-testid="goto-photos">Verder naar foto’s</button>
             @endif
+            @if (! $gbpReceived)
+                @include('livewire.customer.partials.profielbeheer-samen-regelen')
+            @endif
             @include('livewire.customer.partials.profielbeheer-calm-help')
             @endif
         </section>

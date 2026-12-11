@@ -7,7 +7,7 @@ namespace App\Domains\Profielbeheer\Support;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 
 /**
- * Mailto for the calm help block (no calendar / video scheduling in this app).
+ * Mailto / WhatsApp for calm help (no calendar / video scheduling in this app).
  */
 final class CalmHelpLinks
 {
@@ -27,5 +27,19 @@ final class CalmHelpLinks
         return 'mailto:'.$to
             .'?subject='.rawurlencode('Hulp met mijn Google-profiel')
             .'&body='.rawurlencode($body);
+    }
+
+    /**
+     * WhatsApp deep-link for «Samen regelen» on the access step.
+     */
+    public static function samenRegelenWhatsapp(ProfielbeheerCase $case): string
+    {
+        $base = rtrim((string) config('profielbeheer.whatsapp_url', 'https://wa.me/31621228884'), '/');
+        $company = trim((string) ($case->company_name ?? ''));
+        $text = $company !== ''
+            ? 'Hoi Joris, ik wil graag samen mijn Google-toegang regelen voor '.$company.'.'
+            : 'Hoi Joris, ik wil graag samen mijn Google-toegang regelen.';
+
+        return $base.'?text='.rawurlencode($text);
     }
 }
