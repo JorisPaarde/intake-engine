@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer website-start (BL-185):** publieke `GET`/`POST /profielbeheer/start` (optioneel `?branche=schilder`) voor nieuwe klanten zonder briefcode; maakt `ProfielbeheerCase` met `entry=website`, `trial_months=0`, Places-lookup met soft-fail naar `onbekend`, daarna redirect naar `/profielbeheer/{code}`. Throttle 10/min per IP. Pest `WebsiteStartRouteTest`.
 - **Profielbeheer round 10 (BL-184):** staging-pilot `joris_e2e` (brief + `onbekend`, `info@jpwebcreation.nl`); `StagingMailGuard` (`Mail::alwaysTo` alleen op staging); artisan `profielbeheer:send-mail` / `profielbeheer:mail-status`; workflow `staging-profielbeheer-send-mail.yml` (send / smtp-status / enable-smtp). Pest StagingMailGuard + JorisE2e + SendMail.
 - **Profielbeheer UX round 9:** Playwright E2E `29-profielbeheer-access-stap` (verse load `?stap=toegang`, geen Alpine-dubbel).
 - **Staging Profielbeheer pilot `de_kwast_klaar`:** persona `de-kwast-klaar` (geen_profiel + consent + profile-created, geen mail); workflow schrijft key `de_kwast_klaar` met `?stap=toegang` voor het videoscherm.

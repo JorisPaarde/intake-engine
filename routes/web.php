@@ -34,6 +34,7 @@ use App\Http\Controllers\Profielbeheer\ProfielbeheerDagbordController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerImportController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerMailPreviewController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerProfileCreatedController;
+use App\Http\Controllers\Profielbeheer\ProfielbeheerStartController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerStatusController;
 use App\Http\Controllers\Profielbeheer\ProfielbeheerTasksController;
 use App\Http\Controllers\ProfileController;
@@ -62,6 +63,14 @@ Route::post('/interesse', ProductInterestController::class)
     ->name('product-interest.store');
 
 Route::get('/health', HealthController::class)->name('health');
+
+// Publieke website-start vóór /{code}, anders matcht "start" als code.
+Route::get('/profielbeheer/start', [ProfielbeheerStartController::class, 'create'])
+    ->middleware('throttle:profielbeheer-start')
+    ->name('profielbeheer.start');
+Route::post('/profielbeheer/start', [ProfielbeheerStartController::class, 'store'])
+    ->middleware('throttle:profielbeheer-start')
+    ->name('profielbeheer.start.store');
 
 Route::get('/profielbeheer/{code}', ProfielbeheerFlow::class)
     ->middleware('throttle:customer-intake')
