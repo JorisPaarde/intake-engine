@@ -77,6 +77,9 @@ final class ProfielbeheerFlow extends Component
 
     public string $callbackPhone = '';
 
+    /** Optional note for belverzoek (bijv. samen_regelen). */
+    public string $callbackNote = '';
+
     public string $copyFlash = '';
 
     /** Soft note after «Weet ik niet» (review). */
@@ -520,10 +523,23 @@ final class ProfielbeheerFlow extends Component
     {
         $this->recordCustomerTick();
         $this->callbackConfirmed = false;
+        $this->callbackNote = '';
         $this->showCallback = ! $this->showCallback;
         if ($this->showCallback) {
             $this->helpOpen = true;
         }
+    }
+
+    /**
+     * Opens the bestaande terugbel-formulier vanaf «Samen regelen» op de toegangsstap.
+     */
+    public function openSamenRegelenCallback(): void
+    {
+        $this->recordCustomerTick();
+        $this->callbackConfirmed = false;
+        $this->callbackNote = 'samen_regelen';
+        $this->showCallback = true;
+        $this->helpOpen = true;
     }
 
     public function submitCallback(): void
@@ -551,13 +567,16 @@ final class ProfielbeheerFlow extends Component
         RateLimiter::hit($key, 3600);
 
         $case = $this->case();
+        $note = trim($this->callbackNote);
         app(RequestCallback::class)->handle($case, [
             'name' => $this->callbackName,
             'phone' => $this->callbackPhone,
             'screen' => $this->screen,
+            'note' => $note !== '' ? $note : null,
         ]);
         $this->showCallback = false;
         $this->callbackConfirmed = true;
+        $this->callbackNote = '';
         $this->helpOpen = true;
         $this->dispatch(
             'notify',
@@ -632,6 +651,7 @@ final class ProfielbeheerFlow extends Component
             'phone' => (string) config('profielbeheer.phone'),
             'phoneTel' => (string) config('profielbeheer.phone_tel'),
             'whatsappUrl' => (string) config('profielbeheer.whatsapp_url'),
+            'samenRegelenWhatsappUrl' => CalmHelpLinks::samenRegelenWhatsapp($case),
             'termsUrl' => (string) config('profielbeheer.terms_url'),
             'offer' => config('profielbeheer.offer'),
             'trialMonths' => $trialMonths,

@@ -1,8 +1,8 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.17 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.18 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 10 mailguard). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-186 (website-start + «Samen regelen» op toegang). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord. GBP Performance API voor maandcijfers = BL-187 (nog niet in deze app).
 
 ## Doel
 
@@ -75,6 +75,14 @@ Bij `onbekend`: scherm «Heb je al een Google-bedrijfsprofiel?» (uitleg Google-
 
 Trigger onderaan elke stap. Auto-open als **vaste balk onderaan** (max 40% hoogte, CTAs naast elkaar, × «Hulp sluiten»): timer (90 s review/route/akkoord, 180 s toegang; opnieuw gezet na Livewire-schermwissel; reset bij elke tik); terugkeer alleen als laatste tik > 10 min geleden (`_steps_tick`, niet paginalaad); access «Nog niet binnen» > 24 u; tweede mislukte poging (akkoord-vinkje / review). Pagina-wrapper `#profielbeheer-page` krijgt `padding-bottom: calc(var(--help-bar-h) + 16px)` via ResizeObserver. Balk verborgen zolang input/textarea/select focus heeft. Geen timer/terugkeer-hulp op `geen_profiel`-toegang. «Bel me terug» = groene hoofdknop; «Stuur me een mailtje» omlijnd; bevestigingszin pas na belverzoek.
 
+### Samen regelen (toegangsstap, BL-186)
+
+Op de Google-toegangsstap (niet bij `onbekend`, niet als GBP al binnen is) staat naast de zelf-doen-stappen een rustig blok:
+
+> Liever samen regelen? In 10 minuten aan de telefoon of ik kom even langs
+
+Keuzes (≥44 px): **Bel** (`tel:+31621228884` / config `phone`), **WhatsApp** (`wa.me` + vooringevulde tekst met bedrijfsnaam via `CalmHelpLinks::samenRegelenWhatsapp`), **Bel me terug** → bestaande `RequestCallback` / hulpbalk-formulier met `callback_payload.note=samen_regelen` + mail naar `notify_mail_to` (Laravel-mail, nooit Resend). Pest: `SamenRegelenAccessHelpTest`.
+
 ## geen_profiel
 
 - Scherm vóór toestemming: kop «Ik maak je Google-profiel aan» + «Ik maak je Google-profiel voor je aan. Jij wordt eigenaar. Ik blijf beheerder…»
@@ -97,3 +105,16 @@ Kop: «Je Google-profiel». Klopt dit? (Klopt|Aanpassen naast elkaar, Overslaan 
 ## Status / volgende stap
 
 `next_step` kan `callback` («Eerst terugbellen»), `create_profile`, `profile_question`, of de bestaande ketenstappen zijn. Zonder Bearer → HTTP 401.
+
+## Maandrapport & Google-metrics
+
+Mailtemplate `mail/maandelijks.txt` vult `keer_gevonden` / `keer_gebeld` / `nieuwe_reviews*` handmatig of via scripts (`SendProfielbeheerTemplateMail` zet placeholders `—`). In deze repo is **geen** Google Business Profile OAuth, geen refresh-token-opslag, en geen GBP `locations/{locationId}`-resource — alleen Places `place_id` (andere ID-ruimte) via API-key lookup.
+
+**GBP Performance API** (`businessprofileperformance.googleapis.com/v1/locations/{locationId}:fetchMultiDailyMetricsTimeSeries`) kan `CALL_CLICKS` en `BUSINESS_DIRECTION_REQUESTS` (plus impressions) leveren, maar pas ná:
+
+1. Google Cloud: API **Business Profile Performance** aanzetten op het juiste project.
+2. OAuth voor het agency-account (scope o.a. `https://www.googleapis.com/auth/business.manage`) + veilige tokenopslag.
+3. Location-resource-naam resolven (Account Management / My Business API) — `place_id` volstaat niet.
+4. Koppeling case ↔ location + graceful fallback als metrics ontbreken.
+
+Zie backlog **BL-187**. Niet geforceerd ingebouwd in BL-186.

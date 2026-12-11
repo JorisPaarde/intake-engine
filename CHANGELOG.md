@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Profielbeheer «Samen regelen» (BL-186):** op de Google-toegangsstap een rustig hulpblok («Liever samen regelen? In 10 minuten…») met Bel (`tel:+31621228884`), WhatsApp (vooringevulde tekst met bedrijfsnaam) en terugbel via bestaande `RequestCallback` (`note=samen_regelen`, mail naar `notify_mail_to`). Zelf-doen-stappen blijven intact. Pest `SamenRegelenAccessHelpTest`. GBP Performance API voor maandcijfers bewust niet meegenomen (BL-187 / geen OAuth+location in deze app).
 - **Profielbeheer website-start (BL-185):** publieke `GET`/`POST /profielbeheer/start` (optioneel `?branche=schilder`) voor nieuwe klanten zonder briefcode; maakt `ProfielbeheerCase` met `entry=website`, `trial_months=0`, Places-lookup met soft-fail naar `onbekend`, daarna redirect naar `/profielbeheer/{code}`. Throttle 10/min per IP. Pest `WebsiteStartRouteTest`.
 - **Profielbeheer round 10 (BL-184):** staging-pilot `joris_e2e` (brief + `onbekend`, `info@jpwebcreation.nl`); `StagingMailGuard` (`Mail::alwaysTo` alleen op staging); artisan `profielbeheer:send-mail` / `profielbeheer:mail-status`; workflow `staging-profielbeheer-send-mail.yml` (send / smtp-status / enable-smtp). Pest StagingMailGuard + JorisE2e + SendMail.
 - **Profielbeheer UX round 9:** Playwright E2E `29-profielbeheer-access-stap` (verse load `?stap=toegang`, geen Alpine-dubbel).
