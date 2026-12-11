@@ -41,7 +41,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
 | — | BL-187 | Profielbeheer: GBP Performance API (CALL_CLICKS + BUSINESS_DIRECTION_REQUESTS) in maandrapport | E5 | backlog | medium | na OAuth + location-id · expert council schilders |
-| — | BL-186 | Profielbeheer toegang: «Samen regelen in 10 minuten» (bel/WhatsApp/terugbel) | E5 | done | high | 2026-12-11 · expert council schilders · na BL-185 |
+| — | BL-186 | Profielbeheer toegang: «Samen regelen in 10 minuten» (bel/WhatsApp/terugbel) | E5 | done | high | 2026-12-11 · PR #341 · expert council schilders · na BL-185 |
 | — | BL-185 | Profielbeheer publieke website-start `/profielbeheer/start` | E5 | done | high | 2026-12-11 · na BL-184 / jpwebcreation.nl-instroom |
 | — | BL-184 | Profielbeheer round 10: joris_e2e + staging mail→info@ + send-mail workflow | E5 | in_progress | high | 2026-12-10 · na UX-hertoets 9 PASS / keten-test Joris |
 | — | BL-183 | Profielbeheer UX round 8: geen_profiel toestemmingsvinkje + verificatievideo | E5 | done | high | 2026-12-10 · na BL-182 / besluit Joris 15:19 || — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
@@ -753,7 +753,7 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-186 — Profielbeheer toegang: «Samen regelen in 10 minuten»
 
-- **Status:** done · **Datum:** 2026-12-11 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-185 · **Aanleiding:** expert council schilders (afhaken op verificatie/beheerder toevoegen)
+- **Status:** done · **Datum:** 2026-12-11 · **PR:** #341 · **Prioriteit:** high · **Epic:** E5 · **Volgt op:** BL-185 · **Aanleiding:** expert council schilders (afhaken op verificatie/beheerder toevoegen)
 - **Resultaat:** rustig hulpblok op toegangsstap (bel / WhatsApp met bedrijfsnaam / terugbel via bestaande `RequestCallback` + `note=samen_regelen`); zelf-doen-route intact; Pest `SamenRegelenAccessHelpTest`; screenshots `toegang-390.png` / `toegang-1440.png`.
 
 ### BL-185 — Profielbeheer website-start (`/profielbeheer/start`)
