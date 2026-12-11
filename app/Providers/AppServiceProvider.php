@@ -84,6 +84,13 @@ class AppServiceProvider extends ServiceProvider
                 ->by(hash('sha256', (string) $request->ip()));
         });
 
+        RateLimiter::for('profielbeheer-start', function (Request $request) {
+            $perMinute = max(1, (int) config('profielbeheer.start.throttle_per_minute', 10));
+
+            return Limit::perMinute($perMinute)
+                ->by('pb-start:'.hash('sha256', (string) $request->ip()));
+        });
+
         // Embed start: per IP én per publieke sleutel (BL-152).
         RateLimiter::for('embed-start', function (Request $request) {
             $perHour = max(1, (int) config('intake.embed.throttle_per_hour', 30));

@@ -1,22 +1,24 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.16 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.17 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: BL-175 + BL-177–BL-184 (round 10: `joris_e2e` + staging-mailguard + handmatig mail-sturen). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
+Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 10 mailguard). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
 ## Doel
 
-Één keten voor Google Bedrijfsprofiel-beheer: feiten bevestigen → (eventueel) ja/voorwaarden → toegang → foto’s. Twee ingangen:
+Één keten voor Google Bedrijfsprofiel-beheer: feiten bevestigen → (eventueel) ja/voorwaarden → toegang → foto’s. Drie ingangen:
 
 | `entry` | Wie | Standaard trial |
 |---------|-----|-----------------|
 | `mail` | Jamie e.d. via persoonlijke maillink | 2 maanden (`trial_months`) — alleen Jamie |
 | `brief` | Schilders via QR/brief → bestaande landingspagina + `aanvraag.py` (ongewijzigd) | 0 (€79/mnd, geen «gratis») |
+| `website` | Nieuwe klanten via jpwebcreation.nl → `/profielbeheer/start` | 0 (€79/mnd, geen «gratis») |
 
 ## Routes
 
 | Route | Doel |
 |-------|------|
+| `GET`/`POST /profielbeheer/start` | Publieke website-start (optioneel `?branche=schilder`); maakt case (`entry=website`, `trial_months=0`) + Places-lookup (soft-fail → `onbekend`) en redirect naar `/{code}` |
 | `GET /profielbeheer/{code}` · `/p/{code}` | Livewire-flow (zonder login, doorstuurbaar) |
 | `GET /profielbeheer/{code}/status.json` | Interne status + `open_callbacks` / `open_tasks`. **Bearer** verplicht |
 | `POST /internal/profielbeheer/import` | Feitenblad-import (zelfde Bearer; optioneel `fresh=true`) |

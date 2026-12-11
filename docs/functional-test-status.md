@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.54 · **Laatste update:** 2026-12-10 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.55 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -12,6 +12,7 @@ Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / 
 
 | Onderdeel | Status | Getest op | Notities |
 |-----------|--------|-----------|----------|
+| Profielbeheer website-start (BL-185) | todo | — | Staging `/profielbeheer/start?branche=schilder` 390+1440: kop/prijs/formulier zonder «Profielbeheer»; POST → redirect flow met «Heb je al een Google-bedrijfsprofiel?» bij ontbrekende Places-key. |
 | Profielbeheer mail+brief (BL-175) | done | 2026-12-10 | Eerste staging-run Jamie/De Kwast/MC 390+1440 (pre-UX-fix). Hertest ná #328: zie «Profielbeheer UX-fix». |
 | Profielbeheer UX-fix (#328) | todo | — | Na merge + verse pilots-codes: 390+1440 review/agreement/done/access — geen PROFIELBEHEER-label, geen TODO-shots, «Lukt het niet?», website niet dubbel, Gelukt zonder mailbelofte, «Uitleg van Google», ‘In behandeling’. |
 | Profielbeheer UX-hertest access + fresh (#328 follow-up) | todo | — | Na merge: `gh workflow run staging-profielbeheer-pilots.yml -f fresh=true`; codes in run-log/artifact; Jamie/De Kwast/MC/Bibalie vóór formulier; access 390+1440: claim-woorden, top Bel mij terug, De Kwast-stappen, help-labels 44px, ✓ Gekopieerd aria-live, Toevoegen-callback. Mail-previews Bearer `/internal/profielbeheer/mail-previews`. |

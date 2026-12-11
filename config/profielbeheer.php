@@ -17,6 +17,13 @@ return [
 
     'phone_tel' => env('PROFIELBEHEER_PHONE_TEL', '+31621228884'),
 
+    /*
+    | Publieke website-start (/profielbeheer/start): rate limit per IP.
+    */
+    'start' => [
+        'throttle_per_minute' => (int) env('PROFIELBEHEER_START_THROTTLE_PER_MINUTE', 10),
+    ],
+
     'whatsapp_url' => env('PROFIELBEHEER_WHATSAPP_URL', 'https://wa.me/31621228884'),
 
     'terms_url' => env('PROFIELBEHEER_TERMS_URL', 'https://jpwebcreation.nl/algemene-voorwaarden/'),
