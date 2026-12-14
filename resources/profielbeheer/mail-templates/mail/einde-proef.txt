@@ -10,7 +10,7 @@ Over een week zijn je twee gratis maanden voorbij.
 {{#if samenvatting_werk}}
 Dit is wat ik deed: {{samenvatting_werk}}.
 {{/if}}
-Wil je doorgaan? Dan is het {{prijs_maand_excl}} per maand {{btw}}, je zegt per maand op. Doe je niets, dan stopt het en betaal je niets.
+Wil je doorgaan? Dan is het {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Je zegt per maand op. Doe je niets, dan stopt het en betaal je niets.
 
 [{{button_label}}]({{doorgaan_url}})
 

@@ -184,15 +184,15 @@
             <h1 class="text-xl font-bold tracking-tight">Bijna klaar</h1>
             @if ($termsOnly)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-terms-only">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @elseif ($hasTrial)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-trial">
-                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt dan elke maand een factuur per mail. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
+                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt dan elke maand een factuur per mail. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
                 </p>
             @else
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-no-trial">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw. Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @endif
             <label class="mt-4 flex min-h-11 items-start gap-3 text-sm">

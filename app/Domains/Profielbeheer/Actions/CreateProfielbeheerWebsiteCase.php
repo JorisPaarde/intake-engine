@@ -228,6 +228,11 @@ final class CreateProfielbeheerWebsiteCase
             ? User::query()->where('email', $email)->first()
             : null;
 
+        // Staging: zelfde fallback als staging-profielbeheer-pilots.yml (eerste user). Productie vereist een ingestelde aanmaker.
+        if ($user === null && app()->environment('staging')) {
+            $user = User::query()->orderBy('id')->first();
+        }
+
         if ($user === null) {
             throw new RuntimeException(
                 'Geen website-start aanmaker gevonden. Zet PROFIELBEHEER_PILOT_CREATOR_EMAIL.'

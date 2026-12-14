@@ -14,9 +14,9 @@ De eerste {{trial_label}} zijn gratis.
 
 Ik beantwoord je reviews. En als kerstcadeau krijg je een reviewkaart om makkelijk reviews te vragen.
 
-Na {{trial_label}} kies jij. Ga je door, dan is het {{prijs_maand_excl}} per maand {{btw}} en zeg je per maand op. Doe je niets, dan stopt het en betaal je niets.
+Na {{trial_label}} kies jij. Ga je door, dan is het {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Je zegt per maand op. Doe je niets, dan stopt het en betaal je niets.
 {{/if}}{{#if no_trial}}
-Het abonnement is {{prijs_maand_excl}} per maand {{btw}} en start meteen. Je zegt per maand op.
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Het start meteen. Je zegt per maand op.
 
 Ik beantwoord je reviews. En als kerstcadeau krijg je een reviewkaart om makkelijk reviews te vragen.
 {{/if}}

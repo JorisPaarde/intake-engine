@@ -75,6 +75,8 @@ final class MailTemplateRenderer
             'telefoon' => (string) config('profielbeheer.phone', '06 21 22 88 84'),
             'telefoon_tel' => (string) config('profielbeheer.phone_tel', '+31621228884'),
             'info_email' => (string) config('profielbeheer.manager_email', 'info@jpwebcreation.nl'),
+            'prijs_regulier_excl' => '€'.(string) config('profielbeheer.offer.regular_monthly_price_excl_btw', 99),
+            'oprichters_aantal' => (string) config('profielbeheer.offer.founder_limit', 10),
             'prijs_maand_excl' => '€'.(string) config('profielbeheer.offer.monthly_price_excl_btw', 79),
             'btw' => 'excl. btw',
             'trial_months' => 0,
