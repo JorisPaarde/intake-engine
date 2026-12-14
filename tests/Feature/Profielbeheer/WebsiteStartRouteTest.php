@@ -17,19 +17,24 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-test('get start toont rustige pagina zonder Profielbeheer-jargon', function () {
-    $this->get('/profielbeheer/start?branche=schilder')
+test('get start toont rustige pagina zonder Profielbeheer-jargon', function (string $query) {
+    $this->get('/profielbeheer/start'.$query)
         ->assertOk()
         ->assertSee('Start met je Google-bedrijfsprofiel', false)
-        ->assertSee('€79 per maand excl. btw: de oprichtersprijs voor de eerste 10 schilders', false)
+        ->assertSee('€79 per maand excl. btw: de oprichtersprijs voor de eerste 10 bedrijven', false)
         ->assertSee('wie later instapt betaalt €99 per maand excl. btw', false)
-        ->assertSee('name="branche"', false)
-        ->assertSee('value="schilder"', false)
         ->assertSee('Je Google-profiel', false)
         ->assertSee('Bel Joris op 06 21 22 88 84', false)
         ->assertDontSee('>Profielbeheer<', false)
-        ->assertDontSee('Profielbeheer', false);
-});
+        ->assertDontSee('Profielbeheer', false)
+        ->assertDontSee('schilders', false);
+
+    if ($query !== '') {
+        $this->get('/profielbeheer/start'.$query)
+            ->assertSee('name="branche"', false)
+            ->assertSee('value="schilder"', false);
+    }
+})->with(['algemeen' => '', 'branche' => '?branche=schilder']);
 
 test('post start weigert lege of ongeldige invoer met nederlandse fouten', function () {
     $this->from('/profielbeheer/start')
@@ -85,7 +90,8 @@ test('post start maakt website-case aan en redirect naar de flow', function () {
     $this->get('/profielbeheer/'.$case->code)
         ->assertOk()
         ->assertSee('Heb je al een Google-bedrijfsprofiel?', false)
-        ->assertDontSee('Profielbeheer', false);
+        ->assertDontSee('Profielbeheer', false)
+        ->assertDontSee('schilders', false);
 });
 
 test('start route is rate-limited per ip', function () {

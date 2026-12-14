@@ -26,7 +26,7 @@
         <section class="rounded-2xl border border-[#dde2da] bg-white p-5 shadow-sm" data-testid="screen-start">
             <h1 class="text-xl font-bold tracking-tight">Start met je Google-bedrijfsprofiel</h1>
             <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="start-lead">
-                €{{ $monthlyPrice }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $founderLimit }} schilders (wie later instapt betaalt €{{ $regularMonthlyPrice }} per maand excl. btw). All-in, geen opstartkosten en maandelijks opzegbaar. Vul hieronder je gegevens in, dan controleer je direct je profiel.
+                €{{ $monthlyPrice }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $founderLimit }} bedrijven (wie later instapt betaalt €{{ $regularMonthlyPrice }} per maand excl. btw). All-in, geen opstartkosten en maandelijks opzegbaar. Vul hieronder je gegevens in, dan controleer je direct je profiel.
             </p>
 
             <form method="POST" action="{{ route('profielbeheer.start.store') }}" class="mt-5 space-y-4" data-testid="start-form" novalidate>

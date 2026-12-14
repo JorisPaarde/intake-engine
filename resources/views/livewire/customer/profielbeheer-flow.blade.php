@@ -92,7 +92,9 @@
                     <article class="rounded-2xl border border-[#dde2da] bg-white p-4 shadow-sm" data-testid="block-{{ $block['id'] }}" wire:key="block-{{ $block['id'] }}">
                         <div class="flex items-start justify-between gap-3">
                             <h2 class="text-base font-semibold">{{ $title }}</h2>
-                            <span class="shrink-0 text-xs text-[#5e6862]">{{ $block['source_label'] }}</span>
+                            @if ($block['source_label'] !== '')
+                                <span class="shrink-0 text-xs text-[#5e6862]">{{ $block['source_label'] }}</span>
+                            @endif
                         </div>
 
                         @if ($editingBlock === $block['id'])
@@ -184,15 +186,15 @@
             <h1 class="text-xl font-bold tracking-tight">Bijna klaar</h1>
             @if ($termsOnly)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-terms-only">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} {{ $case->entry === \App\Domains\Profielbeheer\Enums\EntryChannel::Website ? 'bedrijven' : 'schilders' }} (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @elseif ($hasTrial)
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-trial">
-                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt dan elke maand een factuur per mail. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
+                    Je krijgt {{ $trialMonths }} {{ $trialMonths === 1 ? 'maand' : 'maanden' }} gratis. Daarna kies jij of je doorgaat voor €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} {{ $case->entry === \App\Domains\Profielbeheer\Enums\EntryChannel::Website ? 'bedrijven' : 'schilders' }} (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt dan elke maand een factuur per mail. Doe je niets, dan stopt het en betaal je niets. Opzeggen kan per maand.
                 </p>
             @else
                 <p class="mt-3 text-sm leading-relaxed text-[#414b45]" data-testid="agreement-copy-no-trial">
-                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} schilders (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
+                    Het is €{{ $offer['monthly_price_excl_btw'] }} per maand excl. btw: de oprichtersprijs voor de eerste {{ $offer['founder_limit'] }} {{ $case->entry === \App\Domains\Profielbeheer\Enums\EntryChannel::Website ? 'bedrijven' : 'schilders' }} (wie later instapt betaalt €{{ $offer['regular_monthly_price_excl_btw'] }} per maand excl. btw). Je krijgt elke maand een factuur per mail. Opzeggen kan per maand.
                 </p>
             @endif
             <label class="mt-4 flex min-h-11 items-start gap-3 text-sm">
