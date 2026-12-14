@@ -1,1 +1,1 @@
-{{ $plainBody }}
+{!! $plainBody !!}

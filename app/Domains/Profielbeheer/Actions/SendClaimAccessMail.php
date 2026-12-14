@@ -52,7 +52,7 @@ final class SendClaimAccessMail
 
         Mail::to($email)->send(new ProfielbeheerAccessMail($case, [
             'subject' => $rendered['subject'],
-            'plain' => $rendered['plain'],
+            'plain' => $rendered['text'],
             'html' => $rendered['html'],
         ], 'toegang-niet-geclaimd'));
 

@@ -11,7 +11,7 @@ final class MailTemplateRenderer
 {
     /**
      * @param  array<string, mixed>  $data
-     * @return array{meta: array<string, string>, body: string, subject: string|null, html: string, plain: string}
+     * @return array{meta: array<string, string>, body: string, subject: string|null, html: string, plain: string, text: string}
      */
     public function render(string $rawTemplate, array $data): array
     {
@@ -34,6 +34,8 @@ final class MailTemplateRenderer
             'subject' => $subject,
             'html' => $this->toHtmlPreview($subject, $filledBody, $buttonLabel, $buttonUrl, $meta['id'] ?? null, is_string($merged['_example_note'] ?? null) ? (string) $merged['_example_note'] : null),
             'plain' => $this->toPlainPreview($subject, $filledBody, $buttonLabel, $buttonUrl),
+            // Mailbody: zelfde tekst zonder de preview-regel "Onderwerp: …" (die staat al in de header).
+            'text' => $this->toPlainPreview(null, $filledBody, $buttonLabel, $buttonUrl),
         ];
     }
 

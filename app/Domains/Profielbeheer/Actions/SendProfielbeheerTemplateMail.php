@@ -87,7 +87,7 @@ final class SendProfielbeheerTemplateMail
 
         Mail::to($to)->send(new ProfielbeheerAccessMail($case, [
             'subject' => $rendered['subject'],
-            'plain' => $rendered['plain'],
+            'plain' => $rendered['text'],
             'html' => $rendered['html'],
         ], pathinfo($relative, PATHINFO_FILENAME)));
 
@@ -141,6 +141,9 @@ final class SendProfielbeheerTemplateMail
             'upload_url' => $customerUrl.'?stap=fotos',
             'doorgaan_url' => $customerUrl,
             'opzeg_url' => $customerUrl.'#opzeggen',
+            'review_link' => is_string($case->place_id) && $case->place_id !== ''
+                ? 'https://search.google.com/local/writereview?placeid='.rawurlencode($case->place_id)
+                : null,
             'telefoon' => (string) config('profielbeheer.phone'),
             'info_email' => (string) config('profielbeheer.manager_email'),
             'telefoon_wa' => ltrim((string) config('profielbeheer.phone_tel', '+31621228884'), '+'),

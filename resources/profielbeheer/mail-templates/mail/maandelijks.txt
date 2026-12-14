@@ -14,10 +14,10 @@ Je profiel in {{maand}}
 {{/if}}
 [{{button_label}}]({{cta_url}})
 
-Je reviewlink om naar klanten te sturen:
+{{#if review_link}}Je reviewlink om naar klanten te sturen:
 [Reviewlink]({{review_link}})
 
-[Opzeggen]({{opzeg_url}})
+{{/if}}[Opzeggen]({{opzeg_url}})
 
 Groet,
 Joris
