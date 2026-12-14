@@ -22,6 +22,8 @@ final class ProfielbeheerStartController extends Controller
             'phone' => (string) config('profielbeheer.phone'),
             'phoneTel' => (string) config('profielbeheer.phone_tel'),
             'monthlyPrice' => (int) config('profielbeheer.offer.monthly_price_excl_btw', 79),
+            'regularMonthlyPrice' => (int) config('profielbeheer.offer.regular_monthly_price_excl_btw', 99),
+            'founderLimit' => (int) config('profielbeheer.offer.founder_limit', 10),
         ]);
     }
 

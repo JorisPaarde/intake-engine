@@ -30,6 +30,8 @@ return [
 
     'offer' => [
         'monthly_price_excl_btw' => 79,
+        'regular_monthly_price_excl_btw' => 99,
+        'founder_limit' => 10,
         'posts_per_month' => 4,
         'pilot_free_months' => 2,
         'cancel_notice' => 'Maandelijks opzegbaar.',

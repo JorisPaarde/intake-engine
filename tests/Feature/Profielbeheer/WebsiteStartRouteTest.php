@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Profielbeheer\Actions\CreateProfielbeheerWebsiteCase;
 use App\Domains\Profielbeheer\Enums\EntryChannel;
 use App\Domains\Profielbeheer\Enums\ProfilePresence;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
@@ -20,7 +21,8 @@ test('get start toont rustige pagina zonder Profielbeheer-jargon', function () {
     $this->get('/profielbeheer/start?branche=schilder')
         ->assertOk()
         ->assertSee('Start met je Google-bedrijfsprofiel', false)
-        ->assertSee('€79 per maand excl. btw', false)
+        ->assertSee('€79 per maand excl. btw: de oprichtersprijs voor de eerste 10 schilders', false)
+        ->assertSee('wie later instapt betaalt €99 per maand excl. btw', false)
         ->assertSee('name="branche"', false)
         ->assertSee('value="schilder"', false)
         ->assertSee('Je Google-profiel', false)
@@ -103,4 +105,35 @@ test('start route is rate-limited per ip', function () {
     $this->post('/profielbeheer/start', [...$payload, 'email' => 'drie@example.com'])->assertTooManyRequests();
 
     expect(ProfielbeheerCase::query()->count())->toBe(2);
+});
+
+test('staging website-start valt terug op de eerste user als de ingestelde aanmaker ontbreekt', function (string $configured) {
+    $creator = $this->user;
+    $this->withoutMiddleware();
+    config(['profielbeheer.pilot_creator_email' => $configured]);
+    app()->instance('env', 'staging');
+
+    $this->post('/profielbeheer/start', [
+        'company_name' => 'Testschilder (TEST)',
+        'place_or_address' => 'Teststraat 1, 2011 TE Haarlem',
+        'contact_name' => 'Testschilder',
+        'email' => 'test@example.invalid',
+        'phone' => '0600000000',
+    ])->assertRedirect();
+
+    expect(ProfielbeheerCase::query()->sole()->intake->created_by)->toBe($creator->id);
+})->with(['leeg' => '', 'onbekend adres' => 'installateur@example.com']);
+
+test('buiten staging blijft een ontbrekende website-start aanmaker een fout', function () {
+    config(['profielbeheer.pilot_creator_email' => 'installateur@example.com']);
+
+    expect(fn () => app(CreateProfielbeheerWebsiteCase::class)->handle([
+        'company_name' => 'Testschilder (TEST)',
+        'place_or_address' => 'Teststraat 1, 2011 TE Haarlem',
+        'contact_name' => 'Testschilder',
+        'email' => 'test@example.invalid',
+        'phone' => '0600000000',
+    ]))->toThrow(RuntimeException::class, 'Geen website-start aanmaker gevonden');
+
+    expect(ProfielbeheerCase::query()->count())->toBe(0);
 });

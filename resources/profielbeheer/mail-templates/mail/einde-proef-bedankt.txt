@@ -4,7 +4,7 @@ subject: Bedankt – je gaat door met je Google-profiel
 ---
 Hoi {{voornaam}},
 
-Bedankt. Vanaf {{factuur_start}} krijg je elke maand een factuur van {{prijs_maand_excl}} {{btw}}.
+Bedankt. Vanaf {{factuur_start}} krijg je elke maand een factuur van {{prijs_maand_excl}} {{btw}}. Dat is de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders.
 
 Ik houd je profiel bij. [Liever stoppen?]({{opzeg_url}})
 Zeggen per maand op kan altijd.
