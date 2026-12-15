@@ -20,6 +20,8 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Profielbeheer review/start:** bronlabels tonen «van Google» alleen als alle getoonde, niet-lege velden in het blok een Google-bron hebben (inclusief controle van het telefoonnummer); aangepaste blokken en gevulde website-startblokken tonen «van jou», overige blokken blijven zonder label; een profielmatch of website-URL schrijft geen herkomst meer toe aan het hele blok. Algemene website-start en bijbehorend akkoord gebruiken «bedrijven» bij dezelfde oprichtersprijs.
+
 - **Profielbeheer UX round 8c (BL-183):** videoscherm «Je doet twee dingen» + bijgewerkte videostappen + afsluitzin zonder doorlooptijd; mail zonder herhaalde klaar-zin; consent-fout focus/scroll naar vinkje.
 - **Profielbeheer UX round 8b (BL-183):** videoscherm na aanmaken — kop «Je Google-profiel staat klaar»; eigenaar-uitnodiging één keer («… Tik op Accepteren.»); afsluitzin «Klaar? Dan zie ik je staan en doe ik de rest.»; zelfde de-dupe in `toegang-profiel-klaar`.
 - **Profielbeheer UX round 8 (BL-183):** create_profile-taak en day-0-mail pas ná toestemming; Dagbord/status.json tonen consent.

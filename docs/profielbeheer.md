@@ -1,6 +1,6 @@
 # Profielbeheer — persoonlijke keten
 
-> **Documentversie:** 1.17 · **Laatste update:** 2026-12-11 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 1.19 · **Laatste update:** 2026-12-14 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 10 mailguard). Mails/herinneringen/Rompslomp blijven deels in `jpwebcreation-scripts`; dit document dekt intake-engine + dry-run previews + Bearer Dagbord.
 
@@ -89,6 +89,19 @@ Klant nodigt `info@jpwebcreation.nl` uit als **Beheerder** (Mensen en toegang �
 ## UX-schermen
 
 Kop: «Je Google-profiel». Klopt dit? (Klopt|Aanpassen naast elkaar, Overslaan eronder) → Bijna klaar → Gelukt → Laat zien hoe (niet bij onbekend) → Foto’s. Geen help bovenaan. Layout: `customer.js` (geen `Alpine.start`; Livewire 3 is de enige Alpine). Toegangsmails HTML: «Bel mij terug» als tikbare link (≥44 px); plain text houdt de URL op een eigen regel. Verificatievideo-stappen op scherm/mail als a–d.
+
+### Bronlabels bij Klopt dit?
+
+De blokken tonen `confirmed_fields`; `entry`, een `place_id` en `profile_presence` bewijzen niet dat deze waarden van Google komen. Website-start vult bedrijfsgegevens en werkgebied uit klantinvoer, ook na een geslaagde Places-lookup. `extraction_sources` bevat website-extracties, maar koppelt die niet aan alle getoonde reviewwaarden. Alleen een website-URL is daarom ook geen bewijs voor «van je website».
+
+Regel in `ReviewBlocks`, per blok:
+
+- Een door de klant aangepast blok (`_decisions=edited`) krijgt «van jou».
+- Bij `fact_sheet` of `_from_fact_sheet` krijgen alleen blokken waarvan **alle getoonde, niet-lege velden** een aantoonbare Google-bron hebben «van Google». De veldkoppeling is `company_name` → `naam`, `address` → `adres`, `phone` → `telefoon`, `website` → `website`, `services` → `hoofdcategorie`, `work_area` → `plaats`, `opening_hours` → `openingstijden_aanwezig`. Controleer `bron` (bij website ook `bron_profiel` wanneer `bron` ontbreekt) op Google/Maps/my_business, hoofdletterongevoelig. Interne, fictieve, ontkennende of ontbrekende bronnen tellen niet. Een getoond telefoonnummer moet bovendien na telefoonopmaak gelijk zijn aan `telefoon.nummer`; een afwijkend aanvraagnummer verhindert het Google-label. Een extra getoond veld zonder bron (zoals KvK of merken) verhindert het label ook. Gemengde of lege blokken krijgen geen label.
+- Website-start (`entry=website` of `_from_website_start`) krijgt «van jou» bij elk gevuld blok, inclusief Wat je doet.
+- In overige gevallen blijft het label leeg. Klantlabels bevatten uitsluitend «van Google», «van jou» of niets; interne bronbenamingen worden nooit getoond.
+
+De algemene startpagina gebruikt «bedrijven» bij de oprichtersprijs; ook het akkoord bij `entry=website` is branche-neutraal. Prijzen en bestaande mail-/briefteksten blijven gelijk.
 
 ## Mail-previews (o.a.)
 
