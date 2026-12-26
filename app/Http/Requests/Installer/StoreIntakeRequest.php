@@ -6,6 +6,7 @@ namespace App\Http\Requests\Installer;
 
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Services\PublicDemoSession;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\ContributionMode;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,7 +36,12 @@ class StoreIntakeRequest extends FormRequest
             'address_city' => ['required', 'string', 'max:120'],
             'address_lookup_id' => ['nullable', 'string', 'regex:/^adr-[a-f0-9]{32}$/'],
             'internal_note' => ['nullable', 'string', 'max:5000'],
-            'template_key' => ['required', 'string', Rule::exists('intake_templates', 'key')->where('is_active', true)],
+            'template_key' => [
+                'required',
+                'string',
+                Rule::in(SurveyTemplates::keys()),
+                Rule::exists('intake_templates', 'key')->where('is_active', true),
+            ],
             'workflow_mode' => ['required', Rule::enum(ContributionMode::class)],
             // BL-016: optional installer pre-answers (question_key => value). CreateIntake
             // whitelists these against the pinned version's installer_prefillable questions.

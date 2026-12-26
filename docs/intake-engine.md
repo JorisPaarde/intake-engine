@@ -1,8 +1,8 @@
 # Vragen- en takenengine
 
-> **Documentversie:** 2.58 · **Laatste update:** 2026-11-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.59 · **Laatste update:** 2026-12-26 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
-Status: de templatewizard is **geïmplementeerd t/m airco v33** en werkt als bijdrage-/takenengine binnen één centrale opname. Productmodel en rollen: [product-model.md](product-model.md). UI-taal: [language.md](language.md).
+Status: de templatewizard is **geïmplementeerd t/m airco v35** en **schilders v1** (BL-186); zij werkt als bijdrage-/takenengine binnen één centrale opname. Productmodel en rollen: [product-model.md](product-model.md). UI-taal: [language.md](language.md).
 
 ## Doel
 
@@ -13,7 +13,7 @@ De engine is **niet** de technische bron van waarheid. Zij verzamelt bewijs en w
 ## Huidige opbouw
 
 ```
-Template (key: airco)
+Template (key: airco | schilders | …)
   └── Version (v1, v2, … published)   ← nieuwe intakes pinnen op latest published
         └── Sections (ordered)
               └── Questions (typed)
@@ -21,13 +21,28 @@ Template (key: airco)
                     └── Rules (conditioneel show/require)
 ```
 
-Bron van template-inhoud in MVP:
+Bron van template-inhoud:
 
-1. **PHP/array-config** in repo (`database/data/templates/airco/v1.php`, `v2.php`, …)
+1. **PHP/array-config** in repo (`database/data/templates/airco/…`, `schilders/v1.php`, `profielbeheer/v1.php`)
 2. **Seeder** die gepubliceerde `intake_template_version`s + children schrijft (idempotent per versienummer)
 3. Geen visuele formulierbouwer
 
 Runtime leest altijd uit de database (de gepinde versie), nooit rechtstreeks uit views/controllers.
+
+**Survey-templates** (create / demo / IntakeWizard): `airco` en `schilders` via `SurveyTemplates` / `config('intake.survey_template_keys')`. Profielbeheer is een apart productpad en verschijnt niet als “Type opname”.
+
+### Schildersopname (BL-186)
+
+Template-key `schilders`, versie 1. Korte klantflow (~6 schermen) voor een huiseigenaar op de telefoon:
+
+1. **Type** (`paint_scope`): binnen / buiten / beide — stuurt show-rules.
+2. **Wat** — buiten: `exterior_surfaces` + `dwelling_size` (wizard_group); binnen: `interior_surfaces` + `interior_scale`; bij beide beide groepen.
+3. **Staat** (`work_condition`): goed / matig / slecht / nieuwbouw of stucwerk.
+4. **Bereikbaarheid** (`access_notes`): begane grond / 1e / hoog werk / monument of bijzondere kleur.
+5. **Foto’s**: overzicht verplicht; close-up verplicht bij matig/slecht (`require`-regel).
+6. **Timing & contact**: periode, postcode/adres, naam/telefoon/e-mail, privacy + waarheidsbevestiging.
+
+Geen `photo_analysis`-profiel (geen live AI nodig). Demo: `/demo/start?template=schilders`.
 
 ## Rol binnen de centrale opname
 

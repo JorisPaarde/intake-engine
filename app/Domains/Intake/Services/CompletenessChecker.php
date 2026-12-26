@@ -14,6 +14,7 @@ use App\Domains\Intake\Models\IntakeUpload;
 use App\Domains\Intake\Support\MustAcceptQuestions;
 use App\Domains\Intake\Support\PhotoContinueAnywayAttention;
 use App\Domains\Intake\Support\PrefillSources;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Domains\Intake\Support\TechnicalProposalCopy;
 use App\Domains\Intake\Support\UploadSupersessionResolver;
 use App\Enums\AircoConnectionStatus;
@@ -97,18 +98,32 @@ final class CompletenessChecker
             'followUpRounds.items.uploads',
             'contributionTasks',
             'dossierSubjects.records',
+            'templateVersion.template',
         ]);
         $points = [];
 
-        $splitPoint = $this->splitConfigurationPoint($intake);
-        if ($splitPoint !== null) {
-            $points[] = $splitPoint;
+        $version->loadMissing('template');
+        $intake->loadMissing('templateVersion.template');
+        $templateKey = (string) ($version->template->key !== ''
+            ? $version->template->key
+            : ($intake->templateVersion->template->key ?? ''));
+
+        // Airco-specifieke aandachtspunten alleen op airco-templates (BL-186).
+        if (SurveyTemplates::isAirco($templateKey)) {
+            $splitPoint = $this->splitConfigurationPoint($intake);
+            if ($splitPoint !== null) {
+                $points[] = $splitPoint;
+            }
         }
 
         $points = [
             ...$points,
             ...$this->photoContinueAnywayPoints($intake, $version),
         ];
+
+        if (! SurveyTemplates::isAirco($templateKey)) {
+            return $points;
+        }
 
         return [
             ...$points,

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Demo;
 
 use App\Domains\Intake\Actions\StartDemoIntake;
 use App\Domains\Intake\Services\PublicDemoWorkspaceProvisioner;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,8 @@ final class StartDemoController extends Controller
             Auth::logout();
         }
 
+        $templateKey = $this->resolveTemplateKey($request);
+
         $creator = $startDemoIntake->handle();
 
         Auth::login($creator);
@@ -50,16 +53,30 @@ final class StartDemoController extends Controller
             'public_demo_intake_ids' => [],
             'public_demo_path_chosen' => null,
             'public_demo_scenario_loaded' => false,
+            'public_demo_template_key' => $templateKey,
         ]);
+
+        $welcome = SurveyTemplates::isSchilders($templateKey)
+            ? 'Welkom in de schildersdemo. Alles is fictief en wordt na '.$ttlHours.' uur verwijderd.'
+            : 'Welkom in de interactieve demo. Alles is fictief en wordt na '.$ttlHours.' uur verwijderd.';
 
         return redirect()
             ->route('dashboard')
-            ->with(
-                'status',
-                'Welkom in de interactieve demo. Alles is fictief en wordt na '
-                    .$ttlHours
-                    .' uur verwijderd.',
-            )
+            ->with('status', $welcome)
             ->with('demo_coachmark', 'welcome');
+    }
+
+    private function resolveTemplateKey(Request $request): string
+    {
+        $candidate = $request->input('template', $request->query('template'));
+        if (is_string($candidate) && SurveyTemplates::isSurvey($candidate)) {
+            return $candidate;
+        }
+
+        $fallback = config('intake.demo.default_template_key', SurveyTemplates::AIRCO);
+
+        return is_string($fallback) && SurveyTemplates::isSurvey($fallback)
+            ? $fallback
+            : SurveyTemplates::defaultKey();
     }
 }

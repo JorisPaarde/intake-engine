@@ -25,9 +25,15 @@
 
                     <div>
                         <x-input-label for="template_key" value="Type opname" />
+                        @php
+                            $selectedTemplateKey = old(
+                                'template_key',
+                                $demoValue('template_key', $defaultTemplateKey ?? 'airco')
+                            );
+                        @endphp
                         <select id="template_key" name="template_key" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
                             @foreach ($templates as $template)
-                                <option value="{{ $template->key }}" @selected(old('template_key', 'airco') === $template->key)>
+                                <option value="{{ $template->key }}" @selected($selectedTemplateKey === $template->key)>
                                     {{ $template->name }}
                                 </option>
                             @endforeach
