@@ -30,6 +30,7 @@ use App\Domains\Intake\Services\WorkspacePrimaryActionResolver;
 use App\Domains\Intake\Support\CustomerConsentPresenter;
 use App\Domains\Intake\Support\CustomerTaskStatusPresenter;
 use App\Domains\Intake\Support\FollowUpEvidenceReview;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoConnectionStatus;
 use App\Enums\AircoOptionStatus;
 use App\Enums\AiRunStatus;
@@ -60,37 +61,46 @@ class IntakeController extends Controller
     {
         $this->authorize('create', Intake::class);
 
+        $surveyKeys = SurveyTemplates::keys();
         $templates = IntakeTemplate::query()
             ->where('is_active', true)
+            ->whereIn('key', $surveyKeys)
             ->orderBy('name')
             ->get();
 
         $isPublicDemo = $publicDemoSession->isActive($request);
         $demoDefaults = null;
-
         $demoAddressExample = null;
+        $defaultTemplateKey = SurveyTemplates::defaultKey();
 
         if ($isPublicDemo) {
+            $defaultTemplateKey = $publicDemoSession->templateKey($request);
             // Geen @demo.invalid in value/placeholder — uniek e-mailadres wordt bij opslaan gezet.
             // Naam + postcode/huisnummer typt de installateur zelf (DEMO_* alleen tiptekst).
             $demoDefaults = [
                 'internal_note' => 'Fictieve interactieve demo — geen echte klant of offerte.',
+                'template_key' => $defaultTemplateKey,
             ];
+            $domain = config('intake.demo.domains.'.$defaultTemplateKey, []);
+            $domain = is_array($domain) ? $domain : [];
             $demoAddressExample = [
                 'line' => (string) config('intake.demo.address.line', 'Bernadottelaan 273'),
                 'postal_code' => (string) config('intake.demo.address.postal_code', '2037GR'),
                 'house_number' => (int) config('intake.demo.address.house_number', 273),
                 'city' => (string) config('intake.demo.address.city', 'Haarlem'),
-                'customer_name' => (string) config('intake.demo.customer_name', 'Familie de Vries'),
-                'request_reason' => (string) config(
-                    'intake.demo.request_reason',
-                    'Twee slaapkamers op zolder koelen; het wordt daar te warm in de zomer.',
-                ),
+                'customer_name' => (string) ($domain['customer_name']
+                    ?? config('intake.demo.customer_name', 'Familie de Vries')),
+                'request_reason' => (string) ($domain['request_reason']
+                    ?? config(
+                        'intake.demo.request_reason',
+                        'Twee slaapkamers op zolder koelen; het wordt daar te warm in de zomer.',
+                    )),
             ];
         }
 
         return view('installer.intakes.create', [
             'templates' => $templates,
+            'defaultTemplateKey' => $defaultTemplateKey,
             'isPublicDemo' => $isPublicDemo,
             'demoDefaults' => $demoDefaults,
             'demoAddressExample' => $demoAddressExample,

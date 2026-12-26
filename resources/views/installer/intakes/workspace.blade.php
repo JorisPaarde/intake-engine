@@ -223,7 +223,12 @@
                         || $photoCount > 0
                         || $intake->aircoPlacements->isNotEmpty()
                         || $intake->aircoInstallationOptions->isNotEmpty();
-                    $showSampleDossierCta = ! ($demoScenarioLoaded ?? false) && ! $demoWorkStarted;
+                    $demoTemplateKey = $intake->templateVersion?->template?->key
+                        ?? \App\Domains\Intake\Support\SurveyTemplates::AIRCO;
+                    // Voorbeelddossier is airco-only; schildersdemo volgt de echte klantflow.
+                    $showSampleDossierCta = \App\Domains\Intake\Support\SurveyTemplates::isAirco($demoTemplateKey)
+                        && ! ($demoScenarioLoaded ?? false)
+                        && ! $demoWorkStarted;
                 @endphp
                 <section id="demo-intro" class="overflow-hidden rounded-3xl border border-sky-200 bg-sky-50 shadow-sm" data-demo-anchor="workspace-intro">
                     <div class="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-center">

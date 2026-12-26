@@ -82,12 +82,20 @@ final class CustomerCompletionSummary
             ->keyBy('key') ?? collect();
 
         $keys = [
+            // Airco
             'cooling_heating',
             'ownership',
             'landlord_permission',
             'outdoor_location',
             'noise_sensitive',
             'brand_preference',
+            // Schilders (BL-186)
+            'paint_scope',
+            'work_condition',
+            'desired_timing',
+            'exterior_surfaces',
+            'interior_surfaces',
+            'dwelling_size',
         ];
 
         $lines = [];
@@ -133,6 +141,12 @@ final class CustomerCompletionSummary
             'outdoor_location' => 'Plek buitenunit',
             'noise_sensitive' => 'Geluidsgevoelig',
             'brand_preference' => 'Merkvoorkeur',
+            'paint_scope' => 'Type schilderwerk',
+            'work_condition' => 'Staat van het werk',
+            'desired_timing' => 'Gewenste periode',
+            'exterior_surfaces' => 'Buiten',
+            'interior_surfaces' => 'Binnen',
+            'dwelling_size' => 'Woningtype',
             default => $fallback,
         };
     }

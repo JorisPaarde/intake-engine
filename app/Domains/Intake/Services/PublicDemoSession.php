@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Intake\Services;
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -151,7 +152,25 @@ final class PublicDemoSession
             'public_demo_intake_ids',
             'public_demo_path_chosen',
             'public_demo_scenario_loaded',
+            'public_demo_template_key',
         ];
+    }
+
+    /**
+     * Survey-template voor deze demosessie (airco of schilders).
+     */
+    public function templateKey(Request $request): string
+    {
+        $raw = $request->session()->get('public_demo_template_key');
+        if (is_string($raw) && SurveyTemplates::isSurvey($raw)) {
+            return $raw;
+        }
+
+        $fallback = config('intake.demo.default_template_key', SurveyTemplates::AIRCO);
+
+        return is_string($fallback) && SurveyTemplates::isSurvey($fallback)
+            ? $fallback
+            : SurveyTemplates::defaultKey();
     }
 
     public function forget(Request $request): void

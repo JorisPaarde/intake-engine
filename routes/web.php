@@ -134,7 +134,8 @@ Route::post('/embed/{public_key}', [EmbedIntakeController::class, 'store'])
     ->middleware('throttle:embed-start')
     ->name('embed.store');
 
-Route::post('/demo/start', StartDemoController::class)
+// GET + POST: deelbare demo-URL’s (bijv. /demo/start?template=schilders, BL-186).
+Route::match(['get', 'post'], '/demo/start', StartDemoController::class)
     ->middleware(['throttle:demo-start'])
     ->name('demo.start');
 

@@ -75,12 +75,28 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Survey templates (Digitale Opname)
+    |--------------------------------------------------------------------------
+    |
+    | Keys that appear as “Type opname” on create / demo. Profielbeheer is a
+    | separate product path and is never listed here.
+    |
+    */
+
+    'survey_template_keys' => ['airco', 'schilders'],
+    'default_survey_template_key' => env('INTAKE_DEFAULT_SURVEY_TEMPLATE', 'airco'),
+
     'demo' => [
         'enabled' => filter_var(env('DEMO_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
         'ttl_hours' => (int) env('DEMO_TTL_HOURS', 2),
         'user_email' => env('DEMO_USER_EMAIL', 'demo@intake-engine.invalid'),
         'installer_password' => env('DEMO_INSTALLER_PASSWORD'),
         'throttle_per_hour' => (int) env('DEMO_THROTTLE_PER_HOUR', 5),
+
+        // Default demo domain when POST /demo/start has no template (airco product funnel).
+        'default_template_key' => env('DEMO_TEMPLATE_KEY', 'airco'),
 
         /*
         | Tipadres op het create-formulier (niet vooringevuld). De installateur typt
@@ -102,6 +118,27 @@ return [
             'DEMO_REQUEST_REASON',
             'Twee slaapkamers op zolder koelen; het wordt daar te warm in de zomer.',
         ),
+
+        /*
+        | Per-domein tipteksten voor de publieke demo. De create-view kiest
+        | op basis van public_demo_template_key (gezet bij demo.start).
+        */
+        'domains' => [
+            'airco' => [
+                'customer_name' => env('DEMO_CUSTOMER_NAME', 'Familie de Vries'),
+                'request_reason' => env(
+                    'DEMO_REQUEST_REASON',
+                    'Twee slaapkamers op zolder koelen; het wordt daar te warm in de zomer.',
+                ),
+            ],
+            'schilders' => [
+                'customer_name' => env('DEMO_SCHILDERS_CUSTOMER_NAME', 'Familie Jansen'),
+                'request_reason' => env(
+                    'DEMO_SCHILDERS_REQUEST_REASON',
+                    'Buitenschilderwerk: kozijnen en boeidelen, onderhoudslaag.',
+                ),
+            ],
+        ],
     ],
 
     /*

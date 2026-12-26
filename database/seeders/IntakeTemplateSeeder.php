@@ -11,6 +11,8 @@ class IntakeTemplateSeeder extends Seeder
 {
     public const PROFIELBEHEER_TEMPLATE_PATH = 'data/templates/profielbeheer/v1.php';
 
+    public const SCHILDERS_TEMPLATE_PATH = 'data/templates/schilders/v1.php';
+
     public const ALL_AIRCO_TEMPLATE_PATHS = [
         'data/templates/airco/v1.php',
         'data/templates/airco/v2.php',
@@ -64,6 +66,10 @@ class IntakeTemplateSeeder extends Seeder
         /** @var array<string, mixed> $profielbeheer */
         $profielbeheer = require database_path(self::PROFIELBEHEER_TEMPLATE_PATH);
         $publisher->handle($profielbeheer);
+
+        /** @var array<string, mixed> $schilders */
+        $schilders = require database_path(self::SCHILDERS_TEMPLATE_PATH);
+        $publisher->handle($schilders);
     }
 
     /**
