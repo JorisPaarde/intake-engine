@@ -40,7 +40,7 @@ Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
-| — | BL-186 | Schildersopname: branche-template + demo-flow (6 stappen) | E1/E5/E7 | in_progress | high | 2026-12-26 · brief schilders Digitale Opname |
+| — | BL-186 | Schildersopname: branche-template + demo-flow (6 stappen) | E1/E5/E7 | in_progress | high | 2026-12-26 · PR #345 · brief schilders Digitale Opname |
 | — | BL-185 | Profielbeheer publieke website-start `/profielbeheer/start` | E5 | done | high | 2026-12-11 · na BL-184 / jpwebcreation.nl-instroom |
 | — | BL-184 | Profielbeheer round 10: joris_e2e + staging mail→info@ + send-mail workflow | E5 | in_progress | high | 2026-12-10 · na UX-hertoets 9 PASS / keten-test Joris |
 | — | BL-183 | Profielbeheer UX round 8: geen_profiel toestemmingsvinkje + verificatievideo | E5 | done | high | 2026-12-10 · na BL-182 / besluit Joris 15:19 || — | BL-182 | Profielbeheer UX round 7: Beheerder-only, geen_profiel eigenaar-overdracht, hulpbalk ~80px, mail-links | E5 | done | high | 2026-12-10 · PR #334 · na BL-181 / besluit Joris + hertoets 6 |
@@ -745,7 +745,7 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 
 ### BL-186 — Schildersopname branche-template + demo-flow
 
-- **Status:** in_progress · **Datum:** 2026-12-26 · **Prioriteit:** high · **Epic:** E1/E5/E7 · **Aanleiding:** brief schilders Digitale Opname (26 dec 2026)
+- **Status:** in_progress · **Datum:** 2026-12-26 · **PR:** #345 · **Prioriteit:** high · **Epic:** E1/E5/E7 · **Aanleiding:** brief schilders Digitale Opname (26 dec 2026)
 - **Doel:** complete schildersversie via bestaande template-engine: 6 klantstappen (type → wat → staat → bereikbaarheid → foto’s → timing/contact), conditioneel binnen/buiten/beide, demo-tenant met `?template=schilders`, geen airco-aandachtspunten op niet-airco templates.
 - **Acceptatie:** template `schilders` v1 gepubliceerd via seeder; create-formulier toont survey-templates (airco + schilders, geen profielbeheer); demo `GET|POST /demo/start?template=schilders`; Pest `SchildersTemplateFlowTest`; geen merge/deploy zonder akkoord.
 - **Resultaat (PR):** zie CHANGELOG Unreleased · `database/data/templates/schilders/v1.php` · `SurveyTemplates` · CompletenessChecker airco-gate · CustomerCompletionSummary highlights.
