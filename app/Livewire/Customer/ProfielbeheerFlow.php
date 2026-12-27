@@ -23,6 +23,7 @@ use App\Domains\Profielbeheer\Support\CaseTasks;
 use App\Domains\Profielbeheer\Support\DutchPhone;
 use App\Domains\Profielbeheer\Support\HelpPanel;
 use App\Domains\Profielbeheer\Support\ReviewBlocks;
+use App\Domains\Profielbeheer\Support\SchildersProfielbeheer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -643,6 +644,7 @@ final class ProfielbeheerFlow extends Component
             'helpMailto' => CalmHelpLinks::helpEmail($case),
             'profileCreated' => CaseTasks::isProfileCreated($case),
             'createProfileOpen' => CaseTasks::hasOpen($case, CaseTasks::TYPE_CREATE_PROFILE),
+            'isSchildersProfiel' => SchildersProfielbeheer::matches($case),
         ])->layout('layouts.profielbeheer');
     }
 

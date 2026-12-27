@@ -7,6 +7,7 @@ namespace App\Domains\Profielbeheer\Actions;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
+use App\Domains\Profielbeheer\Support\SchildersProfielbeheer;
 use App\Mail\ProfielbeheerAccessMail;
 use App\Mail\ProfielbeheerProfileReady;
 use Illuminate\Support\Facades\Mail;
@@ -101,15 +102,17 @@ final class SendProfielbeheerTemplateMail
 
     private function resolveTemplatePath(ProfielbeheerCase $case, string $mailKey): ?string
     {
+        $schilder = SchildersProfielbeheer::matches($case);
+
         return match ($mailKey) {
             'day0' => AccessMailGate::templateRelativePath($case, 'day0'),
             'day2' => AccessMailGate::templateRelativePath($case, 'day2'),
             'day5' => AccessMailGate::templateRelativePath($case, 'day5'),
             'claim' => 'mail/toegang-niet-geclaimd.txt',
-            'aanbod' => 'mail/aanbod.txt',
-            'start-brief' => 'mail/start-brief.txt',
-            'fotos' => 'mail/fotos.txt',
-            'maandelijks' => 'mail/maandelijks.txt',
+            'aanbod' => $schilder ? 'mail/aanbod-schilder.txt' : 'mail/aanbod.txt',
+            'start-brief' => $schilder ? 'mail/start-brief-schilder.txt' : 'mail/start-brief.txt',
+            'fotos' => $schilder ? 'mail/fotos-schilder.txt' : 'mail/fotos.txt',
+            'maandelijks' => $schilder ? 'mail/maandoverzicht-schilder.txt' : 'mail/maandelijks.txt',
             'einde-proef' => 'mail/einde-proef.txt',
             'einde-proef-bedankt' => 'mail/einde-proef-bedankt.txt',
             default => null,
@@ -149,9 +152,15 @@ final class SendProfielbeheerTemplateMail
                 : 'Hoi Joris, hierbij foto\'s van een klus',
             'jamie_openingsregel' => false,
             'maand' => now()->translatedFormat('F'),
-            'keer_gevonden' => '—',
-            'keer_gebeld' => '—',
-            'nieuwe_reviews' => '—',
+            'keer_gevonden' => SchildersProfielbeheer::matches($case) ? null : '—',
+            'keer_gebeld' => SchildersProfielbeheer::matches($case) ? null : '—',
+            'nieuwe_reviews' => SchildersProfielbeheer::matches($case) ? null : '—',
+            'heeft_werk' => false,
+            'werk_regels' => '',
+            'heeft_cijfers' => false,
+            'geen_cijfers' => SchildersProfielbeheer::matches($case),
+            'cijfer_regels' => '',
+            'periode' => '',
             'cta_label' => 'Stuur foto\'s voor volgende maand',
             'samenvatting_werk' => 'het werk van deze maand',
             'factuur_start' => now()->addMonth()->startOfMonth()->translatedFormat('j F'),

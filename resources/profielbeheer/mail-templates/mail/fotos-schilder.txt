@@ -1,0 +1,21 @@
+---
+id: fotos-schilder
+subject: {{fotos_subject}}
+button_label: Stuur ze via WhatsApp
+button_url: {{whatsapp_url}}
+---
+Hoi {{voornaam}},
+
+{{#if access_just_received}}Je toegang is binnen, bedankt. Voor je berichten gebruik ik graag foto's van je eigen werk.
+{{/if}}{{#if no_access_step}}Bedankt voor je ja. Voor je berichten gebruik ik graag foto's van je eigen werk.
+{{/if}}
+Stuur ongeveer 4 foto's: scherp, het liefst voor en na een klus waar je trots op bent. Schrijf bij elke foto in één zin wat het was en in welke plaats. Geen herkenbare gezichten van klanten en geen kentekens in beeld.
+
+[{{button_label}}]({{whatsapp_url}})
+
+Zit je op een computer? [Foto's uploaden]({{upload_url}})
+
+Heb je nu geen foto's? Dat geeft niets. Dan begin ik met berichten zonder foto. Stuur ze later gerust door, dan zet ik ze erbij.
+
+Groet,
+Joris

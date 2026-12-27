@@ -1,0 +1,22 @@
+---
+id: aanbod-schilder
+subject: {{aanbod_subject}}
+button_label: {{aanbod_button}}
+button_url: {{formulier_url}}
+---
+Hoi {{voornaam}},
+
+Ik houd je Google-bedrijfsprofiel bij: het profiel dat mensen zien als ze je bedrijf in Google of Google Maps opzoeken. Elke maand plaats ik 4 berichten over jouw schilderwerk en je krijgt elke maand een korte mail. Geen opstartkosten.
+{{#if has_trial}}
+De eerste {{trial_label}} zijn gratis.
+
+Na {{trial_label}} kies jij. Ga je door, dan is het {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Je zegt per maand op. Doe je niets, dan stopt het en betaal je niets.
+{{/if}}{{#if no_trial}}
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Het start meteen. Je zegt per maand op.
+{{/if}}
+Je tikt alleen aan of je gegevens kloppen.
+
+[{{button_label}}]({{formulier_url}})
+
+Groet,
+Joris

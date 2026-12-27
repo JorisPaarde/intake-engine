@@ -14,7 +14,7 @@
         },
         {
             "name": "de-kwast-aanbod",
-            "template": "mail/aanbod.txt",
+            "template": "mail/aanbod-schilder.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-aanbod.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-aanbod.txt",
@@ -23,7 +23,7 @@
         },
         {
             "name": "de-kwast-start-brief",
-            "template": "mail/start-brief.txt",
+            "template": "mail/start-brief-schilder.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-start-brief.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-start-brief.txt",
@@ -122,7 +122,7 @@
         },
         {
             "name": "de-kwast-maandelijks",
-            "template": "mail/maandelijks.txt",
+            "template": "mail/maandoverzicht-schilder.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-maandelijks.txt",
@@ -140,7 +140,7 @@
         },
         {
             "name": "de-kwast-fotos",
-            "template": "mail/fotos.txt",
+            "template": "mail/fotos-schilder.txt",
             "status": "present",
             "path_html": "resources/profielbeheer/mail-previews/de-kwast-fotos.html",
             "path_txt": "resources/profielbeheer/mail-previews/de-kwast-fotos.txt",

@@ -1,0 +1,18 @@
+---
+id: maandoverzicht-schilder
+subject: Dit deed ik in {{maand}} voor je Google-profiel
+---
+{{begroeting}}
+
+{{#if heeft_werk}}Dit deed ik in {{maand}} voor je profiel:
+{{werk_regels}}
+
+{{/if}}{{#if heeft_cijfers}}Zo stond je profiel ervoor in {{maand}} (cijfers van Google, periode {{periode}}):
+{{cijfer_regels}}
+
+{{/if}}{{#if geen_cijfers}}De cijfers van je profiel heb ik deze maand niet beschikbaar. Ik laat ze weg.
+
+{{/if}}[Opzeggen]({{opzeg_url}})
+
+Groet,
+Joris
