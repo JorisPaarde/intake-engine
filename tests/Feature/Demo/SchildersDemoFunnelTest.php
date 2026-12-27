@@ -770,7 +770,7 @@ it('H5: Terug naar website op de schilderswerkplek wijst naar de landingspagina 
         ->assertSee('Terug naar website')
         ->getContent();
 
-    expect($html)->toContain('href="'.$url.'"');
+    expect($html)->toContain('href="'.e($url).'"');
 });
 
 it('H5: zonder opgeslagen teruglink valt Terug naar website terug op het voorstel', function () {
