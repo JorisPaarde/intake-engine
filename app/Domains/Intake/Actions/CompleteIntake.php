@@ -20,6 +20,7 @@ use App\Domains\Intake\Services\DossierManager;
 use App\Domains\Intake\Services\GenerateIntakeReportHtml;
 use App\Domains\Intake\Support\MustAcceptQuestions;
 use App\Domains\Intake\Support\SimpleCustomerFlow;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AttentionPointSource;
 use App\Enums\IntakeStatus;
 use Illuminate\Support\Facades\Bus;
@@ -71,6 +72,10 @@ final class CompleteIntake
                 'template_version' => $version->version,
                 'template_key' => $version->template?->key,
             ];
+
+            if ($version->template !== null && SurveyTemplates::isSchilders((string) $version->template->key)) {
+                $this->syncSchildersContactCorrections($intake);
+            }
 
             $html = $this->generateIntakeReportHtml->handle(
                 $intake,
@@ -166,5 +171,42 @@ final class CompleteIntake
 
                 return is_string($text) && mb_strlen(trim($text)) >= 3;
             });
+    }
+
+    /**
+     * Schildersopname: gecorrigeerde contact-/adresantwoorden worden de hoofdgegevens van de intake.
+     * Lege antwoorden overschrijven niets.
+     */
+    private function syncSchildersContactCorrections(Intake $intake): void
+    {
+        $map = [
+            'contact_name' => 'customer_name',
+            'contact_email' => 'customer_email',
+            'contact_phone' => 'customer_phone',
+            'site_postal_code' => 'address_postal_code',
+            'site_address' => 'address_line',
+        ];
+
+        $answers = IntakeAnswer::query()
+            ->where('intake_id', $intake->id)
+            ->whereIn('question_key', array_keys($map))
+            ->whereNull('section_instance_key')
+            ->get()
+            ->keyBy('question_key');
+
+        $updates = [];
+        foreach ($map as $questionKey => $column) {
+            $value = $answers->get($questionKey)?->value;
+            $text = is_array($value) ? ($value['text'] ?? null) : null;
+            $text = is_string($text) ? trim($text) : '';
+
+            if ($text !== '' && $text !== $intake->{$column}) {
+                $updates[$column] = $text;
+            }
+        }
+
+        if ($updates !== []) {
+            $intake->update($updates);
+        }
     }
 }
