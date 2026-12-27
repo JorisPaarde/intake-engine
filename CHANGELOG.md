@@ -31,6 +31,8 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- Schildersdemo: een afgeronde klantlink die opnieuw wordt geopend toont in dezelfde demosessie opnieuw “Bekijk dit dossier als schilder” en “Vraag mijn voorstel aan”. Buiten die sessie en bij airco blijft “Naar de homepage”.
+
 - Schildersopname: bij afronden door de klant worden gecorrigeerde naam, e-mail, telefoon, postcode en adres (niet-leeg) overgenomen in de intake-hoofdgegevens, zodat dossierkop, contactlinks en de kopieerbare offertesamenvatting de gecorrigeerde gegevens tonen. Bij een andere postcode wordt de oude plaats gewist, omdat de klantflow geen plaatsveld heeft. Airco ongewijzigd; geen mail, geen migratie.
 
 - **Klantwizard lage landscape (BL-187):** na #348 zat demobanner/kop buiten het scrollvlak, waardoor op ~844×390 de vraag ~12 px hoog werd en onzichtbaar bleef. Chrome scrollt nu mee in `customer-wizard-scroll`; voettekst blijft erbuiten (geen overlap). Stapwissel (Volgende/Vorige/auto/goToMissing) scrollt terug naar boven; validatiefout scrollt naar de melding; autosave behoudt de positie. Onder 500 px hoogte (toetsenbord) valt de layout terug op document-scroll. Bedankpagina houdt postcode+plaats bij elkaar. Pest `KlantwizardLageSchermenLayoutTest`.

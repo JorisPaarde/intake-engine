@@ -800,3 +800,39 @@ it('H5: airco-werkplek houdt Terug naar website op de app', function () {
     expect($html)->toContain('href="'.url('/').'"')
         ->and($html)->not->toContain('jpwebcreation.nl/schilders/');
 });
+
+it('toont op een opnieuw geopende afgeronde schildersdemolink de dossier- en voorstelknop', function () {
+    $this->get('/demo/start?template=schilders&rol=klant&return='.rawurlencode('/schilders/eigen-aanvragen/#voorstel').'&utm_source=qa');
+
+    $intake = Intake::query()->where('is_demo', true)->firstOrFail();
+    $intake->forceFill([
+        'status' => IntakeStatus::Completed,
+        'completed_at' => now(),
+    ])->save();
+
+    $this->get($intake->customerUrl())
+        ->assertStatus(410)
+        ->assertSee('Deze link is al gebruikt')
+        ->assertSee('Bekijk dit dossier als schilder')
+        ->assertSee('Vraag mijn voorstel aan')
+        ->assertSee(route('intakes.show', $intake), false)
+        ->assertSee('https://jpwebcreation.nl/schilders/eigen-aanvragen/?utm_source=qa#voorstel', false)
+        ->assertDontSee('Naar de homepage');
+});
+
+it('houdt op een afgeronde klantlink zonder schildersdemosessie de homepageknop', function () {
+    $intake = Intake::factory()->create([
+        'created_by' => User::factory()->create()->id,
+        'intake_template_version_id' => IntakeTemplate::query()->where('key', 'schilders')->firstOrFail()->latestPublishedVersion()->id,
+        'status' => IntakeStatus::Completed,
+        'completed_at' => now(),
+        'customer_access_enabled' => true,
+    ]);
+
+    $this->get($intake->customerUrl())
+        ->assertStatus(410)
+        ->assertSee('Deze link is al gebruikt')
+        ->assertSee('Naar de homepage')
+        ->assertDontSee('Bekijk dit dossier als schilder')
+        ->assertDontSee('Vraag mijn voorstel aan');
+});

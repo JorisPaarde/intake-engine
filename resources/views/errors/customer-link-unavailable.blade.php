@@ -67,13 +67,33 @@
             <p class="mt-3 text-base leading-relaxed text-gray-600">
                 {{ $copy['body'] }}
             </p>
-            <div class="mt-8">
-                <a
-                    href="{{ url('/') }}"
-                    class="inline-flex min-h-11 items-center justify-center rounded-xl bg-marketing-green-dark px-5 text-sm font-semibold text-white hover:bg-marketing-green"
-                >
-                    Naar de homepage
-                </a>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                @if (! empty($demoDossierUrl))
+                    <a
+                        href="{{ $demoDossierUrl }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-marketing-green-dark px-5 text-sm font-semibold text-white hover:bg-marketing-green"
+                        data-testid="demo-view-dossier-as-painter"
+                    >
+                        Bekijk dit dossier als schilder
+                    </a>
+                    @if (! empty($demoProposalUrl))
+                        <a
+                            href="{{ $demoProposalUrl }}"
+                            rel="noopener"
+                            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#cfd6cb] bg-white px-5 text-sm font-semibold text-[#18201d]"
+                            data-testid="demo-proposal-cta"
+                        >
+                            Vraag mijn voorstel aan
+                        </a>
+                    @endif
+                @else
+                    <a
+                        href="{{ url('/') }}"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-marketing-green-dark px-5 text-sm font-semibold text-white hover:bg-marketing-green"
+                    >
+                        Naar de homepage
+                    </a>
+                @endif
             </div>
         </main>
     </body>

@@ -91,9 +91,25 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => $e->getMessage()], 410);
             }
 
+            $demoDossierUrl = null;
+            $demoProposalUrl = null;
+            $demoSession = app(\App\Domains\Intake\Services\PublicDemoSession::class);
+            if (
+                $e->reason === 'used'
+                && $e->intake instanceof \App\Domains\Intake\Models\Intake
+                && $demoSession->isSchildersDemo($request)
+            ) {
+                $demoDossierUrl = $demoSession->dossierUrl($request, $e->intake);
+                if ($demoDossierUrl !== null) {
+                    $demoProposalUrl = $demoSession->proposalUrl($request);
+                }
+            }
+
             return response()->view('errors.customer-link-unavailable', [
                 'reason' => $e->reason,
                 'intake' => $e->intake,
+                'demoDossierUrl' => $demoDossierUrl,
+                'demoProposalUrl' => $demoProposalUrl,
             ], 410);
         });
 
