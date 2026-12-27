@@ -115,13 +115,9 @@ class Intake extends Model
      */
     public function templateKey(): string
     {
-        if (! $this->relationLoaded('templateVersion') && $this->intake_template_version_id === null) {
-            return '';
-        }
-
         $this->loadMissing('templateVersion.template');
 
-        return (string) ($this->templateVersion?->template?->key ?? '');
+        return (string) ($this->templateVersion?->template->key ?? '');
     }
 
     /**

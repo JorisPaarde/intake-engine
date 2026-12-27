@@ -65,10 +65,10 @@ final class SchildersQuoteSummary
     {
         $parts = [];
 
-        if (is_string($intake->customer_name) && trim($intake->customer_name) !== '') {
+        if (trim($intake->customer_name) !== '') {
             $parts[] = 'Klant: '.trim($intake->customer_name);
         }
-        if (is_string($intake->customer_email) && trim($intake->customer_email) !== '') {
+        if (trim($intake->customer_email) !== '') {
             $parts[] = trim($intake->customer_email);
         }
         if (is_string($intake->customer_phone) && trim($intake->customer_phone) !== '') {
@@ -110,7 +110,7 @@ final class SchildersQuoteSummary
         foreach ($this->photoGalleryBuilder->handle($intake) as $group) {
             $count = 0;
             foreach ($group['uploads'] as $item) {
-                if (($item['superseded'] ?? false) === true) {
+                if ($item['superseded'] === true) {
                     continue;
                 }
                 $count++;

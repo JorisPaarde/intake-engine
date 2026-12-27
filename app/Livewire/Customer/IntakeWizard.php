@@ -881,10 +881,10 @@ class IntakeWizard extends Component
             'topRequiredMessage' => $this->conditionalRequiredMessage($step, $visibility),
             'partnerName' => SurveyTemplates::customerPartnerName(
                 $intake->company?->name,
-                (string) ($intake->templateVersion?->template?->key ?? ''),
+                (string) ($intake->templateVersion?->template->key ?? ''),
             ),
             'isAircoIntake' => $this->isAircoTemplate(),
-            'customerTemplateKey' => (string) ($intake->templateVersion?->template?->key ?? ''),
+            'customerTemplateKey' => (string) ($intake->templateVersion?->template->key ?? ''),
             'demoProposalUrl' => $demoCustomerPath ? $this->demoProposalUrl() : null,
             'visibility' => $visibility,
             'uploadsByQuestion' => $uploadsByQuestion,
@@ -1380,10 +1380,10 @@ class IntakeWizard extends Component
             'followUpDemoReturnUrl' => app(PublicDemoSession::class)->workspaceReturnUrl(request(), $intake),
             'followUpDemoProposalUrl' => $intake->is_demo ? $this->demoProposalUrl() : null,
             'isAircoIntake' => $this->isAircoTemplate(),
-            'customerTemplateKey' => (string) ($intake->templateVersion?->template?->key ?? ''),
+            'customerTemplateKey' => (string) ($intake->templateVersion?->template->key ?? ''),
             'partnerName' => SurveyTemplates::customerPartnerName(
                 $intake->company?->name,
-                (string) ($intake->templateVersion?->template?->key ?? ''),
+                (string) ($intake->templateVersion?->template->key ?? ''),
             ),
             'choiceOptions' => $item instanceof IntakeFollowUpItem
                 && $item->type === FollowUpItemType::Choice
@@ -5581,7 +5581,7 @@ class IntakeWizard extends Component
     {
         $intake = $this->intake();
         $intake->loadMissing('templateVersion.template');
-        $templateKey = (string) ($intake->templateVersion?->template?->key ?? '');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
 
         return $templateKey === '' || SurveyTemplates::isAirco($templateKey);
     }

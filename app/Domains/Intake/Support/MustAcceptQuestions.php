@@ -76,7 +76,7 @@ final class MustAcceptQuestions
     public static function refusalMessageForIntake(Intake $intake, ?string $questionKey = null): string
     {
         $intake->loadMissing(['company', 'templateVersion.template']);
-        $templateKey = (string) ($intake->templateVersion?->template?->key ?? '');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
 
         if ($templateKey === '' || SurveyTemplates::isAirco($templateKey)) {
             return self::refusalMessage($questionKey);

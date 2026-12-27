@@ -65,7 +65,7 @@ final class CustomerCompletionSummary
             ->count();
 
         // Niet-airco (schilders): het bedankoverzicht toont álle antwoorden, per blok (M3).
-        $templateKey = (string) ($intake->templateVersion?->template?->key ?? '');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
         $isAirco = $templateKey === '' || SurveyTemplates::isAirco($templateKey);
 
         return [
