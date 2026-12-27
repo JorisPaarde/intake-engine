@@ -1148,7 +1148,8 @@ final class IntakeStepBuilder
         // Embed legt privacy_consent al bij start vast — voorkomt dubbele stap + tellersprong.
         $mustAcceptSatisfied = ! $forceShow
             && $answered
-            && MustAcceptQuestions::requiresAcceptance($question);
+            && MustAcceptQuestions::requiresAcceptance($question)
+            && ($question->meta['review_kind'] ?? null) !== 'answers';
 
         $prefilledSkipped = ! $forceShow && $this->isPrefillSkipped(
             $question,

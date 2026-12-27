@@ -5,15 +5,21 @@ declare(strict_types=1);
 use App\Domains\AI\Actions\SuggestAttentionPoints;
 use App\Domains\AI\Services\IntakeAttentionContextBuilder;
 use App\Domains\Intake\Actions\CompleteIntake;
+use App\Domains\Intake\Actions\RegenerateIntakeAccessToken;
 use App\Domains\Intake\Actions\SaveIntakeAnswer;
 use App\Domains\Intake\Actions\StoreIntakeUpload;
+use App\Domains\Intake\Mail\CustomerFollowUpRequestMail;
+use App\Domains\Intake\Mail\CustomerIntakeLinkMail;
+use App\Domains\Intake\Mail\CustomerIntakeReminderMail;
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Models\IntakeFollowUpRound;
 use App\Domains\Intake\Models\IntakeTemplate;
 use App\Domains\Intake\Services\CompletenessChecker;
 use App\Domains\Intake\Services\IntakeDossierSummaryBuilder;
 use App\Domains\Intake\Services\IntakeStepBuilder;
 use App\Domains\Intake\Services\VisibilityResolver;
 use App\Domains\Intake\Support\CustomerCompletionSummary;
+use App\Domains\Intake\Support\MustAcceptQuestions;
 use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\IntakeStatus;
 use App\Livewire\Customer\IntakeWizard;
@@ -22,6 +28,7 @@ use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -747,7 +754,7 @@ test('K3: privacy-foutmelding noemt het bedrijf; airco houdt zijn vaste tekst', 
         ->assertDontSee('Neem contact op met je installateur')
         ->assertDontSee('kunnen we je gegevens niet gebruiken');
 
-    expect(\App\Domains\Intake\Support\MustAcceptQuestions::refusalMessage('privacy_consent'))
+    expect(MustAcceptQuestions::refusalMessage('privacy_consent'))
         ->toBe('Zonder je toestemming kunnen we je gegevens niet gebruiken. Neem contact op met je installateur.');
 });
 
@@ -755,9 +762,9 @@ test('K3: klantmails voor schilders noemen geen airco of installateur', function
     $intake = schildersFixIntake();
 
     $mails = [
-        (new \App\Domains\Intake\Mail\CustomerIntakeLinkMail($intake))->render(),
-        (new \App\Domains\Intake\Mail\CustomerIntakeReminderMail($intake))->render(),
-        (new \App\Domains\Intake\Mail\CustomerFollowUpRequestMail($intake, new \App\Domains\Intake\Models\IntakeFollowUpRound))->render(),
+        (new CustomerIntakeLinkMail($intake))->render(),
+        (new CustomerIntakeReminderMail($intake))->render(),
+        (new CustomerFollowUpRequestMail($intake, new IntakeFollowUpRound))->render(),
     ];
 
     foreach ($mails as $index => $html) {
@@ -774,9 +781,9 @@ test('K3: klantmails voor schilders noemen geen airco of installateur', function
         'intake_template_version_id' => $aircoVersion->id,
         'status' => IntakeStatus::Sent,
     ]);
-    expect((new \App\Domains\Intake\Mail\CustomerIntakeReminderMail($airco))->render())
+    expect((new CustomerIntakeReminderMail($airco))->render())
         ->toContain('Met jouw hulp kunnen we sneller je airco plaatsen.');
-    expect((new \App\Domains\Intake\Mail\CustomerFollowUpRequestMail($airco, new \App\Domains\Intake\Models\IntakeFollowUpRound))->render())
+    expect((new CustomerFollowUpRequestMail($airco, new IntakeFollowUpRound))->render())
         ->toContain('Je installateur heeft nog een paar antwoorden');
 });
 
@@ -784,7 +791,7 @@ test('K3: verlopen en vervangen klantlink noemen het bedrijf, airco houdt de ins
     $intake = schildersFixIntake();
     $user = User::query()->findOrFail($intake->created_by);
     $oldToken = $intake->access_token;
-    app(\App\Domains\Intake\Actions\RegenerateIntakeAccessToken::class)->handle($intake, $user);
+    app(RegenerateIntakeAccessToken::class)->handle($intake, $user);
 
     $replaced = $this->get(route('customer.intake.show', ['token' => $oldToken]))->assertStatus(410);
     $replaced->assertSee('Schildersbedrijf De Kwast heeft je een nieuwere link gestuurd.')
@@ -826,6 +833,7 @@ test('H6: vooringevulde contactgegevens worden bij Volgende als antwoord bewaard
 
     Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
         ->call('goToMissing', 'site_postal_code', null)
+        ->set('photoFixReturnStepKey', '')
         ->call('next')
         ->assertSet('showMissing', false)
         ->assertSee('Toestemming');
@@ -861,6 +869,7 @@ test('H6: ongeldig e-mailadres wordt geweigerd met Vul een geldig e-mailadres in
 
     $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
         ->call('goToMissing', 'site_postal_code', null)
+        ->set('photoFixReturnStepKey', '')
         ->set('form.contact_email.text', 'test-geen-email')
         ->call('next')
         ->assertSet('showMissing', true)
@@ -892,7 +901,7 @@ test('H6: een ongeldig opgeslagen e-mailadres telt niet als compleet (server-sid
         ->and(collect($check['missing'])->firstWhere('question_key', 'contact_email')['reason'] ?? null)->toBe('invalid_format');
 
     expect(fn () => app(CompleteIntake::class)->handle($intake->fresh()))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 
     app(SaveIntakeAnswer::class)->handle($intake, 'contact_email', null, ['text' => 'jan@example.nl']);
     expect(app(CompletenessChecker::class)->check($intake->fresh(), $version)['is_complete'])->toBeTrue();
@@ -1086,7 +1095,7 @@ test('L4: de toestemmingsstap van airco blijft ongewijzigd', function () {
     $aircoVersion = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
     $privacy = $aircoVersion->sections->flatMap(fn ($section) => $section->questions)->firstWhere('key', 'privacy_consent');
 
-    expect(\App\Domains\Intake\Support\MustAcceptQuestions::checkboxLabel($privacy))->toBe('Ik geef toestemming');
+    expect(MustAcceptQuestions::checkboxLabel($privacy))->toBe('Ik geef toestemming');
 });
 
 test('H1/H5: schilders-bedankpagina toont Bekijk dit dossier als schilder en Vraag mijn voorstel aan', function () {

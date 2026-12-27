@@ -11,6 +11,7 @@ use App\Domains\Intake\Actions\SaveIntakeAnswer;
 use App\Domains\Intake\Actions\StoreIntakeUpload;
 use App\Domains\Intake\Models\ContributionTask;
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Models\IntakeQuestion;
 use App\Domains\Intake\Models\IntakeUpload;
 use App\Domains\Intake\Services\DecisionReadinessService;
 use App\Domains\Intake\Services\IntakeDossierSummaryBuilder;
@@ -24,6 +25,7 @@ use App\Enums\FollowUpItemType;
 use App\Enums\FollowUpRoundStatus;
 use App\Enums\InstallationSiteVisitReason;
 use App\Enums\IntakeStatus;
+use App\Enums\PhotoAssessmentStatus;
 use App\Enums\QuestionType;
 use App\Enums\ReviewDecision;
 use App\Models\Company;
@@ -99,7 +101,7 @@ if (! function_exists('schildersDossierFirstQuestion')) {
     /**
      * Eerste vraag van een type in de vastgepinde templateversie (onafhankelijk van v1/v2-sleutels).
      */
-    function schildersDossierFirstQuestion(Intake $intake, QuestionType $type): \App\Domains\Intake\Models\IntakeQuestion
+    function schildersDossierFirstQuestion(Intake $intake, QuestionType $type): IntakeQuestion
     {
         $version = $intake->templateVersion()
             ->with(['sections.questions.options'])
@@ -209,6 +211,7 @@ if (! function_exists('schildersDossierCompletedRound')) {
                 'size_bytes' => 10,
                 'checksum' => hash('sha256', 'aanvulling-'.$index),
                 'sort_order' => $index + 1,
+                'assessment_status' => PhotoAssessmentStatus::Assessed,
                 'content_assessment' => PhotoContentAssessment::ok(PhotoSubject::Other)->toArray(),
             ]);
         }
@@ -441,8 +444,11 @@ test('K2: na Offerte voorbereiden toont het dossier Klaar voor offerte met een k
         ->and($html)->toContain('Notitie: Graag offerte maken voor het buitenwerk.')
         // Geen tokenlink of bestandsnaam in de kopieertekst.
         ->and($html)->not->toContain('overzicht.jpg')
-        ->and($html)->not->toMatch('/<textarea[^>]*quote-summary-text[^>]*>[^<]*\/o\//s')
-        ->and($html)->not->toContain($intake->access_token);
+        ->and($html)->not->toMatch('/<textarea[^>]*quote-summary-text[^>]*>[^<]*\/o\//s');
+
+    preg_match('/<textarea[^>]*data-testid="quote-summary-text"[^>]*>(.*?)<\/textarea>/s', $html, $summaryMatch);
+    expect($summaryMatch[1] ?? '')->not->toBe('')
+        ->and($summaryMatch[1] ?? '')->not->toContain($intake->access_token);
 
     // Statusregel in “Wat nu te doen” volgt de keuze en telt geen airco-onderdelen.
     expect($html)->toContain('Je koos ‘Offerte voorbereiden’. Kopieer de samenvatting en maak je offerte.')

@@ -1179,10 +1179,21 @@ class IntakeWizard extends Component
             // via Afronden-link) — meteen terug, niet realign naar kamerfoto’s.
             $stepAfter = $this->currentStep();
             $stillOnAnswered = is_array($stepAfter)
-                && VisibilityResolver::compositeKey(
-                    $stepAfter['question_key'],
-                    $stepAfter['section_instance_key'],
-                ) === $composite;
+                && (
+                    VisibilityResolver::compositeKey(
+                        $stepAfter['question_key'],
+                        $stepAfter['section_instance_key'],
+                    ) === $composite
+                    || (
+                        ($stepAfter['kind'] ?? 'question') === 'question_group'
+                        && collect($stepAfter['group_question_keys'] ?? [])->contains(
+                            static fn (string $groupKey): bool => VisibilityResolver::compositeKey(
+                                $groupKey,
+                                $stepAfter['section_instance_key'],
+                            ) === $composite,
+                        )
+                    )
+                );
             if (! $stillOnAnswered && $this->returnFromPhotoFixIfNeeded()) {
                 return;
             }
