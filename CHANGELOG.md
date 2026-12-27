@@ -22,6 +22,9 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Schildersdemo UX/FV:** alleen de schildersdemo krijgt een knop Gebruik een voorbeeldfoto, toont familie.jansen@example.com in plaats van @demo.invalid (opslag blijft niet-bezorgbaar), zet het voorstelblok onder de dossierkeuzes, verbergt Klanttaak en Werkwijze, voegt de twee demobedankblokken samen, houdt bij een fout op stap 2 de kop in beeld en maakt het demolabel donkerder. Airco en de echte klantflow blijven gelijk. UX-11 ongewijzigd.
+
+
 - **Profielbeheer review/start:** bronlabels tonen «van Google» alleen als alle getoonde, niet-lege velden in het blok een Google-bron hebben (inclusief controle van het telefoonnummer); aangepaste blokken en gevulde website-startblokken tonen «van jou», overige blokken blijven zonder label; een profielmatch of website-URL schrijft geen herkomst meer toe aan het hele blok. Algemene website-start en bijbehorend akkoord gebruiken «bedrijven» bij dezelfde oprichtersprijs.
 
 - **Profielbeheer UX round 8c (BL-183):** videoscherm «Je doet twee dingen» + bijgewerkte videostappen + afsluitzin zonder doorlooptijd; mail zonder herhaalde klaar-zin; consent-fout focus/scroll naar vinkje.
@@ -32,6 +35,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- Schilders P3 (E17–E22): vierde dossieractie “Aanvraag niet passend”; e-mail- en telefoonveld met passend toetsenbord; demomelding claimt geen opgehaald adres; werkwijze pas na padkeuze; voortgang volgt de stappositie; na een aanvulling toont de status “Nieuwe aanvulling”. Airco ongewijzigd.
 - Schildersdemo: een afgeronde klantlink die opnieuw wordt geopend toont in dezelfde demosessie opnieuw “Bekijk dit dossier als schilder” en “Vraag mijn voorstel aan”. Buiten die sessie en bij airco blijft “Naar de homepage”.
 
 - Schildersopname: bij afronden door de klant worden gecorrigeerde naam, e-mail, telefoon, postcode en adres (niet-leeg) overgenomen in de intake-hoofdgegevens, zodat dossierkop, contactlinks en de kopieerbare offertesamenvatting de gecorrigeerde gegevens tonen. Bij een andere postcode wordt de oude plaats gewist, omdat de klantflow geen plaatsveld heeft. Airco ongewijzigd; geen mail, geen migratie.

@@ -66,6 +66,7 @@ use App\Enums\PhotoUsabilityVerdict;
 use App\Enums\QuestionType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -957,6 +958,27 @@ class IntakeWizard extends Component
         }
 
         return false;
+    }
+
+    public function useSchildersDemoSamplePhoto(string $composite): void
+    {
+        $intake = $this->intake();
+        $intake->loadMissing('templateVersion.template');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
+
+        if (! $intake->is_demo || ! SurveyTemplates::isSchilders($templateKey)) {
+            return;
+        }
+
+        $path = resource_path('demo/evidence/rear-facade.jpg');
+        if (! is_file($path)) {
+            $this->addError('photoFiles.'.$composite, 'Voorbeeldfoto ontbreekt.');
+
+            return;
+        }
+
+        $file = new UploadedFile($path, 'voorbeeldfoto.jpg', 'image/jpeg', null, true);
+        $this->uploadPhotosForComposite($composite, [$file]);
     }
 
     public function updatedPhotoFiles(mixed $value, ?string $key): void
@@ -2544,7 +2566,7 @@ class IntakeWizard extends Component
      * Upload each selected file independently so one failure does not block the rest (BL-021).
      * Request: opslaan + lokale usability + queue AI-job. Resultaat via pollPendingAssessments.
      *
-     * @param  list<TemporaryUploadedFile>  $files
+     * @param  list<UploadedFile>  $files
      */
     private function uploadPhotosForComposite(string $composite, array $files): void
     {
@@ -6697,20 +6719,11 @@ class IntakeWizard extends Component
             return 0;
         }
 
-        $done = 0;
-        foreach ($steps as $index => $step) {
-            if ($index < $this->stepIndex) {
-                $done++;
+        // E21: percentage volgt alleen de stappositie, zodat dezelfde stap
+        // vóór invullen, na invullen en na Vorige hetzelfde percentage toont.
+        $position = max(0, min($this->stepIndex, $total));
 
-                continue;
-            }
-
-            if ($index === $this->stepIndex && $this->stepHasPersistedAnswer($step)) {
-                $done++;
-            }
-        }
-
-        return max(0, min(99, (int) round(($done / $total) * 100)));
+        return max(0, min(99, (int) round(($position / $total) * 100)));
     }
 
     /**

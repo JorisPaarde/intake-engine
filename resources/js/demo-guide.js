@@ -123,7 +123,7 @@ export function registerDemoGuide(Alpine) {
                 branch: {
                     mode: 'branch',
                     meta: 'Hoe wil je verder?',
-                    title: 'Adresgegevens staan al in de opname',
+                    title: config.isSchilders ? 'Kies hoe je verder wilt' : 'Adresgegevens staan al in de opname',
                     bodyLines: [
                         'Doe de opname zelf, of bekijk wat de klant ziet.',
                     ],

@@ -8,7 +8,7 @@
 
 @if ($variant === 'banner')
     <aside {{ $attributes->merge(['class' => 'mb-4 rounded-md border border-brand-ember/40 bg-brand-ember/10 px-4 py-3 text-left text-sm text-brand-ink', 'role' => 'status']) }}>
-        <p class="font-semibold text-brand-ember">
+        <p class="font-semibold {{ $isSchilders ? 'text-[#8f3b27]' : 'text-brand-ember' }}">
             {{ $shortCustomer ? 'Demo — wat de klant ziet' : 'Demo — aanvulling door de klant' }}
         </p>
         <p class="mt-1 leading-relaxed text-brand-ink/75">
@@ -21,6 +21,12 @@
     </aside>
 @elseif ($variant === 'complete')
     <div {{ $attributes->merge(['class' => 'mt-5 border-t border-brand-fog/80 pt-5 text-sm text-brand-ink/80']) }}>
+        @if ($isSchilders && $shortCustomer)
+        <p class="font-semibold text-brand-ink">Dit was een demo</p>
+        <p class="mt-1 leading-relaxed">
+            Dit was een demo. Je hebt afgerond wat je klant na de link invult. Er ging geen mail uit en er is geen echte offerte gemaakt. De gegevens verdwijnen automatisch.
+        </p>
+        @else
         <p class="font-semibold text-brand-ink">Wat je net hebt gedaan</p>
         <p class="mt-1 leading-relaxed">
             @if ($shortCustomer)
@@ -29,6 +35,7 @@
                 Je hebt als klant een aanvulling verstuurd. Geen echte klant, er ging geen mail uit. De gegevens verdwijnen vanzelf.
             @endif
         </p>
+        @endif
 
         {{-- Aandachtspunten en AI-debug blijven bij de installateur; niet tonen aan de klant. --}}
 

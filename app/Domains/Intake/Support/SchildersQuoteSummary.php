@@ -69,7 +69,7 @@ final class SchildersQuoteSummary
             $parts[] = 'Klant: '.trim($intake->customer_name);
         }
         if (trim($intake->customer_email) !== '') {
-            $parts[] = trim($intake->customer_email);
+            $parts[] = DemoReadableEmail::display($intake, $intake->customer_email);
         }
         if (is_string($intake->customer_phone) && trim($intake->customer_phone) !== '') {
             $parts[] = trim($intake->customer_phone);
@@ -92,7 +92,7 @@ final class SchildersQuoteSummary
             }
 
             foreach ($block['items'] as $item) {
-                $lines[] = '- '.$item['label'].': '.$this->flatten($item['value']);
+                $lines[] = '- '.$item['label'].': '.$this->flatten(DemoReadableEmail::display($intake, (string) $item['value']));
             }
         }
 

@@ -17,13 +17,16 @@
             class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
             data-testid="customer-wizard-scroll"
             data-wizard-step="{{ $activeStepKey }}"
+            @if ($intake->is_demo && ! ($isAircoIntake ?? true))
+                data-keep-heading-on-error="1"
+            @endif
         >
     @endif
 
     <div data-testid="customer-wizard-chrome">
         {{-- BL-169: demobanner alleen op stap 1. --}}
         @if (($showWizardIntro ?? false) && $intake->is_demo && ! $completed)
-            <x-demo-scope-notice variant="banner" :short-customer="$demoShortCustomer ?? false" data-testid="demo-scope-banner" />
+            <x-demo-scope-notice variant="banner" :short-customer="$demoShortCustomer ?? false" :is-schilders="! ($isAircoIntake ?? true)" data-testid="demo-scope-banner" />
         @endif
 
         <header class="{{ $wizardChromeActive ? 'mb-4' : 'mb-6' }}">
@@ -174,7 +177,7 @@
                                     @foreach ($answerGroup['items'] as $answerItem)
                                         <div class="flex items-start justify-between gap-3">
                                             <dt class="text-[#5e6862]">{{ $answerItem['label'] }}</dt>
-                                            <dd class="max-w-[60%] break-words text-right font-medium text-[#18201d]">{{ $answerItem['value'] }}</dd>
+                                            <dd class="max-w-[60%] break-words text-right font-medium text-[#18201d]">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $answerItem['value']) }}</dd>
                                         </div>
                                     @endforeach
                                 </dl>
@@ -185,9 +188,11 @@
             </div>
 
             @if ($intake->is_demo)
+                @if ($isAircoIntake ?? true)
                 <p class="mt-3 text-sm leading-relaxed text-[#5e6862]">
                     Dit was een demo. Er wordt geen echte offerte gemaakt en de gegevens verdwijnen automatisch.
                 </p>
+                @endif
                 <x-demo-scope-notice
                     variant="complete"
                     :short-customer="$demoShortCustomer ?? false"
@@ -470,7 +475,11 @@
             </div>
         @elseif ($showTopRequiredAlert)
             <div class="mb-4 rounded-xl border border-[#eac3b4] bg-white px-4 py-3 text-sm text-[#a84832]" role="alert" aria-live="assertive" data-testid="step-missing-alert">
-                {{ ($topRequiredMessage ?? null) ?: 'Beantwoord eerst deze verplichte vraag.' }}
+                @if ($intake->is_demo && ! ($isAircoIntake ?? true) && collect($groupQuestions ?? [])->contains(fn ($q) => (is_array($q) ? ($q['type'] ?? '') : ($q->type->value ?? '')) === 'photo'))
+                    Voeg een overzichtsfoto toe of gebruik de voorbeeldfoto.
+                @else
+                    {{ ($topRequiredMessage ?? null) ?: 'Beantwoord eerst deze verplichte vraag.' }}
+                @endif
             </div>
         @elseif (! $showMissing && ($distantPhotoIssues ?? []) !== [] && empty($isLastStep))
             @php
@@ -701,9 +710,27 @@
                                             @php
                                                 $groupFieldError = ($groupFieldErrors ?? [])[$groupComposite] ?? null;
                                             @endphp
+                                            @php
+                                                $groupInputType = 'text';
+                                                $groupAutocomplete = null;
+                                                $groupInputMode = null;
+                                                if (($groupQuestion->key ?? '') === 'contact_email') {
+                                                    $groupInputType = 'email';
+                                                    $groupAutocomplete = 'email';
+                                                    $groupInputMode = 'email';
+                                                } elseif (($groupQuestion->key ?? '') === 'contact_phone') {
+                                                    $groupInputType = 'tel';
+                                                    $groupAutocomplete = 'tel';
+                                                    $groupInputMode = 'tel';
+                                                } elseif (($groupQuestion->key ?? '') === 'contact_name') {
+                                                    $groupAutocomplete = 'name';
+                                                }
+                                            @endphp
                                             <input
                                                 id="field-{{ $groupComposite }}"
-                                                type="text"
+                                                type="{{ $groupInputType }}"
+                                                @if ($groupAutocomplete) autocomplete="{{ $groupAutocomplete }}" @endif
+                                                @if ($groupInputMode) inputmode="{{ $groupInputMode }}" @endif
                                                 wire:model.blur="form.{{ $groupComposite }}.text"
                                                 class="block min-h-11 w-full rounded-xl shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)] {{ $groupFieldError !== null ? 'border-[#a84832]' : 'border-[#dde2da]' }}"
                                                 @if ($groupState['required']) required @endif

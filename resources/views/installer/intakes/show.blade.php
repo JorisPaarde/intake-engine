@@ -127,6 +127,7 @@
                         $coreButtonDisabled = 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400';
                         $coreQuotePressed = $coreDecision === \App\Enums\ReviewDecision::PrepareQuote;
                         $coreSiteVisitPressed = $coreDecision === \App\Enums\ReviewDecision::SiteVisitNeeded;
+                        $coreNotSuitablePressed = $coreDecision === \App\Enums\ReviewDecision::NotSuitable;
                         $coreExtraPhotoPressed = $coreAwaitingCustomer;
                     @endphp
 
@@ -167,7 +168,7 @@
                         <form method="POST" action="{{ route('intakes.review', $intake) }}" class="space-y-3" data-testid="core-decision-form">
                             @csrf
                             <p class="text-sm font-semibold text-gray-950">Wat doe je met deze aanvraag?</p>
-                            <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="grid gap-3 sm:grid-cols-2">
                                 <button
                                     type="submit"
                                     name="decision"
@@ -206,6 +207,16 @@
                                     @class([$coreButtonBase, $coreButtonActive => $coreSiteVisitPressed && $coreReviewable, $coreButtonIdle => ! $coreSiteVisitPressed && $coreReviewable, $coreButtonDisabled => ! $coreReviewable])
                                     data-testid="core-decision-site-visit"
                                 >Langsgaan plannen</button>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="{{ \App\Enums\ReviewDecision::NotSuitable->value }}"
+                                    aria-pressed="{{ $coreNotSuitablePressed ? 'true' : 'false' }}"
+                                    @disabled(! $coreReviewable)
+                                    @class([$coreButtonBase, $coreButtonActive => $coreNotSuitablePressed && $coreReviewable, $coreButtonIdle => ! $coreNotSuitablePressed && $coreReviewable, $coreButtonDisabled => ! $coreReviewable])
+                                    data-testid="core-decision-not-suitable"
+                                >Aanvraag niet passend</button>
                             </div>
 
                             @if ($coreTaskBlockedReason !== null)
@@ -232,16 +243,26 @@
                 @endif
 
                 <div class="flex flex-wrap items-center gap-2 text-sm">
+                    @php
+                        $schildersNewSupplement = ! ($isAircoDossier ?? true)
+                            && $intake->reviewed_at === null
+                            && $intake->review !== null
+                            && $intake->review->decision !== \App\Enums\ReviewDecision::Pending;
+                    @endphp
                     <span class="inline-flex rounded bg-white px-2.5 py-0.5 text-xs font-medium text-gray-800" data-testid="intake-status-badge">
-                        {{ $intake->status->label() }}
+                        {{ $schildersNewSupplement ? 'Nieuwe aanvulling' : $intake->status->label() }}
                     </span>
                     @if ($intake->source->dashboardBadgeLabel())
                         <span class="inline-flex rounded bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-900" data-testid="embed-source-badge">
                             {{ $intake->source->dashboardBadgeLabel() }}
                         </span>
                     @endif
+                    @unless ($intake->is_demo && ! ($isAircoDossier ?? true))
                     <span class="text-gray-500">Klanttaak: {{ ($customerTaskStatus ?? null)['label'] ?? 'Nog niet gestart' }}</span>
-                    <span class="text-gray-500" data-testid="workflow-mode-label">Werkwijze: {{ $intake->workflow_mode->label() }}</span>
+                    @if (! $intake->is_demo || session('public_demo_path_chosen') || ($isAircoDossier ?? true))
+                        <span class="text-gray-500" data-testid="workflow-mode-label">Werkwijze: {{ $intake->workflow_mode->label() }}</span>
+                    @endif
+                    @endunless
                 </div>
 
                 <p class="text-sm text-gray-600" data-testid="customer-consent-status">
@@ -256,6 +277,10 @@
                     >
                         {{ $primaryAction['label'] }}
                     </a>
+                @endif
+
+                @if ($intake->is_demo && ! ($isAircoDossier ?? true))
+                    <x-demo-pdf-request :intake="$intake" />
                 @endif
 
                 @php
@@ -347,7 +372,7 @@
                     <div>
                         <dt class="text-gray-500">E-mail</dt>
                         <dd class="break-words text-gray-900">
-                            <a href="mailto:{{ $intake->customer_email }}" class="font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-2 hover:text-indigo-900">{{ $intake->customer_email }}</a>
+                            <a href="mailto:{{ $intake->customer_email }}" class="font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-2 hover:text-indigo-900">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $intake->customer_email) }}</a>
                         </dd>
                     </div>
                     <div>
@@ -899,7 +924,7 @@
                 </div>
             </dialog>
 
-            @if ($intake->is_demo)
+            @if ($intake->is_demo && ($isAircoDossier ?? true))
                 <x-demo-pdf-request :intake="$intake" />
             @endif
 
