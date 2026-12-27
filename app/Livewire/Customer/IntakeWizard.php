@@ -66,6 +66,7 @@ use App\Enums\PhotoUsabilityVerdict;
 use App\Enums\QuestionType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -965,7 +966,7 @@ class IntakeWizard extends Component
         $intake->loadMissing('templateVersion.template');
         $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
 
-        if (! $intake->is_demo || ! AppDomainsIntakeSupportSurveyTemplates::isSchilders($templateKey)) {
+        if (! $intake->is_demo || ! SurveyTemplates::isSchilders($templateKey)) {
             return;
         }
 
@@ -976,7 +977,7 @@ class IntakeWizard extends Component
             return;
         }
 
-        $file = new IlluminateHttpUploadedFile($path, 'voorbeeldfoto.jpg', 'image/jpeg', null, true);
+        $file = new UploadedFile($path, 'voorbeeldfoto.jpg', 'image/jpeg', null, true);
         $this->uploadPhotosForComposite($composite, [$file]);
     }
 
@@ -2565,7 +2566,7 @@ class IntakeWizard extends Component
      * Upload each selected file independently so one failure does not block the rest (BL-021).
      * Request: opslaan + lokale usability + queue AI-job. Resultaat via pollPendingAssessments.
      *
-     * @param  list<TemporaryUploadedFile>  $files
+     * @param  list<UploadedFile>  $files
      */
     private function uploadPhotosForComposite(string $composite, array $files): void
     {
