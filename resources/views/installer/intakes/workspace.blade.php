@@ -1473,10 +1473,35 @@
                                 static fn (string $key): bool => str_starts_with($key, 'contribution_items.'),
                             );
                         $openCustomerTaskDetails = $hasCustomerTaskDraft || $customerTaskFormErrors;
+                        $schildersWaitingForCustomer = \App\Domains\Intake\Support\SurveyTemplates::isSchilders($intake->templateKey())
+                            && $intake->status === \App\Enums\IntakeStatus::AwaitingCustomer;
+                        $openSchildersCustomerRounds = $schildersWaitingForCustomer
+                            ? $intake->followUpRounds->filter(
+                                static fn ($round): bool => $round->status === \App\Enums\FollowUpRoundStatus::Open,
+                            )
+                            : collect();
+                        if ($schildersWaitingForCustomer && ! $customerTaskFormErrors && ! $hasCustomerTaskDraft) {
+                            $openCustomerTaskDetails = false;
+                        }
                     @endphp
                     {{-- Altijd zichtbaar: rondelimiet hoort vooraf zichtbaar te zijn, niet pas na submit. --}}
                     <section id="demo-customer-task" class="scroll-mt-36 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
                         <h3 class="font-semibold text-gray-950">Taak voor de klant</h3>
+                        @if ($schildersWaitingForCustomer && $openSchildersCustomerRounds->isNotEmpty())
+                            <div class="mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4" data-testid="schilders-open-customer-task">
+                                <h4 class="text-sm font-semibold text-gray-950">Dit heb je je klant gevraagd</h4>
+                                @foreach ($openSchildersCustomerRounds as $openRound)
+                                    <ul class="mt-2 space-y-2">
+                                        @foreach ($openRound->items as $openItem)
+                                            <li class="text-sm text-gray-900">
+                                                <p class="font-medium">{{ $openItem->prompt }}</p>
+                                                <p class="mt-0.5 text-xs font-semibold text-indigo-900">Wacht op klant</p>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endforeach
+                            </div>
+                        @endif
                         <p class="mt-1 text-sm text-gray-500">
                             @if ($hasCustomerTaskDraft)
                                 Conceptlijst met {{ count($customerTaskDrafts) }} opdracht{{ count($customerTaskDrafts) === 1 ? '' : 'en' }}. Controleer de klanttekst en verstuur daarna één ronde.
@@ -1542,7 +1567,7 @@
                         @endif
                         <details class="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4" @if ($openCustomerTaskDetails) open @endif data-testid="customer-task-details">
                             <summary class="-my-3 cursor-pointer py-3 text-sm font-semibold text-gray-900">
-                                {{ $hasCustomerTaskDraft ? 'Conceptlijst controleren en versturen' : 'Klanttaak maken' }}
+                                {{ $hasCustomerTaskDraft ? 'Conceptlijst controleren en versturen' : ($schildersWaitingForCustomer ? 'Nog een opdracht toevoegen' : 'Klanttaak maken') }}
                             </summary>
                             @if ($hasCustomerTaskDraft)
                                 <div class="mt-3 space-y-2" data-testid="customer-task-draft-list">

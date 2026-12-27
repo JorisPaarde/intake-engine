@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Schildersdossier ronde 3, herstel:** tijdens wachten op de klant toont «Taak voor de klant» de open opdracht onder «Dit heb je je klant gevraagd», met status «Wacht op klant». Het formulier voor een nieuwe opdracht staat dicht onder «Nog een opdracht toevoegen». «Extra foto vragen» is dan een secundaire knop. Alleen schilders.
 - **Schildersdemo ronde 3:** een vervangen oude klantlink in de schildersdemo zegt niet meer dat er een nieuwere link is gestuurd. In de eigen demosessie staat «Bekijk dit dossier als schilder»; zonder die sessie blijft «Naar de homepage». De nieuwe klanttoken wordt niet getoond. Tijdens wachten op een aanvulling heet de vervolgknop «Klanttaak bekijken» in plaats van «Langsgaan plannen»; daarna komt «Langsgaan plannen» terug. Alleen schilders.
 - **Profielbeheer schildersmaandoverzicht:** opslag via profielbeheer:schilders-maandoverzicht eist een geldige maand YYYY-MM. De schildersmaandmail wordt niet verstuurd als er geen geldige maand is opgeslagen.
 - **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
