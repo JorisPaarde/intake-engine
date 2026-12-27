@@ -701,9 +701,27 @@
                                             @php
                                                 $groupFieldError = ($groupFieldErrors ?? [])[$groupComposite] ?? null;
                                             @endphp
+                                            @php
+                                                $groupInputType = 'text';
+                                                $groupAutocomplete = null;
+                                                $groupInputMode = null;
+                                                if (($groupQuestion->key ?? '') === 'contact_email') {
+                                                    $groupInputType = 'email';
+                                                    $groupAutocomplete = 'email';
+                                                    $groupInputMode = 'email';
+                                                } elseif (($groupQuestion->key ?? '') === 'contact_phone') {
+                                                    $groupInputType = 'tel';
+                                                    $groupAutocomplete = 'tel';
+                                                    $groupInputMode = 'tel';
+                                                } elseif (($groupQuestion->key ?? '') === 'contact_name') {
+                                                    $groupAutocomplete = 'name';
+                                                }
+                                            @endphp
                                             <input
                                                 id="field-{{ $groupComposite }}"
-                                                type="text"
+                                                type="{{ $groupInputType }}"
+                                                @if ($groupAutocomplete) autocomplete="{{ $groupAutocomplete }}" @endif
+                                                @if ($groupInputMode) inputmode="{{ $groupInputMode }}" @endif
                                                 wire:model.blur="form.{{ $groupComposite }}.text"
                                                 class="block min-h-11 w-full rounded-xl shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)] {{ $groupFieldError !== null ? 'border-[#a84832]' : 'border-[#dde2da]' }}"
                                                 @if ($groupState['required']) required @endif

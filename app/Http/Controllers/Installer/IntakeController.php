@@ -177,7 +177,9 @@ class IntakeController extends Controller
                 ->with('demo_coachmark', 'branch')
                 ->with(
                     'status',
-                    'Opname aangemaakt. De adresgegevens zijn opgehaald. Kies hieronder hoe je verder wilt. In de demo gaat er geen e-mail uit.',
+                    SurveyTemplates::isSchilders($publicDemoSession->templateKey($request))
+                        ? 'Opname aangemaakt. Kies hieronder hoe je verder wilt. In de demo gaat er geen e-mail uit.'
+                        : 'Opname aangemaakt. De adresgegevens zijn opgehaald. Kies hieronder hoe je verder wilt. In de demo gaat er geen e-mail uit.',
                 );
         }
 
