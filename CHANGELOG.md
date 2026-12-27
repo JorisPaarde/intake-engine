@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Schilderscontrole FV3-1:** op mobiel staan de waarden op «Klaar om te versturen?» onder het label, zodat e-mailadres en andere waarden niet smal afbreken. Vanaf 640 px blijft de waardekolom zoals hij was. Alleen dit schildersoverzicht.
 - **Schildersdemo ronde 3:** een vervangen oude klantlink in de schildersdemo zegt niet meer dat er een nieuwere link is gestuurd. In de eigen demosessie staat «Bekijk dit dossier als schilder»; zonder die sessie blijft «Naar de homepage». De nieuwe klanttoken wordt niet getoond. Tijdens wachten op een aanvulling heet de vervolgknop «Klanttaak bekijken» in plaats van «Langsgaan plannen»; daarna komt «Langsgaan plannen» terug. Alleen schilders.
 - **Profielbeheer schildersmaandoverzicht:** opslag via profielbeheer:schilders-maandoverzicht eist een geldige maand YYYY-MM. De schildersmaandmail wordt niet verstuurd als er geen geldige maand is opgeslagen.
 - **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
