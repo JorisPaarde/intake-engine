@@ -193,7 +193,7 @@
                                         href="{{ $workspaceUrl }}#demo-customer-task"
                                         role="button"
                                         aria-pressed="{{ $coreExtraPhotoPressed ? 'true' : 'false' }}"
-                                        @class([$coreButtonBase, $coreButtonActive => $coreExtraPhotoPressed, $coreButtonIdle => ! $coreExtraPhotoPressed])
+                                        @class([$coreButtonBase, $coreButtonActive => $coreExtraPhotoPressed && ! ($coreAwaitingCustomer && \App\Domains\Intake\Support\SurveyTemplates::isSchilders($intake->templateKey())), $coreButtonIdle => ! $coreExtraPhotoPressed || ($coreAwaitingCustomer && \App\Domains\Intake\Support\SurveyTemplates::isSchilders($intake->templateKey()))])
                                         data-testid="core-decision-extra-photo"
                                     >Extra foto vragen</a>
                                 @endif
