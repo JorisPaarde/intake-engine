@@ -104,6 +104,9 @@ final class SchildersMaandoverzicht
         return is_array($stored) ? $stored : null;
     }
 
+    /**
+     * @param  array<string, mixed>  $normalized
+     */
     public static function store(ProfielbeheerCase $case, array $normalized): void
     {
         $confirmed = is_array($case->confirmed_fields) ? $case->confirmed_fields : [];
