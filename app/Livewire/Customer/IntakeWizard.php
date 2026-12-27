@@ -6719,20 +6719,11 @@ class IntakeWizard extends Component
             return 0;
         }
 
-        $done = 0;
-        foreach ($steps as $index => $step) {
-            if ($index < $this->stepIndex) {
-                $done++;
+        // E21: percentage volgt alleen de stappositie, zodat dezelfde stap
+        // vóór invullen, na invullen en na Vorige hetzelfde percentage toont.
+        $position = max(0, min($this->stepIndex, $total));
 
-                continue;
-            }
-
-            if ($index === $this->stepIndex && $this->stepHasPersistedAnswer($step)) {
-                $done++;
-            }
-        }
-
-        return max(0, min(99, (int) round(($done / $total) * 100)));
+        return max(0, min(99, (int) round(($position / $total) * 100)));
     }
 
     /**
