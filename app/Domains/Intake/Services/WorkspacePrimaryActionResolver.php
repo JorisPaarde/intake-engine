@@ -21,6 +21,7 @@ use App\Enums\AiRunType;
 use App\Enums\DecisionAreaStatus;
 use App\Enums\DossierNextAction;
 use App\Enums\FollowUpRoundStatus;
+use App\Enums\IntakeStatus;
 use App\Enums\ReviewDecision;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -95,6 +96,14 @@ final class WorkspacePrimaryActionResolver
         Collection $openAreas,
     ): array {
         if (CurrentReviewDecision::for($intake) === ReviewDecision::SiteVisitNeeded) {
+            if (! $this->isAircoSurvey($intake)) {
+                return [
+                    'href' => '#workspace-outcome',
+                    'label' => 'Langsgaan plannen',
+                    'summary' => 'Plan het langsgaan; de beoordeling is vastgelegd.',
+                ];
+            }
+
             return [
                 'href' => '#workspace-outcome',
                 'label' => 'Locatiebezoek plannen',
@@ -264,10 +273,22 @@ final class WorkspacePrimaryActionResolver
             return $action;
         }
 
+        // Schilders: na Extra foto vragen wacht de schilder op de klant, ongeacht de oude keuze.
+        if (! $this->isAircoSurvey($intake) && $intake->status === IntakeStatus::AwaitingCustomer) {
+            $action['summary'] = 'Je wacht op de aanvulling van de klant.';
+
+            return $action;
+        }
+
         $decision = CurrentReviewDecision::for($intake);
         if ($decision === null) {
             return $action;
         }
+
+        // Schilders gebruiken één naam: Langsgaan plannen.
+        $decisionLabel = ! $this->isAircoSurvey($intake) && $decision === ReviewDecision::SiteVisitNeeded
+            ? 'Langsgaan plannen'
+            : $decision->label();
 
         $open = $totalCount !== null && $readyCount !== null
             ? max(0, $totalCount - $readyCount)
@@ -278,7 +299,7 @@ final class WorkspacePrimaryActionResolver
         if (! $this->isAircoSurvey($intake) && $decision === ReviewDecision::PrepareQuote) {
             $action['summary'] = sprintf(
                 'Je koos ‘%s’. Kopieer de samenvatting en maak je offerte.',
-                $decision->label(),
+                $decisionLabel,
             );
 
             return $action;
@@ -287,7 +308,7 @@ final class WorkspacePrimaryActionResolver
         if ($decision === ReviewDecision::PrepareQuote && $open > 0) {
             $action['summary'] = sprintf(
                 'Je koos ‘%s’. Nog %d van %d onderdelen open. Eerst: %s',
-                $decision->label(),
+                $decisionLabel,
                 $open,
                 $total,
                 $action['summary'],
@@ -298,7 +319,7 @@ final class WorkspacePrimaryActionResolver
 
         $action['summary'] = sprintf(
             'Je koos ‘%s’. %s',
-            $decision->label(),
+            $decisionLabel,
             $action['summary'],
         );
 

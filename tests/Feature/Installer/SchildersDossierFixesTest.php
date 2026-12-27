@@ -11,7 +11,9 @@ use App\Domains\Intake\Actions\SaveIntakeAnswer;
 use App\Domains\Intake\Actions\StoreIntakeUpload;
 use App\Domains\Intake\Models\ContributionTask;
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Models\IntakeExternalFact;
 use App\Domains\Intake\Models\IntakeQuestion;
+use App\Domains\Intake\Models\IntakeReview;
 use App\Domains\Intake\Models\IntakeUpload;
 use App\Domains\Intake\Services\DecisionReadinessService;
 use App\Domains\Intake\Services\InstallerSurveyProgress;
@@ -828,4 +830,113 @@ test('L5: werkwijze wisselt niet stil door een bijdrage van de schilder aan een 
     $airco = schildersDossierAircoIntake($user, ['workflow_mode' => ContributionMode::Customer]);
     app(InstallerSurveyProgress::class)->markStarted($airco);
     expect($airco->fresh()->workflow_mode)->toBe(ContributionMode::Hybrid);
+});
+
+// ---------------------------------------------------------------------------
+// URC-3 / URC-4 · woninggegevens-subkop, Langsgaan plannen, wachten op klant
+// ---------------------------------------------------------------------------
+
+test('URC-3: schildersdossier zonder woninggegevens toont een waarheidsgetrouwe subkop', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierIntake($user));
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake))->assertOk()->getContent();
+
+    expect($html)->toContain('Nog geen relevante woninggegevens gevonden.')
+        ->and($html)->toContain('Nog geen woninggegevens gevonden</span>')
+        ->and($html)->not->toContain('Automatisch opgehaald · tik om te openen');
+});
+
+test('URC-3: schildersdossier met woninggegevens houdt de bestaande subkop', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierIntake($user));
+    IntakeExternalFact::query()->create([
+        'intake_id' => $intake->id,
+        'fact_key' => 'building_year',
+        'label' => 'Bouwjaar',
+        'value' => ['number' => 1965],
+        'source' => 'BAG',
+        'confidence' => 'high',
+        'captured_at' => now(),
+    ]);
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake))->assertOk()->getContent();
+
+    expect($html)->toContain('Automatisch opgehaald · tik om te openen')
+        ->and($html)->not->toContain('Nog geen woninggegevens gevonden</span>');
+});
+
+test('URC-3: airco-dossier houdt altijd de bestaande subkop', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierAircoIntake($user));
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake))->assertOk()->getContent();
+
+    expect($html)->toContain('Automatisch opgehaald · tik om te openen')
+        ->and($html)->not->toContain('Nog geen woninggegevens gevonden</span>');
+});
+
+function urc4Action(Intake $intake, ReviewDecision $decision): array
+{
+    $intake->forceFill(['reviewed_at' => now()]);
+    $intake->setRelation('review', new IntakeReview(['decision' => $decision]));
+
+    return app(WorkspacePrimaryActionResolver::class)->resolve(
+        $intake, null, false, false, collect(), collect(),
+    );
+}
+
+test('URC-4: schilders gebruiken één naam, Langsgaan plannen, in Wat nu te doen', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierIntake($user));
+
+    $action = urc4Action($intake, ReviewDecision::SiteVisitNeeded);
+
+    expect($action['label'])->toBe('Langsgaan plannen')
+        ->and($action['summary'])->toBe('Je koos ‘Langsgaan plannen’. Plan het langsgaan; de beoordeling is vastgelegd.')
+        ->and($action['summary'])->not->toContain('ocatiebezoek');
+
+    $this->actingAs($user)
+        ->post(route('intakes.review', $intake), ['decision' => ReviewDecision::SiteVisitNeeded->value])
+        ->assertSessionHasNoErrors();
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake->fresh()))->assertOk()->getContent();
+
+    expect($html)->toContain('Je koos ‘Langsgaan plannen’.')
+        ->and($html)->not->toContain('Plan een locatiebezoek')
+        ->and($html)->not->toContain('Locatiebezoek plannen');
+});
+
+test('URC-4: airco houdt Locatiebezoek plannen', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierAircoIntake($user);
+
+    $action = urc4Action($intake, ReviewDecision::SiteVisitNeeded);
+
+    expect($action['label'])->toBe('Locatiebezoek plannen')
+        ->and($action['summary'])->toBe('Je koos ‘Locatiebezoek nodig’. Plan een locatiebezoek; de beoordeling is vastgelegd.');
+});
+
+test('URC-4: na Extra foto vragen wacht de schilder op de klant in Wat nu te doen', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierIntake($user));
+    $this->actingAs($user)
+        ->post(route('intakes.review', $intake), ['decision' => ReviewDecision::SiteVisitNeeded->value])
+        ->assertSessionHasNoErrors();
+    $intake->fresh()->update(['status' => IntakeStatus::AwaitingCustomer]);
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake->fresh()))->assertOk()->getContent();
+
+    expect($html)->toMatch('/data-testid="detail-next-action-summary">Je wacht op de aanvulling van de klant\.<\/p>/')
+        ->and($html)->not->toContain('Je koos ‘Langsgaan plannen’.');
+});
+
+test('URC-4: airco toont bij status Aanvulling gevraagd geen schilders-wachtzin', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierAircoIntake($user);
+    $intake->status = IntakeStatus::AwaitingCustomer;
+
+    $action = urc4Action($intake, ReviewDecision::SiteVisitNeeded);
+
+    expect($action['summary'])->not->toBe('Je wacht op de aanvulling van de klant.')
+        ->and($action['summary'])->toContain('Locatiebezoek nodig');
 });

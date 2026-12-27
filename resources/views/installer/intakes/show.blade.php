@@ -442,7 +442,14 @@
             <details class="min-w-0 rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <summary class="cursor-pointer list-none px-6 py-4 text-base font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
                     Woninggegevens
-                    <span class="mt-1 block text-xs font-normal text-gray-500">Automatisch opgehaald · tik om te openen</span>
+                    @php
+                        $noHousingData = ! $isAircoDossier
+                            && ($externalData['facts'] ?? []) === []
+                            && empty($externalData['aerial_image'])
+                            && $intake->nonResidentialCustomerNote() === null
+                            && $intake->energyLabelCustomerNote() === null;
+                    @endphp
+                    <span class="mt-1 block text-xs font-normal text-gray-500" data-testid="housing-data-subtitle">{{ $noHousingData ? 'Nog geen woninggegevens gevonden' : 'Automatisch opgehaald · tik om te openen' }}</span>
                 </summary>
                 <div class="space-y-4 border-t border-gray-100 px-6 pb-6 pt-4">
                     <p class="text-xs text-gray-500">Automatisch opgehaald voor deze opname. Hier staan alleen gegevens die kunnen helpen bij {{ $isAircoDossier ? 'de installatie' : 'de offerte en uitvoering' }}.</p>

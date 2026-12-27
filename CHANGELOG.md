@@ -9,6 +9,9 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 - **Profielbeheer schildersmaandoverzicht:** opslag via profielbeheer:schilders-maandoverzicht eist een geldige maand YYYY-MM. De schildersmaandmail wordt niet verstuurd als er geen geldige maand is opgeslagen.
 - **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
 - **CI schildersdemo-test:** SchildersDemoUxTest definieert demoFunnelLatestDemoUser(), demoFunnelFactoryIntake() en demoFunnelSession() zelf. De restpuntentest hangt niet meer af van SchildersDemoFunnelTest.php in dezelfde shard of hetzelfde parallelle proces. Alleen deze test gebruikte die helpers buiten dat bestand.
+- **Schildersopname voortgang (URC-2):** de contactstap toont via «Wijzigen» vanuit het controle-overzicht hetzelfde percentage als bij het eerste bezoek. Een al geaccepteerde toestemmingsstap valt uit de stappenlijst; de voortgang telt die stap nu virtueel mee. De tekst «Deze gegevens staan al in je aanvraag. Klopt dit? Pas aan wat niet klopt.» staat ook op de contactstap als de gegevens al als antwoord zijn opgeslagen. Alleen schilders; airco ongewijzigd.
+- **Schildersdossier (URC-3):** is er geen woninggegeven, dan zegt de subkop van «Woninggegevens» «Nog geen woninggegevens gevonden». Met gegevens blijft «Automatisch opgehaald · tik om te openen». Alleen schilders.
+- **Schildersdossier (URC-4):** schilders zien overal «Langsgaan plannen» in «Wat nu te doen» (niet meer «Locatiebezoek»). Na «Extra foto vragen» (status Aanvulling gevraagd) staat er «Je wacht op de aanvulling van de klant.» Airco houdt «Locatiebezoek». Pest in `SchildersUrc24Test` en `SchildersDossierFixesTest`.
 
 
 ### Added
