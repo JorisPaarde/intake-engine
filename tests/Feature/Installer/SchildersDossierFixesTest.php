@@ -14,6 +14,7 @@ use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Models\IntakeExternalFact;
 use App\Domains\Intake\Models\IntakeQuestion;
 use App\Domains\Intake\Models\IntakeReview;
+use App\Domains\Intake\Models\IntakeTemplate;
 use App\Domains\Intake\Models\IntakeUpload;
 use App\Domains\Intake\Services\DecisionReadinessService;
 use App\Domains\Intake\Services\InstallerSurveyProgress;
@@ -939,4 +940,87 @@ test('URC-4: airco toont bij status Aanvulling gevraagd geen schilders-wachtzin'
 
     expect($action['summary'])->not->toBe('Je wacht op de aanvulling van de klant.')
         ->and($action['summary'])->toContain('Locatiebezoek nodig');
+});
+
+// ---------------------------------------------------------------------------
+// Ronde 2 · URC-3/URC-4 alleen schilders; Profielbeheer en airco ongewijzigd
+// ---------------------------------------------------------------------------
+
+function urcR2ProfielbeheerIntake(User $user): Intake
+{
+    $version = IntakeTemplate::query()
+        ->where('key', 'profielbeheer')
+        ->firstOrFail()
+        ->latestPublishedVersion();
+
+    return Intake::factory()->create([
+        'company_id' => $user->company_id,
+        'created_by' => $user->id,
+        'intake_template_version_id' => $version->id,
+        'is_demo' => false,
+        'status' => IntakeStatus::Completed,
+        'customer_name' => 'Profiel Klant',
+        'customer_email' => 'profiel-klant@example.com',
+    ]);
+}
+
+test('URC-3 r2: profielbeheer zonder woninggegevens houdt de bestaande subkop', function () {
+    $user = schildersDossierUser();
+    $intake = urcR2ProfielbeheerIntake($user);
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake))->assertOk()->getContent();
+
+    expect($html)->toContain('Automatisch opgehaald · tik om te openen')
+        ->and($html)->not->toContain('Nog geen woninggegevens gevonden</span>');
+});
+
+test('URC-4 r2: profielbeheer houdt Locatiebezoek in Wat nu te doen', function () {
+    $user = schildersDossierUser();
+    $intake = urcR2ProfielbeheerIntake($user);
+
+    $action = urc4Action($intake, ReviewDecision::SiteVisitNeeded);
+
+    expect($action['label'])->toBe('Locatiebezoek plannen')
+        ->and($action['summary'])->toContain('Locatiebezoek')
+        ->and($action['summary'])->not->toContain('Langsgaan plannen');
+});
+
+test('URC-4 r2: profielbeheer toont bij Aanvulling gevraagd niet de schilders-wachtzin', function () {
+    $user = schildersDossierUser();
+    $intake = urcR2ProfielbeheerIntake($user);
+    $intake->status = IntakeStatus::AwaitingCustomer;
+
+    $action = urc4Action($intake, ReviewDecision::SiteVisitNeeded);
+
+    expect($action['summary'])->not->toBe('Je wacht op de aanvulling van de klant.')
+        ->and($action['summary'])->toContain('Locatiebezoek nodig');
+});
+
+test('URC-4 r2: schilders tonen in Beoordeling Langsgaan plannen, zonder de opgeslagen waarde te wijzigen', function () {
+    $user = schildersDossierUser();
+    $intake = schildersDossierCompleted(schildersDossierIntake($user));
+    $this->actingAs($user)
+        ->post(route('intakes.review', $intake), ['decision' => ReviewDecision::SiteVisitNeeded->value])
+        ->assertSessionHasNoErrors();
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake->fresh()))->assertOk()->getContent();
+
+    expect($html)->toMatch('/data-testid="review-summary"[\\s\\S]*?<dd class="text-gray-900">Langsgaan plannen<\\/dd>/')
+        ->and($intake->fresh()->review?->decision)->toBe(ReviewDecision::SiteVisitNeeded);
+});
+
+test('URC-4 r2: profielbeheer houdt in Beoordeling Locatiebezoek nodig', function () {
+    $user = schildersDossierUser();
+    $intake = urcR2ProfielbeheerIntake($user);
+    $intake->review()->create([
+        'decision' => ReviewDecision::SiteVisitNeeded,
+        'reviewer_id' => $user->id,
+        'reviewed_at' => now(),
+    ]);
+    $intake->forceFill(['reviewed_at' => now(), 'status' => IntakeStatus::Reviewed])->save();
+
+    $html = $this->actingAs($user)->get(route('intakes.show', $intake->fresh()))->assertOk()->getContent();
+
+    expect($html)->toContain('Locatiebezoek nodig')
+        ->and($html)->not->toMatch('/data-testid="review-summary"[\\s\\S]*?<dd class="text-gray-900">Langsgaan plannen<\\/dd>/');
 });

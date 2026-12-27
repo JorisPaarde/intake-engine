@@ -4824,7 +4824,7 @@ class IntakeWizard extends Component
             $value = $this->intakeContactValue($intake, $attribute);
             if (is_array($current) && trim((string) ($current['text'] ?? '')) !== '') {
                 // Al ingevuld (ook als opgeslagen antwoord): de gegevens uit de aanvraag blijven bekend.
-                $alreadyFilledKnown = $alreadyFilledKnown || $value !== null;
+                $alreadyFilledKnown = $alreadyFilledKnown || ($value !== null && $this->isSchildersTemplate());
 
                 continue;
             }
@@ -5601,6 +5601,15 @@ class IntakeWizard extends Component
         }
 
         return null;
+    }
+
+    private function isSchildersTemplate(): bool
+    {
+        $intake = $this->intake();
+        $intake->loadMissing('templateVersion.template');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
+
+        return SurveyTemplates::isSchilders($templateKey);
     }
 
     private function isAircoTemplate(): bool
@@ -6730,7 +6739,7 @@ class IntakeWizard extends Component
         // URC-2: een al geaccepteerde toestemmingsstap valt uit de lijst (zie
         // IntakeStepBuilder), waardoor dezelfde stap via Wijzigen een hoger % kreeg.
         // Tel die stap virtueel mee op zijn vaste plek vóór de waarheidsverklaring.
-        if ($this->acceptedConsentStepIsHidden($steps)) {
+        if ($this->isSchildersTemplate() && $this->acceptedConsentStepIsHidden($steps)) {
             $anchor = null;
             foreach ($steps as $index => $candidate) {
                 if (($candidate['question_key'] ?? null) === 'truth_confirmation') {
