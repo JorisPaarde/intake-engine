@@ -73,6 +73,8 @@ final class PublicDemoSession
     /**
      * Teruglink naar het voorstelformulier op de landingspagina (alleen schildersdemo).
      * Gebruikt de bij de start gevalideerde URL (incl. UTM); ontbreekt die, dan de fallback.
+     * Actieve sessie: voegt eventuele click-ID's toe vóór het anker. Verlopen sessie → null
+     * (via {@see self::isSchildersDemo()}), dus geen click-ID's teruggeven.
      */
     public function proposalUrl(Request $request): ?string
     {
@@ -82,11 +84,32 @@ final class PublicDemoSession
 
         $stored = $request->session()->get('public_demo_return_url');
 
-        if (is_string($stored) && $stored !== '' && DemoReturnLink::isTrustedUrl($stored)) {
-            return $stored;
+        $base = is_string($stored) && $stored !== '' && DemoReturnLink::isTrustedUrl($stored)
+            ? $stored
+            : DemoReturnLink::fallbackUrl();
+
+        return DemoReturnLink::withClickParameters($base, $this->clickParameters($request));
+    }
+
+    /**
+     * Gevalideerde advertentie-click-parameters uit de demosessie (alleen schilders, tijdelijk).
+     *
+     * @return array<string, string>
+     */
+    public function clickParameters(Request $request): array
+    {
+        if (! $this->isSchildersDemo($request)) {
+            return [];
         }
 
-        return DemoReturnLink::fallbackUrl();
+        $raw = $request->session()->get('public_demo_click_params');
+
+        if (! is_array($raw) || $raw === []) {
+            return [];
+        }
+
+        /** @var array<string, mixed> $raw */
+        return DemoReturnLink::clickParameters($raw);
     }
 
     /**
@@ -219,6 +242,7 @@ final class PublicDemoSession
             'public_demo_scenario_loaded',
             'public_demo_template_key',
             'public_demo_return_url',
+            'public_demo_click_params',
         ];
     }
 

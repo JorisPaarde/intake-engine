@@ -72,6 +72,11 @@ final class StartDemoController extends Controller
 
         $ttlHours = max(1, (int) config('intake.demo.ttl_hours', 2));
 
+        // Schilders: optionele click-ID's naast de teruglink; nieuwe start zonder params wist ze.
+        $clickParams = SurveyTemplates::isSchilders($templateKey)
+            ? DemoReturnLink::clickParameters($request->all())
+            : [];
+
         $request->session()->put([
             'public_demo_mode' => true,
             'public_demo_company_id' => $creator->company_id,
@@ -88,6 +93,7 @@ final class StartDemoController extends Controller
                 $request->input('return'),
                 $request->all(),
             ),
+            'public_demo_click_params' => $clickParams === [] ? null : $clickParams,
         ]);
 
         if ($customerIntake instanceof Intake) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domains\Intake\Support;
 
+use Illuminate\Support\Carbon;
+
 /**
  * Teruglink van de schildersdemo naar de landingspagina (H5).
  *
@@ -12,6 +14,10 @@ namespace App\Domains\Intake\Support;
  * optioneel gevolgd door een eenvoudig ankerfragment. De uitvoer wordt altijd op het
  * VASTE doeldomein (`intake.demo.return_base_url`) gebouwd — er is nooit een open redirect.
  * UTM-parameters worden gefilterd op een vaste lijst en vóór het `#` teruggezet.
+ *
+ * Optionele advertentie-click-ID's (`jpwc_demo_*`) gaan apart de demosessie in en worden
+ * alleen aan teruglinks toegevoegd zolang die sessie actief is — nooit cookies, storage,
+ * logs of ad-platform-calls.
  */
 final class DemoReturnLink
 {
@@ -26,6 +32,20 @@ final class DemoReturnLink
         'utm_content',
     ];
 
+    /**
+     * Queryparameters die jpweb meestuurt bij demostart (consent-compliant click-ID-brug).
+     *
+     * @var list<string>
+     */
+    public const CLICK_ID_KEYS = [
+        'jpwc_demo_gclid',
+        'jpwc_demo_gbraid',
+        'jpwc_demo_wbraid',
+        'jpwc_demo_fbclid',
+    ];
+
+    public const CLICK_TS_KEY = 'jpwc_demo_click_ts';
+
     public const DEFAULT_BASE_URL = 'https://jpwebcreation.nl';
 
     public const FALLBACK_PATH = '/schilders/voor-niets-rijden/';
@@ -35,6 +55,16 @@ final class DemoReturnLink
     private const MAX_RETURN_LENGTH = 200;
 
     private const MAX_UTM_LENGTH = 100;
+
+    private const MAX_CLICK_ID_LENGTH = 200;
+
+    private const CLICK_ID_PATTERN = '/^[A-Za-z0-9._-]{1,200}\z/';
+
+    /** Toekomstmarge voor klokverschil bij click_ts (seconden). */
+    private const CLICK_TS_FUTURE_SKEW_SECONDS = 300;
+
+    /** Maximale leeftijd van een click_ts (dagen). */
+    private const CLICK_TS_MAX_AGE_DAYS = 90;
 
     private const FRAGMENT_PATTERN = '/^#[A-Za-z][A-Za-z0-9_-]{0,40}\z/';
 
@@ -139,6 +169,132 @@ final class DemoReturnLink
         }
 
         return $utm;
+    }
+
+    /**
+     * Valideert optionele click-ID's en click_ts uit demostart-query/body.
+     * Ongeldige waarden worden weggelaten; lege uitkomst = niets opslaan.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, string>
+     */
+    public static function clickParameters(array $input): array
+    {
+        $params = [];
+
+        foreach (self::CLICK_ID_KEYS as $key) {
+            $value = $input[$key] ?? null;
+
+            if (! is_string($value)) {
+                continue;
+            }
+
+            if (strlen($value) < 1 || strlen($value) > self::MAX_CLICK_ID_LENGTH) {
+                continue;
+            }
+
+            if (preg_match(self::CLICK_ID_PATTERN, $value) !== 1) {
+                continue;
+            }
+
+            $params[$key] = $value;
+        }
+
+        $clickTs = self::sanitizeClickTimestamp($input[self::CLICK_TS_KEY] ?? null);
+
+        if ($clickTs !== null) {
+            $params[self::CLICK_TS_KEY] = $clickTs;
+        }
+
+        return $params;
+    }
+
+    /**
+     * Voegt gevalideerde click-parameters toe aan een trusted teruglink, vóór het anker.
+     * Bestaande query (UTM) blijft behouden. Lege params → URL ongewijzigd.
+     *
+     * @param  array<string, string>  $clickParams
+     */
+    public static function withClickParameters(string $url, array $clickParams): string
+    {
+        if ($clickParams === [] || ! self::isTrustedUrl($url)) {
+            return $url;
+        }
+
+        $fragment = '';
+        $hashPosition = strpos($url, '#');
+
+        if ($hashPosition !== false) {
+            $fragment = substr($url, $hashPosition);
+            $url = substr($url, 0, $hashPosition);
+        }
+
+        $query = [];
+        $questionPosition = strpos($url, '?');
+
+        if ($questionPosition !== false) {
+            parse_str(substr($url, $questionPosition + 1), $parsed);
+
+            foreach ($parsed as $key => $value) {
+                // parse_str kan geneste arrays geven; alleen platte stringparen meenemen.
+                if (is_string($key) && is_string($value) && $key !== '' && $value !== '') {
+                    $query[$key] = $value;
+                }
+            }
+
+            $url = substr($url, 0, $questionPosition);
+        }
+
+        foreach ($clickParams as $key => $value) {
+            if ($key === '' || $value === '') {
+                continue;
+            }
+
+            // Alleen bekende sleutels opnieuw uitgeven.
+            if ($key !== self::CLICK_TS_KEY && ! in_array($key, self::CLICK_ID_KEYS, true)) {
+                continue;
+            }
+
+            $query[$key] = $value;
+        }
+
+        $suffix = $query === []
+            ? ''
+            : '?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+
+        return $url.$suffix.$fragment;
+    }
+
+    /**
+     * ISO 8601-achtige tijd: geldig, niet ver in de toekomst, max 90 dagen oud.
+     */
+    public static function sanitizeClickTimestamp(mixed $raw): ?string
+    {
+        if (! is_string($raw) || $raw === '' || strlen($raw) > 64) {
+            return null;
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $raw) === 1) {
+            return null;
+        }
+
+        try {
+            $parsed = Carbon::parse($raw);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $now = Carbon::now();
+
+        if ($parsed->greaterThan($now->copy()->addSeconds(self::CLICK_TS_FUTURE_SKEW_SECONDS))) {
+            return null;
+        }
+
+        if ($parsed->lessThan($now->copy()->subDays(self::CLICK_TS_MAX_AGE_DAYS))) {
+            return null;
+        }
+
+        return $raw;
     }
 
     /**

@@ -51,10 +51,16 @@ if (! function_exists('demoFunnelLatestDemoUser')) {
 if (! function_exists('demoFunnelSession')) {
     /**
      * @param  list<int>  $intakeIds
+     * @param  array<string, string>|null  $clickParams
      * @return array<string, mixed>
      */
-    function demoFunnelSession(User $user, string $templateKey, array $intakeIds = [], ?string $returnUrl = null): array
-    {
+    function demoFunnelSession(
+        User $user,
+        string $templateKey,
+        array $intakeIds = [],
+        ?string $returnUrl = null,
+        ?array $clickParams = null,
+    ): array {
         return [
             'public_demo_mode' => true,
             'public_demo_company_id' => $user->company_id,
@@ -66,6 +72,7 @@ if (! function_exists('demoFunnelSession')) {
             'public_demo_scenario_loaded' => false,
             'public_demo_template_key' => $templateKey,
             'public_demo_return_url' => $returnUrl,
+            'public_demo_click_params' => $clickParams,
         ];
     }
 }
@@ -518,7 +525,152 @@ it('geeft voor airco-demo\'s geen teruglink', function () {
 });
 
 it('wist de teruglink-sessiesleutel bij forget()', function () {
-    expect(PublicDemoSession::sessionKeys())->toContain('public_demo_return_url');
+    expect(PublicDemoSession::sessionKeys())
+        ->toContain('public_demo_return_url')
+        ->toContain('public_demo_click_params');
+});
+
+// ---------------------------------------------------------------------------
+// BL-188 · click-ID's via teruglink (consent-compliant brug met jpweb)
+// ---------------------------------------------------------------------------
+
+it('BL-188: bewaart geldige click-ID\'s en click_ts in de schildersdemosessie', function () {
+    $clickTs = now()->subMinutes(5)->toIso8601String();
+
+    $this->get('/demo/start?template=schilders'
+        .'&return='.rawurlencode('/schilders/voor-niets-rijden/#voorstel')
+        .'&utm_source=google'
+        .'&jpwc_demo_gclid=Cj0KCQjwABC'
+        .'&jpwc_demo_gbraid=0AAAAA-gbraid'
+        .'&jpwc_demo_wbraid=wbraid_ok.1'
+        .'&jpwc_demo_fbclid=fb.1.2.3'
+        .'&jpwc_demo_click_ts='.rawurlencode($clickTs))
+        ->assertRedirect(route('dashboard'));
+
+    expect(session('public_demo_return_url'))
+        ->toBe('https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=google#voorstel')
+        ->and(session('public_demo_click_params'))->toBe([
+            'jpwc_demo_gclid' => 'Cj0KCQjwABC',
+            'jpwc_demo_gbraid' => '0AAAAA-gbraid',
+            'jpwc_demo_wbraid' => 'wbraid_ok.1',
+            'jpwc_demo_fbclid' => 'fb.1.2.3',
+            'jpwc_demo_click_ts' => $clickTs,
+        ]);
+});
+
+it('BL-188: voegt click-ID\'s toe aan proposalUrl vóór het anker met behoud van UTM', function () {
+    $clickTs = now()->subHour()->toIso8601String();
+
+    $this->get('/demo/start?template=schilders'
+        .'&return='.rawurlencode('/schilders/voor-niets-rijden/#voorstel')
+        .'&utm_source=google&utm_medium=cpc'
+        .'&jpwc_demo_gclid=GCLID123'
+        .'&jpwc_demo_click_ts='.rawurlencode($clickTs))
+        ->assertRedirect(route('dashboard'));
+
+    $user = demoFunnelLatestDemoUser();
+    $service = app(PublicDemoSession::class);
+    $request = demoFunnelRequestFor($user);
+
+    $url = $service->proposalUrl($request);
+
+    expect($url)->toBe(
+        'https://jpwebcreation.nl/schilders/voor-niets-rijden/'
+        .'?utm_source=google&utm_medium=cpc'
+        .'&jpwc_demo_gclid=GCLID123'
+        .'&jpwc_demo_click_ts='.rawurlencode($clickTs)
+        .'#voorstel',
+    );
+});
+
+it('BL-188: toont click-ID\'s in de Vraag mijn voorstel aan-href op het dossier', function () {
+    $this->get('/demo/start?template=schilders&jpwc_demo_gclid=FromAds');
+    $user = demoFunnelLatestDemoUser();
+    $intake = demoFunnelFactoryIntake($user, 'schilders');
+    $url = 'https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=google#voorstel';
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id], $url, [
+            'jpwc_demo_gclid' => 'FromAds',
+        ]))
+        ->get(route('intakes.show', $intake))
+        ->assertOk()
+        ->assertSee(
+            'href="https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=google&amp;jpwc_demo_gclid=FromAds#voorstel"',
+            false,
+        );
+});
+
+it('BL-188: weigert ongeldige click-ID\'s en click_ts maar start de demo wél', function (string $query, array $expected) {
+    $this->get('/demo/start?template=schilders&'.$query)
+        ->assertRedirect(route('dashboard'));
+
+    expect(session('public_demo_mode'))->toBeTrue()
+        ->and(session('public_demo_template_key'))->toBe('schilders')
+        ->and(session('public_demo_click_params'))->toBe($expected === [] ? null : $expected);
+})->with([
+    'lege string' => ['jpwc_demo_gclid=', []],
+    'spaties' => ['jpwc_demo_gclid='.rawurlencode('ab cd'), []],
+    'slash' => ['jpwc_demo_gclid='.rawurlencode('ab/cd'), []],
+    'te lang' => ['jpwc_demo_gclid='.str_repeat('a', 201), []],
+    'array' => ['jpwc_demo_gclid[]=x', []],
+    'toekomstige ts' => ['jpwc_demo_gclid=ok&jpwc_demo_click_ts='.rawurlencode(now()->addDay()->toIso8601String()), [
+        'jpwc_demo_gclid' => 'ok',
+    ]],
+    'te oud' => ['jpwc_demo_gclid=ok&jpwc_demo_click_ts='.rawurlencode(now()->subDays(91)->toIso8601String()), [
+        'jpwc_demo_gclid' => 'ok',
+    ]],
+    'ongeldige ts' => ['jpwc_demo_click_ts=niet-een-datum', []],
+]);
+
+it('BL-188: nieuwe demostart zonder click-params wist eerdere waarden', function () {
+    $this->get('/demo/start?template=schilders&jpwc_demo_gclid=KeepMe')
+        ->assertRedirect(route('dashboard'));
+    expect(session('public_demo_click_params'))->toBe(['jpwc_demo_gclid' => 'KeepMe']);
+
+    $this->get('/demo/start?template=schilders')
+        ->assertRedirect(route('dashboard'));
+    expect(session('public_demo_click_params'))->toBeNull();
+});
+
+it('BL-188: airco-demo bewaart geen click-ID\'s', function () {
+    $this->get('/demo/start?template=airco&jpwc_demo_gclid=ShouldIgnore&jpwc_demo_click_ts='.rawurlencode(now()->toIso8601String()))
+        ->assertRedirect(route('dashboard'));
+
+    expect(session('public_demo_click_params'))->toBeNull()
+        ->and(session('public_demo_return_url'))->toBeNull();
+});
+
+it('BL-188: verlopen demosessie geeft geen click-ID\'s terug', function () {
+    $this->get('/demo/start?template=schilders&jpwc_demo_gclid=Stale');
+    $user = demoFunnelLatestDemoUser();
+    $service = app(PublicDemoSession::class);
+    $request = demoFunnelRequestFor($user);
+
+    $request->session()->put('public_demo_expires_at', now()->subMinute()->toIso8601String());
+    $request->session()->put('public_demo_click_params', ['jpwc_demo_gclid' => 'Stale']);
+
+    expect($service->isSchildersDemo($request))->toBeFalse()
+        ->and($service->proposalUrl($request))->toBeNull()
+        ->and($service->clickParameters($request))->toBe([]);
+});
+
+it('BL-188: DemoReturnLink valideert click-ID-patroon en click_ts-marge', function () {
+    expect(DemoReturnLink::clickParameters([
+        'jpwc_demo_gclid' => 'Abc_123.-',
+        'jpwc_demo_fbclid' => 'bad value!',
+        'jpwc_demo_click_ts' => now()->addSeconds(60)->toIso8601String(),
+    ]))->toHaveKeys(['jpwc_demo_gclid', 'jpwc_demo_click_ts'])
+        ->and(DemoReturnLink::sanitizeClickTimestamp(now()->addMinutes(10)->toIso8601String()))->toBeNull()
+        ->and(DemoReturnLink::sanitizeClickTimestamp('not-a-date'))->toBeNull()
+        ->and(DemoReturnLink::withClickParameters(
+            'https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=x#voorstel',
+            ['jpwc_demo_gclid' => 'ABC'],
+        ))->toBe('https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=x&jpwc_demo_gclid=ABC#voorstel')
+        ->and(DemoReturnLink::withClickParameters(
+            'https://evil.com/x',
+            ['jpwc_demo_gclid' => 'ABC'],
+        ))->toBe('https://evil.com/x');
 });
 
 it('vervangt het PDF-blok in een schildersdemo door de Vraag mijn voorstel aan-knop', function () {
@@ -799,4 +951,40 @@ it('H5: airco-werkplek houdt Terug naar website op de app', function () {
 
     expect($html)->toContain('href="'.url('/').'"')
         ->and($html)->not->toContain('jpwebcreation.nl/schilders/');
+});
+
+it('toont op een opnieuw geopende afgeronde schildersdemolink de dossier- en voorstelknop', function () {
+    $this->get('/demo/start?template=schilders&rol=klant&return='.rawurlencode('/schilders/eigen-aanvragen/#voorstel').'&utm_source=qa');
+
+    $intake = Intake::query()->where('is_demo', true)->firstOrFail();
+    $intake->forceFill([
+        'status' => IntakeStatus::Completed,
+        'completed_at' => now(),
+    ])->save();
+
+    $this->get($intake->customerUrl())
+        ->assertStatus(410)
+        ->assertSee('Deze link is al gebruikt')
+        ->assertSee('Bekijk dit dossier als schilder')
+        ->assertSee('Vraag mijn voorstel aan')
+        ->assertSee(route('intakes.show', $intake), false)
+        ->assertSee('https://jpwebcreation.nl/schilders/eigen-aanvragen/?utm_source=qa#voorstel', false)
+        ->assertDontSee('Naar de homepage');
+});
+
+it('houdt op een afgeronde klantlink zonder schildersdemosessie de homepageknop', function () {
+    $intake = Intake::factory()->create([
+        'created_by' => User::factory()->create()->id,
+        'intake_template_version_id' => IntakeTemplate::query()->where('key', 'schilders')->firstOrFail()->latestPublishedVersion()->id,
+        'status' => IntakeStatus::Completed,
+        'completed_at' => now(),
+        'customer_access_enabled' => true,
+    ]);
+
+    $this->get($intake->customerUrl())
+        ->assertStatus(410)
+        ->assertSee('Deze link is al gebruikt')
+        ->assertSee('Naar de homepage')
+        ->assertDontSee('Bekijk dit dossier als schilder')
+        ->assertDontSee('Vraag mijn voorstel aan');
 });

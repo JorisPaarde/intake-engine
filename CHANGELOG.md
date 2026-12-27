@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Added
 
+- **Schildersdemo click-ID-brug (BL-188):** `/demo/start` accepteert optioneel `jpwc_demo_gclid`/`gbraid`/`wbraid`/`fbclid`/`click_ts` (alleen schilders); strikt gevalideerd, tijdelijk in demosessie naast `public_demo_return_url`; teruglinks (proposal CTA / Terug naar website) zetten ze vóór het anker terug met behoud van UTM. Geen cookies/storage/DB/logs/ad-calls. Ongeldige waarden → weglaten, demo start altijd. Airco ongewijzigd. Pest in `SchildersDemoFunnelTest`. Contract met jpweb (#185).
 - **Schildersopname (BL-186):** nieuwe survey-template `schilders` v1 (zes stappen: type → wat binnen/buiten → staat → bereikbaarheid → foto’s → timing/contact) met conditionele routing `interior`/`exterior`/`both`; seeder publiceert mee; create-formulier toont alleen survey-templates (airco + schilders); demo via `GET|POST /demo/start?template=schilders` (sessie `public_demo_template_key`); CompletenessChecker zet geen airco-aandachtspunten op niet-airco templates; bedankscherm-highlights voor schilderskeys; Pest `SchildersTemplateFlowTest`.
 - **Profielbeheer website-start (BL-185):** publieke `GET`/`POST /profielbeheer/start` (optioneel `?branche=schilder`) voor nieuwe klanten zonder briefcode; maakt `ProfielbeheerCase` met `entry=website`, `trial_months=0`, Places-lookup met soft-fail naar `onbekend`, daarna redirect naar `/profielbeheer/{code}`. Throttle 10/min per IP. Pest `WebsiteStartRouteTest`.
 - **Profielbeheer round 10 (BL-184):** staging-pilot `joris_e2e` (brief + `onbekend`, `info@jpwebcreation.nl`); `StagingMailGuard` (`Mail::alwaysTo` alleen op staging); artisan `profielbeheer:send-mail` / `profielbeheer:mail-status`; workflow `staging-profielbeheer-send-mail.yml` (send / smtp-status / enable-smtp). Pest StagingMailGuard + JorisE2e + SendMail.
@@ -31,7 +32,13 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+<<<<<<< HEAD
 - Schilders P3 (E17–E22): vierde dossieractie “Aanvraag niet passend”; e-mail- en telefoonveld met passend toetsenbord; demomelding claimt geen opgehaald adres; werkwijze pas na padkeuze; voortgang volgt de stappositie; na een aanvulling toont de status “Nieuwe aanvulling”. Airco ongewijzigd.
+=======
+- Schildersdemo: een afgeronde klantlink die opnieuw wordt geopend toont in dezelfde demosessie opnieuw “Bekijk dit dossier als schilder” en “Vraag mijn voorstel aan”. Buiten die sessie en bij airco blijft “Naar de homepage”.
+
+- Schildersopname: bij afronden door de klant worden gecorrigeerde naam, e-mail, telefoon, postcode en adres (niet-leeg) overgenomen in de intake-hoofdgegevens, zodat dossierkop, contactlinks en de kopieerbare offertesamenvatting de gecorrigeerde gegevens tonen. Bij een andere postcode wordt de oude plaats gewist, omdat de klantflow geen plaatsveld heeft. Airco ongewijzigd; geen mail, geen migratie.
+>>>>>>> origin/main
 
 - **Klantwizard lage landscape (BL-187):** na #348 zat demobanner/kop buiten het scrollvlak, waardoor op ~844×390 de vraag ~12 px hoog werd en onzichtbaar bleef. Chrome scrollt nu mee in `customer-wizard-scroll`; voettekst blijft erbuiten (geen overlap). Stapwissel (Volgende/Vorige/auto/goToMissing) scrollt terug naar boven; validatiefout scrollt naar de melding; autosave behoudt de positie. Onder 500 px hoogte (toetsenbord) valt de layout terug op document-scroll. Bedankpagina houdt postcode+plaats bij elkaar. Pest `KlantwizardLageSchermenLayoutTest`.
 - **Schildersdemo restpunten (BL-186):** klantwizard-voettekst is geen `fixed`-overlay meer maar een flex-voettekst onder een scrollbaar middenvlak (opties/labels op stap 2 blijven leesbaar op 390 en 1440); achtergebleven “Beantwoord eerst…”-melding wist bij landen op een nieuwe stap; korte samenvatting/detail/werkplek/bedankpagina gebruiken schildersterminologie i.p.v. airco/installateur; AI-aandachtspunten die ten onrechte “geen overzichtsfoto” claimen terwijl er foto’s zijn, worden gefilterd. Pest-regressies in `SchildersTemplateFlowTest`.
