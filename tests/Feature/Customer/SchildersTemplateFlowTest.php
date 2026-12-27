@@ -309,7 +309,8 @@ test('afronden neemt gecorrigeerde contact- en adresantwoorden over in intake en
         ->and($fresh->customer_email)->toBe('piet@example.net')
         ->and($fresh->customer_phone)->toBe('0687654321')
         ->and($fresh->address_postal_code)->toBe('1011 AB')
-        ->and($fresh->address_line)->toBe('Nieuwstraat 5');
+        ->and($fresh->address_line)->toBe('Nieuwstraat 5')
+        ->and($fresh->address_city)->toBeNull();
 
     $text = app(SchildersQuoteSummary::class)->build($fresh);
     expect($text)->toContain('Nieuwstraat 5')
@@ -318,7 +319,8 @@ test('afronden neemt gecorrigeerde contact- en adresantwoorden over in intake en
         ->and($text)->toContain('piet@example.net')
         ->and($text)->toContain('0687654321')
         ->and($text)->not->toContain('Familie Jansen')
-        ->and($text)->not->toContain('Bernadottelaan');
+        ->and($text)->not->toContain('Bernadottelaan')
+        ->and($text)->not->toContain('Haarlem');
 });
 
 test('afronden laat hoofdgegevens van een airco-opname ongemoeid', function () {

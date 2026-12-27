@@ -205,6 +205,15 @@ final class CompleteIntake
             }
         }
 
+        // Geen plaatsveld in de klantflow: bij een andere postcode is de oude plaats niet meer betrouwbaar.
+        if (isset($updates['address_postal_code'])) {
+            $before = strtoupper((string) preg_replace('/\s+/', '', (string) $intake->address_postal_code));
+            $after = strtoupper((string) preg_replace('/\s+/', '', $updates['address_postal_code']));
+            if ($before !== $after && filled($intake->address_city)) {
+                $updates['address_city'] = null;
+            }
+        }
+
         if ($updates !== []) {
             $intake->update($updates);
         }
