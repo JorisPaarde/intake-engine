@@ -40,8 +40,11 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
     $intake = demoFunnelFactoryIntake($user, 'schilders');
     $intake->forceFill(['customer_email' => 'voorbeeld+rest@demo.invalid'])->save();
 
+    $schildersSession = demoFunnelSession($user, 'schilders', [(int) $intake->id]);
+    $schildersSession['public_demo_path_chosen'] = null;
+
     $this->actingAs($user)
-        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
+        ->withSession($schildersSession)
         ->get(route('intakes.show', $intake))
         ->assertOk()
         ->assertSee('Kies hoe je verder wilt')
@@ -68,8 +71,11 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
     $aircoUser = demoFunnelLatestDemoUser();
     $airco = demoFunnelFactoryIntake($aircoUser, 'airco');
 
+    $aircoSession = demoFunnelSession($aircoUser, 'airco', [(int) $airco->id]);
+    $aircoSession['public_demo_path_chosen'] = null;
+
     $this->actingAs($aircoUser)
-        ->withSession(demoFunnelSession($aircoUser, 'airco', [(int) $airco->id]))
+        ->withSession($aircoSession)
         ->get(route('intakes.show', $airco))
         ->assertOk()
         ->assertSee('Adresgegevens staan al in de opname')
