@@ -20,6 +20,7 @@
     </x-slot>
 
     @php
+        $isAircoDossier = ($dossier['is_airco_dossier'] ?? true) === true;
         $quoteArea = $dossier['quote'];
         $selectedOption = $intake->aircoInstallationOptions->first(
             fn ($option) => $option->status === \App\Enums\AircoOptionStatus::Selected
@@ -276,13 +277,15 @@
                         <p class="eyebrow">Volgende stap</p>
                         <p class="mt-0.5 truncate text-base font-bold text-gray-950" data-testid="primary-step-summary">{{ $primarySummary }}</p>
                     </div>
-                    <div class="shrink-0 text-right">
-                        <p class="text-xs font-semibold tabular-nums text-gray-700">{{ $dossier['filled_count'] }}/{{ $dossier['total_count'] }}</p>
-                        <p class="text-[11px] font-medium leading-tight text-gray-500">met inhoud</p>
-                        @if ($dossier['ready_count'] !== $dossier['filled_count'])
-                            <p class="mt-0.5 text-[11px] leading-tight text-gray-400">{{ $dossier['ready_count'] }} klaar voor offerte</p>
-                        @endif
-                    </div>
+                    @if ($isAircoDossier)
+                        <div class="shrink-0 text-right">
+                            <p class="text-xs font-semibold tabular-nums text-gray-700">{{ $dossier['filled_count'] }}/{{ $dossier['total_count'] }}</p>
+                            <p class="text-[11px] font-medium leading-tight text-gray-500">met inhoud</p>
+                            @if ($dossier['ready_count'] !== $dossier['filled_count'])
+                                <p class="mt-0.5 text-[11px] leading-tight text-gray-400">{{ $dossier['ready_count'] }} klaar voor offerte</p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 @if ($primaryCtaLabel !== '')
                     <a
@@ -297,6 +300,30 @@
 
             <div class="grid gap-6">
                 <main class="min-w-0 space-y-6">
+                    @if (! $isAircoDossier)
+                        <section
+                            id="workspace-survey-answers"
+                            class="scroll-mt-36 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+                            data-testid="schilders-workspace"
+                        >
+                            <div>
+                                <p class="eyebrow">Opname</p>
+                                <h3 class="mt-1 text-lg font-semibold text-gray-950">Schildersgegevens</h3>
+                                <p class="mt-1 text-sm text-gray-500">Antwoorden en foto’s uit de klantopname — geen airco-onderdelen.</p>
+                            </div>
+                            @include('installer.intakes.partials.customer-answers', [
+                                'intake' => $intake,
+                                'wrapperClass' => 'mt-5',
+                            ])
+                            @if ($intake->answers->isEmpty())
+                                <p class="mt-4 text-sm text-gray-600" data-testid="schilders-answers-empty">
+                                    Nog geen antwoorden. Deel de klantlink of open de klantweergave om de opname te starten.
+                                </p>
+                            @endif
+                        </section>
+                    @endif
+
+                    @if ($isAircoDossier)
                     {{-- Central Alle onderdelen overview (BL-099): één lijst, geen dubbele open-puntenkaarten --}}
                     <section
                         id="workspace-open-items"
@@ -1417,6 +1444,7 @@
                             </form>
                         </details>
                     </section>
+                    @endif {{-- $isAircoDossier: rooms / placements / proposal --}}
 
                     {{-- Conceptlijst: Vraag de klant voegt toe; versturen activeert één ronde (max 5). --}}
                     @php
@@ -1568,6 +1596,7 @@
                         </details>
                     </section>
 
+                    @if ($isAircoDossier)
                     <section id="workspace-complete" class="scroll-mt-36 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
                         <h3 class="font-semibold text-gray-950">Voorstel afronden</h3>
                         @if ($proposalAlreadyApproved)
@@ -1713,6 +1742,7 @@
                             </div>
                         </details>
                     </section>
+                    @endif {{-- $isAircoDossier: complete + AI --}}
 
                     <section id="demo-context" class="scroll-mt-36 rounded-3xl border border-gray-200 bg-white shadow-sm">
                         <details>

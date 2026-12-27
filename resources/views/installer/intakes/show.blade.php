@@ -54,6 +54,7 @@
 
             @php
                 $openAreas = $dossier['blockers'] ?? collect();
+                $isAircoDossier = ($dossier['is_airco_dossier'] ?? true) === true;
                 $areaTargetResolver = app(\App\Domains\Intake\Services\WorkspacePrimaryActionResolver::class);
                 $firstOpenArea = $areaTargetResolver->firstActionableOpenArea($openAreas);
                 $firstOpenTarget = $firstOpenArea
@@ -103,7 +104,11 @@
                         <p class="mt-1 text-sm text-gray-700" data-testid="detail-next-action-summary">{{ $primaryAction['summary'] }}</p>
                     </div>
                     <div class="shrink-0 text-right text-sm">
-                        <p class="font-semibold tabular-nums text-gray-900" data-testid="quote-readiness-count">Klaar voor offerte: {{ $dossier['ready_count'] }} van {{ $dossier['total_count'] }} onderdelen</p>
+                        @if ($isAircoDossier)
+                            <p class="font-semibold tabular-nums text-gray-900" data-testid="quote-readiness-count">Klaar voor offerte: {{ $dossier['ready_count'] }} van {{ $dossier['total_count'] }} onderdelen</p>
+                        @else
+                            <p class="font-semibold text-gray-900" data-testid="quote-readiness-count">Schildersopname</p>
+                        @endif
                     </div>
                 </div>
 

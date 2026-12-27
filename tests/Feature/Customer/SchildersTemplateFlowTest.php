@@ -272,6 +272,88 @@ test('wizard opent schildersopname zonder AI-fout', function () {
         ->assertSee('Wat voor schilderwerk heb je nodig?');
 });
 
+test('wizard buiten toont verplichte onderdelen en gaat verder', function () {
+    $intake = schildersIntake();
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->assertSee('Wat voor schilderwerk heb je nodig?')
+        ->set('form.paint_scope.value', 'exterior')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Wat moet buiten geschilderd worden?')
+        ->assertSee('Kozijnen')
+        ->assertSee('Hoe groot is de woning ongeveer?')
+        ->assertSee('Tussenwoning')
+        ->assertDontSee('Wat moet binnen geschilderd worden?')
+        ->set('form.exterior_surfaces.values', ['frames', 'fascia_gutter'])
+        ->set('form.dwelling_size.value', 'terraced')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Hoe is de staat van het werk?');
+});
+
+test('wizard binnen toont verplichte onderdelen en gaat verder', function () {
+    $intake = schildersIntake();
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->set('form.paint_scope.value', 'interior')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Wat moet binnen geschilderd worden?')
+        ->assertSee('Wanden')
+        ->assertSee('Omvang binnen (kamers of m²)')
+        ->assertDontSee('Wat moet buiten geschilderd worden?')
+        ->set('form.interior_surfaces.values', ['walls', 'ceilings'])
+        ->set('form.interior_scale.text', '3 kamers')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Hoe is de staat van het werk?');
+});
+
+test('wizard beide toont buiten- én binnengroep achter elkaar', function () {
+    $intake = schildersIntake();
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->set('form.paint_scope.value', 'both')
+        ->call('next')
+        ->assertSee('Wat moet buiten geschilderd worden?')
+        ->assertSee('Kozijnen')
+        ->set('form.exterior_surfaces.values', ['doors'])
+        ->set('form.dwelling_size.value', 'corner')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Wat moet binnen geschilderd worden?')
+        ->assertSee('Wanden')
+        ->set('form.interior_surfaces.values', ['stairs'])
+        ->set('form.interior_scale.text', 'hal en trap')
+        ->call('next')
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSee('Hoe is de staat van het werk?');
+
+    expect($component)->not->toBeNull();
+});
+
+test('wizard contactgroep toont short_text-velden', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['frames']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'terraced']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'site_postal_code', null)
+        ->assertSee('Postcode van de woning')
+        ->assertSee('Adres (straat en huisnummer)')
+        ->assertSee('Jouw naam')
+        ->assertSee('Telefoonnummer')
+        ->assertSee('E-mailadres');
+});
+
 test('create-formulier toont schilders en verbergt profielbeheer', function () {
     $user = User::factory()->create();
 
@@ -331,4 +413,105 @@ test('GET /demo/start?template=schilders werkt als deelbare demo-URL', function 
         ->assertRedirect(route('dashboard'));
 
     expect(session('public_demo_template_key'))->toBe(SurveyTemplates::SCHILDERS);
+});
+
+test('schilders-werkplek toont geen airco-onderdelen', function () {
+    $intake = schildersIntake();
+    $user = User::query()->findOrFail($intake->created_by);
+
+    $this->actingAs($user)
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('Schildersgegevens')
+        ->assertSee('geen airco-onderdelen', false)
+        ->assertSee('data-testid="schilders-workspace"', false)
+        ->assertDontSee('Ruimte toevoegen')
+        ->assertDontSee('Gewenste ruimtes')
+        ->assertDontSee('Begin met de gewenste ruimtes')
+        ->assertDontSee('Alle onderdelen')
+        ->assertDontSee('Binnen- en buitenunit')
+        ->assertSee('Laat de klant de opname invullen');
+});
+
+test('schilders-werkplek toont klantantwoorden na invullen', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['frames']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'terraced']);
+
+    $user = User::query()->findOrFail($intake->created_by);
+
+    $this->actingAs($user)
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('Antwoorden van de klant')
+        ->assertSee('Type schilderwerk')
+        ->assertDontSee('Ruimte toevoegen')
+        ->assertDontSee('Alle onderdelen')
+        ->assertDontSee('Begin met de gewenste ruimtes');
+});
+
+test('volledige binnen-flow: stappen en compleetheid', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+
+    $save->handle($intake, 'paint_scope', null, ['value' => 'interior']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['walls', 'ceilings']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => '2 kamers']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'orienting']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '2037 GR']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Bernadottelaan 273']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Jan Jansen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0612345678']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'jan@example.com']);
+    $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
+    $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
+
+    $refs = schildersStepRefs($intake);
+    expect($refs)->toContain('interior_surfaces')
+        ->and($refs)->not->toContain('exterior_surfaces');
+
+    $version = $intake->templateVersion()->with(['sections.questions.options', 'sections.questions.rules', 'template'])->firstOrFail();
+    $completeness = app(CompletenessChecker::class)->check($intake->fresh(), $version);
+    expect($completeness['is_complete'])->toBeTrue();
+
+    app(CompleteIntake::class)->handle($intake->fresh());
+    expect($intake->fresh()->status)->toBe(IntakeStatus::Completed);
+});
+
+test('volledige beide-flow: stappen en compleetheid', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+
+    $save->handle($intake, 'paint_scope', null, ['value' => 'both']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['windows']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'apartment']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['doors_frames']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => 'hal']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'poor']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['high_work']]);
+    schildersPhoto($intake, 'overview_photos');
+    schildersPhoto($intake, 'damage_closeup_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '2037 GR']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Bernadottelaan 273']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Jan Jansen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0612345678']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'jan@example.com']);
+    $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
+    $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
+
+    $refs = schildersStepRefs($intake);
+    expect($refs)->toContain('exterior_surfaces')
+        ->and($refs)->toContain('interior_surfaces');
+
+    $version = $intake->templateVersion()->with(['sections.questions.options', 'sections.questions.rules', 'template'])->firstOrFail();
+    expect(app(CompletenessChecker::class)->check($intake->fresh(), $version)['is_complete'])->toBeTrue();
+
+    app(CompleteIntake::class)->handle($intake->fresh());
+    expect($intake->fresh()->status)->toBe(IntakeStatus::Completed);
 });

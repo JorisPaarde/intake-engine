@@ -1,6 +1,6 @@
 # Vragen- en takenengine
 
-> **Documentversie:** 2.59 · **Laatste update:** 2026-12-26 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.60 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: de templatewizard is **geïmplementeerd t/m airco v35** en **schilders v1** (BL-186); zij werkt als bijdrage-/takenengine binnen één centrale opname. Productmodel en rollen: [product-model.md](product-model.md). UI-taal: [language.md](language.md).
 
@@ -43,6 +43,8 @@ Template-key `schilders`, versie 1. Korte klantflow (~6 schermen) voor een huise
 6. **Timing & contact**: periode, postcode/adres, naam/telefoon/e-mail, privacy + waarheidsbevestiging.
 
 Geen `photo_analysis`-profiel (geen live AI nodig). Demo: `/demo/start?template=schilders`.
+
+**Wizard-groepen:** `question_group`-stappen renderen `multi_choice` en `short_text` naast number/single_choice/photo (anders blijven verplichte checkboxes/tekstvelden onzichtbaar en hangt “Beantwoord eerst deze verplichte vraag”). **Werkplek:** `DecisionReadinessService` / `DossierOverviewBuilder` maken geen airco-beslisgebieden voor niet-airco templates; de installateursweergave toont schildersantwoorden i.p.v. “Ruimte toevoegen”.
 
 ## Rol binnen de centrale opname
 
