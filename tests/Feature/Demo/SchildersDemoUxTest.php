@@ -3,11 +3,71 @@
 declare(strict_types=1);
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Models\IntakeTemplate;
 use App\Domains\Intake\Services\GenerateIntakeReportHtml;
 use App\Domains\Intake\Support\DemoReadableEmail;
 use App\Enums\IntakeStatus;
 use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
+
+// Helpers live here so this file does not depend on SchildersDemoFunnelTest.php
+// being loaded in the same Pest shard or parallel process.
+if (! function_exists('demoFunnelLatestDemoUser')) {
+    function demoFunnelLatestDemoUser(): User
+    {
+        return User::query()
+            ->where('email', 'like', 'installateur+%@demo.invalid')
+            ->latest('id')
+            ->firstOrFail();
+    }
+}
+
+if (! function_exists('demoFunnelSession')) {
+    /**
+     * @param  list<int>  $intakeIds
+     * @param  array<string, string>|null  $clickParams
+     * @return array<string, mixed>
+     */
+    function demoFunnelSession(
+        User $user,
+        string $templateKey,
+        array $intakeIds = [],
+        ?string $returnUrl = null,
+        ?array $clickParams = null,
+    ): array {
+        return [
+            'public_demo_mode' => true,
+            'public_demo_company_id' => $user->company_id,
+            'public_demo_expires_at' => now()->addHours(2)->toIso8601String(),
+            'public_demo_guide_step' => null,
+            'public_demo_intake_id' => $intakeIds === [] ? null : $intakeIds[array_key_last($intakeIds)],
+            'public_demo_intake_ids' => $intakeIds,
+            'public_demo_path_chosen' => 'customer',
+            'public_demo_scenario_loaded' => false,
+            'public_demo_template_key' => $templateKey,
+            'public_demo_return_url' => $returnUrl,
+            'public_demo_click_params' => $clickParams,
+        ];
+    }
+}
+
+if (! function_exists('demoFunnelFactoryIntake')) {
+    function demoFunnelFactoryIntake(User $user, string $templateKey = 'schilders'): Intake
+    {
+        $version = IntakeTemplate::query()
+            ->where('key', $templateKey)
+            ->firstOrFail()
+            ->latestPublishedVersion();
+
+        return Intake::factory()->create([
+            'company_id' => $user->company_id,
+            'created_by' => $user->id,
+            'intake_template_version_id' => $version?->id,
+            'is_demo' => true,
+            'status' => IntakeStatus::Sent,
+        ]);
+    }
+}
 
 beforeEach(function () {
     $this->seed(IntakeTemplateSeeder::class);
