@@ -1155,7 +1155,6 @@ test('M2: Vorige zet de voortgang van een schildersopname terug naar de huidige 
     $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
         ->call('goToMissing', 'desired_timing', null);
 
-    $later = (int) $component->instance()->progressPercent ?? null;
     $htmlLater = $component->html();
     preg_match('/data-testid="progress-percent">(\d+)%/', $htmlLater, $mLater);
     $laterPct = (int) ($mLater[1] ?? -1);
