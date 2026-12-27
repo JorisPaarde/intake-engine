@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Domains\AI\Actions\SuggestAttentionPoints;
+use App\Domains\AI\Services\IntakeAttentionContextBuilder;
 use App\Domains\Intake\Actions\CompleteIntake;
 use App\Domains\Intake\Actions\SaveIntakeAnswer;
 use App\Domains\Intake\Actions\StoreIntakeUpload;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Models\IntakeTemplate;
 use App\Domains\Intake\Services\CompletenessChecker;
+use App\Domains\Intake\Services\IntakeDossierSummaryBuilder;
 use App\Domains\Intake\Services\IntakeStepBuilder;
 use App\Domains\Intake\Services\VisibilityResolver;
 use App\Domains\Intake\Support\CustomerCompletionSummary;
@@ -280,16 +283,41 @@ test('wizard buiten toont verplichte onderdelen en gaat verder', function () {
         ->set('form.paint_scope.value', 'exterior')
         ->call('next')
         ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertDontSeeHtml('data-testid="step-missing-alert"')
         ->assertSee('Wat moet buiten geschilderd worden?')
         ->assertSee('Kozijnen')
         ->assertSee('Hoe groot is de woning ongeveer?')
         ->assertSee('Tussenwoning')
+        ->assertSee('Vrijstaand')
+        ->assertSee('Appartement')
         ->assertDontSee('Wat moet binnen geschilderd worden?')
+        ->assertSeeHtml('data-testid="customer-wizard-scroll"')
+        ->assertSeeHtml('data-testid="customer-wizard-footer"')
+        ->assertDontSee('fixed inset-x-0 bottom-0', false)
         ->set('form.exterior_surfaces.values', ['frames', 'fascia_gutter'])
         ->set('form.dwelling_size.value', 'terraced')
         ->call('next')
         ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
         ->assertSee('Hoe is de staat van het werk?');
+});
+
+test('auto-advance naar buitenstap toont geen achtergebleven verplicht-melding', function () {
+    $intake = schildersIntake();
+    $oldKey = 'scope::paint_scope';
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->assertSet('activeStepKey', $oldKey)
+        ->set('form.paint_scope.value', 'exterior')
+        ->call('next', $oldKey)
+        ->assertSet('showMissing', false)
+        ->assertDontSeeHtml('data-testid="step-missing-alert"')
+        ->assertSee('Wat moet buiten geschilderd worden?');
+
+    // Stale Volgende met de oude key mag de melding niet aanzetten.
+    $component->call('next', $oldKey)
+        ->assertSet('showMissing', false)
+        ->assertDontSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertDontSeeHtml('data-testid="step-missing-alert"');
 });
 
 test('wizard binnen toont verplichte onderdelen en gaat verder', function () {
@@ -423,7 +451,9 @@ test('schilders-werkplek toont geen airco-onderdelen', function () {
         ->get(route('intakes.workspace', $intake))
         ->assertOk()
         ->assertSee('Schildersgegevens')
-        ->assertSee('geen airco-onderdelen', false)
+        ->assertSee('Antwoorden en foto’s uit de klantopname.')
+        ->assertDontSee('geen airco-onderdelen')
+        ->assertDontSee('Airco-aanvraag')
         ->assertSee('data-testid="schilders-workspace"', false)
         ->assertDontSee('Ruimte toevoegen')
         ->assertDontSee('Gewenste ruimtes')
@@ -514,4 +544,102 @@ test('volledige beide-flow: stappen en compleetheid', function () {
 
     app(CompleteIntake::class)->handle($intake->fresh());
     expect($intake->fresh()->status)->toBe(IntakeStatus::Completed);
+});
+
+test('korte samenvatting en detailpagina gebruiken schildersterminologie', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['frames']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'terraced']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+    schildersPhoto($intake, 'overview_photos');
+
+    $version = $intake->templateVersion()->with(['sections.questions.options', 'template'])->firstOrFail();
+    $summary = app(IntakeDossierSummaryBuilder::class)->build($intake->fresh(['answers']), $version);
+
+    expect($summary)->toStartWith('Schildersaanvraag voor')
+        ->and($summary)->toContain('Type: Buiten')
+        ->and($summary)->not->toContain('Airco-aanvraag')
+        ->and($summary)->not->toContain('binnenunit');
+
+    $user = User::query()->findOrFail($intake->created_by);
+    $this->actingAs($user)
+        ->get(route('intakes.show', $intake->fresh()))
+        ->assertOk()
+        ->assertSee('Schildersaanvraag voor')
+        ->assertDontSee('Airco-aanvraag')
+        ->assertDontSee('niet-bedekte ruimtes')
+        ->assertDontSee('installatievoorstel')
+        ->assertDontSee('systeemkeuze')
+        ->assertDontSeeHtml('data-testid="approval-blocked-panel"');
+});
+
+test('bedankpagina noemt schilder in plaats van installateur', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'interior']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['walls']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => '1 kamer']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '2037 GR']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Bernadottelaan 273']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Jan Jansen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0612345678']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'jan@example.com']);
+    $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
+    $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->set('completed', true)
+        ->assertSee('je schilder')
+        ->assertDontSee('je installateur')
+        ->assertSeeHtml('data-testid="thank-you-timeline"');
+});
+
+test('AI-aandachtspunt zonder overzichtsfoto wordt verworpen als foto bestaat', function () {
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    schildersPhoto($intake, 'overview_photos');
+
+    $intake = $intake->fresh(['uploads', 'answers', 'templateVersion.template', 'templateVersion.sections.questions']);
+    $payload = app(IntakeAttentionContextBuilder::class)->build($intake);
+
+    expect($payload['uploads'])->not->toBeEmpty();
+
+    $points = app(SuggestAttentionPoints::class)->applyPipelineToOutput([
+        'points' => [
+            [
+                'code' => 'missing_overview_photos',
+                'label' => 'Geen overzichtsfoto\'s geüpload; visuele inspectie van de staat van het schilderwerk is nog niet mogelijk.',
+                'confidence' => 'medium',
+                'evidence' => [
+                    [
+                        'source_type' => 'answer',
+                        'reference' => $payload['answer_context'][0]['reference'],
+                    ],
+                ],
+            ],
+            [
+                'code' => 'check_access',
+                'label' => 'Controleer bereikbaarheid van het werk.',
+                'confidence' => 'low',
+                'evidence' => [
+                    [
+                        'source_type' => 'answer',
+                        'reference' => $payload['answer_context'][0]['reference'],
+                    ],
+                ],
+            ],
+        ],
+    ], $payload);
+
+    $codes = array_column($points, 'code');
+    expect($codes)->not->toContain('missing_overview_photos')
+        ->and($codes)->toContain('check_access');
 });

@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.57 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.58 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -12,7 +12,7 @@ Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / 
 
 | Onderdeel | Status | Getest op | Notities |
 |-----------|--------|-----------|----------|
-| Schildersopname 6-stappen + demo (BL-186) | todo | — | Na merge staging (+ seeder indien schilders v1 ontbreekt): `/demo/start?template=schilders` → create Schildersopname → klantpad; 390: type→buiten én binnen én beide (stap 2 toont checkboxes/velden)→staat→bereikbaarheid→foto’s→timing/contact; afronden; werkplek zonder “Ruimte toevoegen”/airco-onderdelen. Pest dekt cond. vragen; staging = visuele bevestiging. |
+| Schildersopname 6-stappen + demo (BL-186) | todo | — | Na merge staging: `/demo/start?template=schilders` → create → klantpad; 390+1440 stap 2 buiten: alle woningopties leesbaar boven de knoppenbalk (geen overlap); geen valse “Beantwoord eerst…” bij binnenkomst; bedankt “schilder”; detail/werkplek zonder airco-tekst; aandachtspunt “geen overzichtsfoto” alleen zonder foto. |
 | Profielbeheer website-start (BL-185) | todo | — | Staging `/profielbeheer/start?branche=schilder` 390+1440: kop/prijs/formulier zonder «Profielbeheer»; POST → redirect flow met «Heb je al een Google-bedrijfsprofiel?» bij ontbrekende Places-key. |
 | Profielbeheer mail+brief (BL-175) | done | 2026-12-10 | Eerste staging-run Jamie/De Kwast/MC 390+1440 (pre-UX-fix). Hertest ná #328: zie «Profielbeheer UX-fix». |
 | Profielbeheer UX-fix (#328) | todo | — | Na merge + verse pilots-codes: 390+1440 review/agreement/done/access — geen PROFIELBEHEER-label, geen TODO-shots, «Lukt het niet?», website niet dubbel, Gelukt zonder mailbelofte, «Uitleg van Google», ‘In behandeling’. |

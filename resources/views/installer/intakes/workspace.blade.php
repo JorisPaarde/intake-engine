@@ -309,7 +309,7 @@
                             <div>
                                 <p class="eyebrow">Opname</p>
                                 <h3 class="mt-1 text-lg font-semibold text-gray-950">Schildersgegevens</h3>
-                                <p class="mt-1 text-sm text-gray-500">Antwoorden en foto’s uit de klantopname — geen airco-onderdelen.</p>
+                                <p class="mt-1 text-sm text-gray-500">Antwoorden en foto’s uit de klantopname.</p>
                             </div>
                             @include('installer.intakes.partials.customer-answers', [
                                 'intake' => $intake,
