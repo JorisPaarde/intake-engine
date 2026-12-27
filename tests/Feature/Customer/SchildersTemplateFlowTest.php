@@ -831,9 +831,13 @@ test('H6: contactgegevens uit de aanvraag staan vooraf ingevuld met Klopt dit?',
 test('H6: vooringevulde contactgegevens worden bij Volgende als antwoord bewaard', function () {
     $intake = schildersFixIntake();
 
+    $contactIndex = collect(schildersSteps($intake))->search(
+        static fn (array $step): bool => $step['question_key'] === 'site_postal_code',
+    );
+    expect($contactIndex)->toBeInt();
+
     Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
-        ->call('goToMissing', 'site_postal_code', null)
-        ->set('photoFixReturnStepKey', '')
+        ->call('goToStep', $contactIndex)
         ->call('next')
         ->assertSet('showMissing', false)
         ->assertSee('Toestemming');
@@ -867,9 +871,13 @@ test('H6: lege verplichte contactvelden tonen topmelding én Vul dit in. per vel
 test('H6: ongeldig e-mailadres wordt geweigerd met Vul een geldig e-mailadres in.', function () {
     $intake = schildersFixIntake();
 
+    $contactIndex = collect(schildersSteps($intake))->search(
+        static fn (array $step): bool => $step['question_key'] === 'site_postal_code',
+    );
+    expect($contactIndex)->toBeInt();
+
     $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
-        ->call('goToMissing', 'site_postal_code', null)
-        ->set('photoFixReturnStepKey', '')
+        ->call('goToStep', $contactIndex)
         ->set('form.contact_email.text', 'test-geen-email')
         ->call('next')
         ->assertSet('showMissing', true)
