@@ -125,6 +125,7 @@ it('toont alleen Prestaties-cijfers met periode', function () {
     ]);
     $case->intake->update(['customer_email' => 'cijfers@example.invalid']);
     SchildersMaandoverzicht::store($case, SchildersMaandoverzicht::normalize([
+        'maand' => '2026-12',
         'werk' => ['Diensten bijgewerkt'],
         'cijfers' => [
             'keer_gevonden' => ['waarde' => '31', 'bron' => 'Prestaties', 'periode' => '1 t/m 31 december 2026'],
@@ -179,4 +180,66 @@ it('toont de opgeslagen maand november als de schildersmaandmail in december wor
     });
 
     Carbon::setTestNow();
+});
+
+it('weigert opslag van het schildersmaandoverzicht zonder geldige YYYY-MM', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'company_name' => 'De Kwast',
+        'aanvraag' => ['branche' => 'schilder'],
+    ]);
+
+    $zonder = schrijfFeitenblad([
+        'werk' => ['Berichten geplaatst over kozijnen'],
+    ]);
+    expect(Artisan::call('profielbeheer:schilders-maandoverzicht', [
+        'code' => $case->code,
+        'bestand' => $zonder,
+    ]))->toBe(1);
+    expect(SchildersMaandoverzicht::stored($case->fresh()))->toBeNull();
+
+    $ongeldig = schrijfFeitenblad([
+        'maand' => 'november 2026',
+        'werk' => ['Berichten geplaatst over kozijnen'],
+    ]);
+    expect(Artisan::call('profielbeheer:schilders-maandoverzicht', [
+        'code' => $case->code,
+        'bestand' => $ongeldig,
+    ]))->toBe(1);
+    expect(SchildersMaandoverzicht::stored($case->fresh()))->toBeNull();
+
+    $dertiende = schrijfFeitenblad([
+        'maand' => '2026-13',
+        'werk' => ['Berichten geplaatst over kozijnen'],
+    ]);
+    expect(Artisan::call('profielbeheer:schilders-maandoverzicht', [
+        'code' => $case->code,
+        'bestand' => $dertiende,
+    ]))->toBe(1);
+    expect(SchildersMaandoverzicht::stored($case->fresh()))->toBeNull();
+    Mail::assertNothingSent();
+});
+
+it('weigert de schildersmaandmail als er geen geldige maand is opgeslagen', function () {
+    $case = ProfielbeheerCase::factory()->create([
+        'company_name' => 'De Kwast',
+        'aanvraag' => ['branche' => 'schilder'],
+    ]);
+    $case->intake->update(['customer_email' => 'geen-maand@example.invalid']);
+
+    SchildersMaandoverzicht::store($case, SchildersMaandoverzicht::normalize([
+        'werk' => ['Berichten geplaatst over kozijnen'],
+    ]));
+
+    expect(fn () => app(SendProfielbeheerTemplateMail::class)->handle($case->fresh(), 'maandelijks'))
+        ->toThrow(InvalidArgumentException::class);
+    Mail::assertNothingSent();
+
+    SchildersMaandoverzicht::store($case->fresh(), SchildersMaandoverzicht::normalize([
+        'maand' => 'november 2026',
+        'werk' => ['Berichten geplaatst over kozijnen'],
+    ]));
+
+    expect(fn () => app(SendProfielbeheerTemplateMail::class)->handle($case->fresh(), 'maandelijks'))
+        ->toThrow(InvalidArgumentException::class);
+    Mail::assertNothingSent();
 });

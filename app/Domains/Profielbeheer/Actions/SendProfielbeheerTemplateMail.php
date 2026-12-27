@@ -90,6 +90,12 @@ final class SendProfielbeheerTemplateMail
         if ($mailKey === 'maandelijks' && SchildersProfielbeheer::matches($case) && ($data['heeft_werk'] ?? false) !== true) {
             throw new InvalidArgumentException('Geen maandwerk bekend. De mail wordt niet als «Dit deed ik» verstuurd.');
         }
+        if ($mailKey === 'maandelijks' && SchildersProfielbeheer::matches($case)) {
+            $stored = SchildersMaandoverzicht::stored($case);
+            if (! SchildersMaandoverzicht::isValidMonth(is_array($stored) ? ($stored['maand'] ?? null) : null)) {
+                throw new InvalidArgumentException('Geen geldige maand opgeslagen. De schildersmaandmail wordt niet verstuurd.');
+            }
+        }
         $rendered = $this->renderer->render($raw, $data);
 
         Mail::to($to)->send(new ProfielbeheerAccessMail($case, [

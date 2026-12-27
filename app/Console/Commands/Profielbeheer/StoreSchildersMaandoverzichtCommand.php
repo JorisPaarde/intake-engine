@@ -45,6 +45,11 @@ final class StoreSchildersMaandoverzichtCommand extends Command
         }
 
         $normalized = SchildersMaandoverzicht::normalize($decoded);
+        if (! SchildersMaandoverzicht::isValidMonth($normalized['maand'] ?? null)) {
+            $this->error('Maand ontbreekt of is geen geldige YYYY-MM. Niets vastgelegd.');
+
+            return self::FAILURE;
+        }
         if ($normalized['heeft_werk'] !== true) {
             $this->error('Geen werk bekend. Niets vastgelegd.');
 

@@ -93,6 +93,20 @@ final class SchildersMaandoverzicht
         ];
     }
 
+    public static function isValidMonth(mixed $maand): bool
+    {
+        if (! is_string($maand) && ! is_numeric($maand)) {
+            return false;
+        }
+        $maand = trim((string) $maand);
+        if (preg_match('/^(\d{4})-(\d{2})$/', $maand, $parts) !== 1) {
+            return false;
+        }
+        $month = (int) $parts[2];
+
+        return $month >= 1 && $month <= 12;
+    }
+
     /**
      * @return array<string, mixed>|null
      */
