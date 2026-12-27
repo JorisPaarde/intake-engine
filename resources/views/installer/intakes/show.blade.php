@@ -159,7 +159,7 @@
                             Naar goedkeuren in de opname
                         </a>
                     </div>
-                @elseif (($intake->aircoInstallationOptions->isNotEmpty()) || ($hasOpenAiProposals ?? false))
+                @elseif ($isAircoDossier && (($intake->aircoInstallationOptions->isNotEmpty()) || ($hasOpenAiProposals ?? false)))
                     <div class="rounded-xl border border-amber-200 bg-white p-4" data-testid="approval-blocked-panel">
                         @if ($chosePrepareQuote)
                             <p class="text-sm font-semibold text-amber-950">Je koos ‘Offerte voorbereiden’, maar er staan nog punten open</p>

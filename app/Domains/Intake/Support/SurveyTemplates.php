@@ -52,6 +52,22 @@ final class SurveyTemplates
         return $templateKey === self::SCHILDERS;
     }
 
+    /**
+     * Klantgerichte rolnaam voor bedankteksten e.d. (“je schilder” / “je installateur”).
+     */
+    public static function customerPartnerNoun(string $templateKey): string
+    {
+        return self::isSchilders($templateKey) ? 'schilder' : 'installateur';
+    }
+
+    /**
+     * Korte samenvatting: “Schildersaanvraag …” / “Airco-aanvraag …”.
+     */
+    public static function requestSummaryNoun(string $templateKey): string
+    {
+        return self::isSchilders($templateKey) ? 'Schildersaanvraag' : 'Airco-aanvraag';
+    }
+
     public static function defaultKey(): string
     {
         $default = config('intake.default_survey_template_key', self::AIRCO);

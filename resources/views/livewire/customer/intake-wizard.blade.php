@@ -2,80 +2,86 @@
     $company = $intake->company;
 @endphp
 
-{{-- Onderpadding = footerhoogte + 16px zodat sticky balk geen opties afdekt (BL-169). --}}
+{{-- Actieve wizard: viewport-kolom met scrollbaar midden + voettekst buiten de scroll (geen overlap). --}}
+@php
+    $wizardChromeActive = ! ($completed || ($waitingForPrefill ?? false));
+@endphp
 <div
-    class="mx-auto flex min-h-[100svh] max-w-lg flex-col px-4 pt-4 sm:px-6 {{ ($completed || ($waitingForPrefill ?? false)) ? 'pb-8' : '' }}"
+    class="mx-auto flex max-w-lg flex-col px-4 pt-4 sm:px-6 {{ $wizardChromeActive ? 'h-[100svh] max-h-[100svh]' : 'min-h-[100svh] pb-8' }}"
     data-testid="customer-wizard-shell"
-    @if (! ($completed || ($waitingForPrefill ?? false)))
-        style="padding-bottom: calc(var(--customer-wizard-footer-height, 9rem) + 1rem)"
-    @endif
 >
-    {{-- BL-169: demobanner alleen op stap 1. --}}
-    @if (($showWizardIntro ?? false) && $intake->is_demo && ! $completed)
-        <x-demo-scope-notice variant="banner" :short-customer="$demoShortCustomer ?? false" data-testid="demo-scope-banner" />
-    @endif
+    <div class="{{ $wizardChromeActive ? 'shrink-0' : '' }}">
+        {{-- BL-169: demobanner alleen op stap 1. --}}
+        @if (($showWizardIntro ?? false) && $intake->is_demo && ! $completed)
+            <x-demo-scope-notice variant="banner" :short-customer="$demoShortCustomer ?? false" data-testid="demo-scope-banner" />
+        @endif
 
-    <header class="mb-6">
-        <span class="sr-only">Digitale Opname</span>
-        <div class="flex items-center gap-3">
-            @if ($company?->hasLogo())
-                <img src="{{ route('customer.company-logo.show', ['token' => $token]) }}" alt="{{ $company->name }}" class="h-11 w-11 rounded-xl border border-[#dde2da] bg-white object-contain">
-            @else
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#dde2da] bg-white text-sm font-semibold text-[var(--tenant-primary)]">
-                    {{ mb_strtoupper(mb_substr($company?->name ?? 'D', 0, 1)) }}
+        <header class="{{ $wizardChromeActive ? 'mb-4' : 'mb-6' }}">
+            <span class="sr-only">Digitale Opname</span>
+            <div class="flex items-center gap-3">
+                @if ($company?->hasLogo())
+                    <img src="{{ route('customer.company-logo.show', ['token' => $token]) }}" alt="{{ $company->name }}" class="h-11 w-11 rounded-xl border border-[#dde2da] bg-white object-contain">
+                @else
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#dde2da] bg-white text-sm font-semibold text-[var(--tenant-primary)]">
+                        {{ mb_strtoupper(mb_substr($company?->name ?? 'D', 0, 1)) }}
+                    </div>
+                @endif
+                <div class="min-w-0">
+                    <p class="truncate text-lg font-semibold text-[#18201d]">{{ $company?->name ?? 'Digitale Opname' }}</p>
+                    <p class="text-sm leading-snug text-[#5e6862] break-words whitespace-normal">{{ $intake->customer_name }} · {{ $intake->fullAddress() }}</p>
                 </div>
-            @endif
-            <div class="min-w-0">
-                <p class="truncate text-lg font-semibold text-[#18201d]">{{ $company?->name ?? 'Digitale Opname' }}</p>
-                <p class="text-sm leading-snug text-[#5e6862] break-words whitespace-normal">{{ $intake->customer_name }} · {{ $intake->fullAddress() }}</p>
             </div>
-        </div>
 
-        <div class="mt-4">
-            {{-- BL-169: één pandregel boven de vraag op stap 1; geen woonfunctie-/energielabel-meldingen. --}}
-            @if ($showWizardIntro ?? false)
-                @php
-                    $propertySummaryLine = $intake->customerPropertySummaryLine();
-                @endphp
-                @if ($propertySummaryLine !== null)
-                    <p class="mb-4 text-sm leading-relaxed text-[#5e6862]" data-testid="wizard-intro" data-property-summary="1">
-                        <span data-testid="known-property-intro">{{ $propertySummaryLine }}</span>
+            <div class="mt-4">
+                {{-- BL-169: één pandregel boven de vraag op stap 1; geen woonfunctie-/energielabel-meldingen. --}}
+                @if ($showWizardIntro ?? false)
+                    @php
+                        $propertySummaryLine = $intake->customerPropertySummaryLine();
+                    @endphp
+                    @if ($propertySummaryLine !== null)
+                        <p class="mb-4 text-sm leading-relaxed text-[#5e6862]" data-testid="wizard-intro" data-property-summary="1">
+                            <span data-testid="known-property-intro">{{ $propertySummaryLine }}</span>
+                        </p>
+                    @endif
+                @endif
+                <div class="flex items-center justify-between gap-3 text-sm text-[#5e6862]">
+                    <span>Voortgang</span>
+                    {{-- gap-3 (12px) + scheidingsteken: gap-2.5 zit niet in de gebouwde CSS (#320/#322). --}}
+                    <div class="flex items-center gap-3" data-testid="progress-status">
+                        @if ($saveMessage !== '')
+                            <span
+                                class="inline-flex items-center gap-1 text-xs font-medium text-[#5e6862]"
+                                wire:key="save-{{ $saveMessage }}-{{ now()->timestamp }}"
+                                aria-live="polite"
+                                data-testid="save-message"
+                            >
+                                <svg class="h-3.5 w-3.5 shrink-0 text-[#5e6862]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.432.012l-3.25-3.167a1 1 0 1 1 1.394-1.434l2.53 2.465 6.538-6.617a1 1 0 0 1 1.464-.006Z" clip-rule="evenodd" />
+                                </svg>
+                                {{ $saveMessage }}
+                            </span>
+                            <span class="text-xs text-[#5e6862]" aria-hidden="true">·</span>
+                        @endif
+                        <span class="font-medium text-[#18201d]" data-testid="progress-percent">{{ $progressPercent }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden bg-[#dde2da]" role="progressbar" aria-valuenow="{{ $progressPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Voortgang op basis van wizardstappen">
+                    <div class="h-full bg-[var(--tenant-primary)] transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
+                </div>
+                {{-- N56: geen tweede teller ("X van N vragen") naast "Vraag Y van N"; beide tellen anders en spraken elkaar tegen. --}}
+                @if (! empty($progressExtraNote))
+                    <p class="mt-2 rounded-lg border border-[#dde2da] bg-white px-3 py-2 text-sm text-[#414b45]" role="status" data-testid="progress-extra-note">
+                        {{ $progressExtraNote }}
                     </p>
                 @endif
-            @endif
-            <div class="flex items-center justify-between gap-3 text-sm text-[#5e6862]">
-                <span>Voortgang</span>
-                {{-- gap-3 (12px) + scheidingsteken: gap-2.5 zit niet in de gebouwde CSS (#320/#322). --}}
-                <div class="flex items-center gap-3" data-testid="progress-status">
-                    @if ($saveMessage !== '')
-                        <span
-                            class="inline-flex items-center gap-1 text-xs font-medium text-[#5e6862]"
-                            wire:key="save-{{ $saveMessage }}-{{ now()->timestamp }}"
-                            aria-live="polite"
-                            data-testid="save-message"
-                        >
-                            <svg class="h-3.5 w-3.5 shrink-0 text-[#5e6862]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.432.012l-3.25-3.167a1 1 0 1 1 1.394-1.434l2.53 2.465 6.538-6.617a1 1 0 0 1 1.464-.006Z" clip-rule="evenodd" />
-                            </svg>
-                            {{ $saveMessage }}
-                        </span>
-                        <span class="text-xs text-[#5e6862]" aria-hidden="true">·</span>
-                    @endif
-                    <span class="font-medium text-[#18201d]" data-testid="progress-percent">{{ $progressPercent }}%</span>
-                </div>
+                {{-- N73: "Jouw deel is compleet…" staat alleen in het bedankblok, niet ook in de kop. --}}
             </div>
-            <div class="mt-2 h-1.5 overflow-hidden bg-[#dde2da]" role="progressbar" aria-valuenow="{{ $progressPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Voortgang op basis van wizardstappen">
-                <div class="h-full bg-[var(--tenant-primary)] transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
-            </div>
-            {{-- N56: geen tweede teller ("X van N vragen") naast "Vraag Y van N"; beide tellen anders en spraken elkaar tegen. --}}
-            @if (! empty($progressExtraNote))
-                <p class="mt-2 rounded-lg border border-[#dde2da] bg-white px-3 py-2 text-sm text-[#414b45]" role="status" data-testid="progress-extra-note">
-                    {{ $progressExtraNote }}
-                </p>
-            @endif
-            {{-- N73: "Jouw deel is compleet…" staat alleen in het bedankblok, niet ook in de kop. --}}
-        </div>
-    </header>
+        </header>
+    </div>
+
+    @if ($wizardChromeActive)
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3" data-testid="customer-wizard-scroll">
+    @endif
 
     @if ($waitingForPrefill ?? false)
         <div
@@ -97,10 +103,15 @@
         @php
             $completionSummary = \App\Domains\Intake\Support\CustomerCompletionSummary::forIntake($intake);
         @endphp
+        @php
+            $partnerNoun = \App\Domains\Intake\Support\SurveyTemplates::customerPartnerNoun(
+                (string) ($intake->templateVersion?->template?->key ?? ''),
+            );
+        @endphp
         <div class="flex flex-1 flex-col justify-center rounded-xl border border-[#dde2da] bg-white p-6 shadow-sm" data-testid="customer-thank-you">
             <h1 class="text-2xl font-extrabold tracking-tight text-[#18201d]">Bedankt</h1>
             <p class="mt-3 text-sm leading-relaxed text-[#5e6862]" data-testid="thank-you-timeline">
-                Jouw deel is compleet. We hebben je gegevens doorgestuurd naar je installateur. Die reageert meestal {{ $completionSummary['response_within'] }}. Als er nog iets nodig is, neemt de installateur contact met je op.
+                Jouw deel is compleet. We hebben je gegevens doorgestuurd naar je {{ $partnerNoun }}. Die reageert meestal {{ $completionSummary['response_within'] }}. Als er nog iets nodig is, neemt de {{ $partnerNoun }} contact met je op.
             </p>
 
             <div class="mt-5 rounded-xl border border-[#dde2da] bg-[#f7f8f6] px-4 py-4" data-testid="thank-you-summary">
@@ -930,23 +941,18 @@
                 ></div>
             @endif
         @endforeach
+    @endunless
 
+    @if ($wizardChromeActive)
+        </div>{{-- /customer-wizard-scroll --}}
+    @endif
+
+    @unless ($completed || ($waitingForPrefill ?? false))
         <footer
-            class="fixed inset-x-0 bottom-0 z-20 border-t border-[#dde2da] bg-[#eef1ec]"
+            class="shrink-0 border-t border-[#dde2da] bg-[#eef1ec]"
             data-testid="customer-wizard-footer"
-            x-data
-            x-init="
-                const sync = () => {
-                    const shell = $el.closest('[data-testid=customer-wizard-shell]');
-                    if (shell) {
-                        shell.style.setProperty('--customer-wizard-footer-height', $el.offsetHeight + 'px');
-                    }
-                };
-                sync();
-                new ResizeObserver(sync).observe($el);
-            "
         >
-            <div class="mx-auto max-w-lg px-4 py-4 sm:px-6">
+            <div class="py-4">
             @if (! empty($photoNeedsOverride))
                 {{-- BL-157 polish: één bevestiging in de footer; Vorige als tekstlink; knoppen zonder afbreken. --}}
                 <div class="flex flex-col gap-3" data-testid="footer-photo-override">
@@ -1029,7 +1035,7 @@
                             class="min-h-12 flex-[1.4] rounded-xl bg-[var(--tenant-primary)] px-4 text-sm font-semibold text-[var(--tenant-on-primary)] disabled:opacity-60"
                             data-testid="complete-button"
                         >
-                            <span wire:loading.remove wire:target="complete">Versturen naar {{ $company?->name ?? 'je installateur' }}</span>
+                            <span wire:loading.remove wire:target="complete">Versturen naar {{ $company?->name ?? ('je '.\App\Domains\Intake\Support\SurveyTemplates::customerPartnerNoun((string) ($intake->templateVersion?->template?->key ?? ''))) }}</span>
                             <span wire:loading wire:target="complete" class="inline-flex items-center justify-center gap-2">
                                 <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true"></span>
                                 Even geduld…

@@ -245,7 +245,74 @@ final class SuggestAttentionPoints
             ];
         }
 
-        return $points;
+        return $this->rejectContradictedMissingPhotoClaims($points, $payload);
+    }
+
+    /**
+     * Drop AI points that claim missing overview/photos when uploads already exist.
+     *
+     * @param  list<array{code: string, label: string, confidence: string|null, evidence: list<array{source_type: string, reference: string}>}>  $points
+     * @param  array<string, mixed>  $payload
+     * @return list<array{code: string, label: string, confidence: string|null, evidence: list<array{source_type: string, reference: string}>}>
+     */
+    private function rejectContradictedMissingPhotoClaims(array $points, array $payload): array
+    {
+        $uploads = is_array($payload['uploads'] ?? null) ? $payload['uploads'] : [];
+        if ($uploads === []) {
+            return $points;
+        }
+
+        $hasOverviewUpload = false;
+        foreach ($uploads as $upload) {
+            if (! is_array($upload)) {
+                continue;
+            }
+            $questionKey = (string) ($upload['question_key'] ?? '');
+            $questionLabel = mb_strtolower((string) ($upload['question_label'] ?? ''));
+            if ($questionKey === 'overview_photos'
+                || str_contains($questionLabel, 'overzicht')) {
+                $hasOverviewUpload = true;
+                break;
+            }
+        }
+
+        if (! $hasOverviewUpload) {
+            // Schilders e.d.: enige foto is de overzichtsfoto.
+            $templateKey = (string) ($payload['template_key'] ?? '');
+            if ($templateKey !== '' && $templateKey !== 'airco') {
+                $hasOverviewUpload = true;
+            }
+        }
+
+        if (! $hasOverviewUpload) {
+            return $points;
+        }
+
+        $filtered = [];
+        foreach ($points as $point) {
+            $label = mb_strtolower($point['label']);
+            $code = mb_strtolower($point['code']);
+            $claimsMissingOverview = str_contains($label, 'geen overzichtsfoto')
+                || str_contains($code, 'missing_overview')
+                || str_contains($code, 'no_overview')
+                || (
+                    str_contains($label, 'overzichtsfoto')
+                    && (
+                        str_contains($label, 'niet geüpload')
+                        || str_contains($label, 'niet geupload')
+                        || str_contains($label, 'ontbreekt')
+                        || str_contains($label, 'nog niet')
+                    )
+                );
+
+            if ($claimsMissingOverview) {
+                continue;
+            }
+
+            $filtered[] = $point;
+        }
+
+        return $filtered;
     }
 
     /**

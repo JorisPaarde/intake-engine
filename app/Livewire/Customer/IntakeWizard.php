@@ -3914,6 +3914,9 @@ class IntakeWizard extends Component
         $this->dirtyFormComposites = [];
         $this->applyPrefillForActiveStep();
         $this->flushDeferredPhotoDerivationsForCurrentStep();
+        // Verse stap: geen achtergebleven “verplicht”-melding van de vorige stap.
+        $this->showMissing = false;
+        $this->completionMissing = [];
         if ($this->confirmSaveAfterAdvance) {
             $this->saveMessage = 'Opgeslagen';
             $this->confirmSaveAfterAdvance = false;

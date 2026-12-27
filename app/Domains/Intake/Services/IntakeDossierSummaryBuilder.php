@@ -10,12 +10,14 @@ use App\Domains\Intake\Models\IntakeAnswer;
 use App\Domains\Intake\Models\IntakeQuestion;
 use App\Domains\Intake\Models\IntakeTemplateVersion;
 use App\Domains\Intake\Support\RoomDimensions;
+use App\Domains\Intake\Support\SurveyTemplates;
+use App\Enums\QuestionType;
 
 final class IntakeDossierSummaryBuilder
 {
     public function build(Intake $intake, IntakeTemplateVersion $version): string
     {
-        $version->loadMissing('sections.questions.options');
+        $version->loadMissing(['sections.questions.options', 'template']);
         $intake->loadMissing(['answers', 'aircoRooms']);
 
         $questions = [];
@@ -26,7 +28,12 @@ final class IntakeDossierSummaryBuilder
             }
         }
 
-        $sentences = ['Airco-aanvraag voor '.$intake->fullAddress().'.'];
+        $templateKey = (string) ($version->template->key ?? '');
+        if (SurveyTemplates::isSchilders($templateKey)) {
+            return $this->buildSchildersSummary($intake, $questions);
+        }
+
+        $sentences = [SurveyTemplates::requestSummaryNoun($templateKey).' voor '.$intake->fullAddress().'.'];
         $function = $this->choiceLabel($intake, $questions['cooling_heating'] ?? null);
         $buildingType = $this->choiceLabel($intake, $questions['building_type'] ?? null);
 
@@ -73,6 +80,75 @@ final class IntakeDossierSummaryBuilder
         }
 
         return implode(' ', $sentences);
+    }
+
+    /**
+     * @param  array<string, IntakeQuestion>  $questions
+     */
+    private function buildSchildersSummary(Intake $intake, array $questions): string
+    {
+        $sentences = [
+            SurveyTemplates::requestSummaryNoun(SurveyTemplates::SCHILDERS).' voor '.$intake->fullAddress().'.',
+        ];
+
+        $scope = $this->choiceLabel($intake, $questions['paint_scope'] ?? null);
+        if ($scope !== null) {
+            $sentences[] = 'Type: '.$scope.'.';
+        }
+
+        $exterior = $this->multiChoiceLabels($intake, $questions['exterior_surfaces'] ?? null);
+        if ($exterior !== null) {
+            $sentences[] = 'Buiten: '.$exterior.'.';
+        }
+
+        $dwelling = $this->choiceLabel($intake, $questions['dwelling_size'] ?? null);
+        if ($dwelling !== null) {
+            $sentences[] = 'Woning: '.$dwelling.'.';
+        }
+
+        $interior = $this->multiChoiceLabels($intake, $questions['interior_surfaces'] ?? null);
+        if ($interior !== null) {
+            $sentences[] = 'Binnen: '.$interior.'.';
+        }
+
+        $scale = $this->textAnswer($intake, 'interior_scale');
+        if ($scale !== null) {
+            $sentences[] = 'Omvang binnen: '.$scale.'.';
+        }
+
+        $condition = $this->choiceLabel($intake, $questions['work_condition'] ?? null);
+        if ($condition !== null) {
+            $sentences[] = 'Staat: '.$condition.'.';
+        }
+
+        $timing = $this->choiceLabel($intake, $questions['desired_timing'] ?? null);
+        if ($timing !== null) {
+            $sentences[] = 'Planning: '.$timing.'.';
+        }
+
+        return implode(' ', $sentences);
+    }
+
+    private function multiChoiceLabels(Intake $intake, ?IntakeQuestion $question): ?string
+    {
+        if ($question === null || $question->type !== QuestionType::MultiChoice) {
+            return null;
+        }
+
+        $answer = $this->answer($intake, $question->key);
+        $values = is_array($answer?->value['values'] ?? null) ? $answer->value['values'] : [];
+        $labels = [];
+        foreach ($values as $value) {
+            if (! is_string($value) || $value === '') {
+                continue;
+            }
+            $label = $question->options->firstWhere('value', $value)?->label;
+            if (is_string($label) && $label !== '') {
+                $labels[] = $label;
+            }
+        }
+
+        return $labels === [] ? null : implode(', ', $labels);
     }
 
     /**

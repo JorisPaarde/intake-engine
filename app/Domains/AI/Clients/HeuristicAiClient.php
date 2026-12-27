@@ -27,6 +27,13 @@ final class HeuristicAiClient implements AiClientInterface
     {
         /** @var array<string, mixed> $answers */
         $answers = is_array($request->input['answers'] ?? null) ? $request->input['answers'] : [];
+        $templateKey = is_string($request->input['template_key'] ?? null)
+            ? (string) $request->input['template_key']
+            : '';
+
+        if ($templateKey === 'schilders') {
+            return $this->schildersSummary($answers, $request);
+        }
 
         $reason = $this->text($answers, 'request_reason') ?? 'geen reden opgegeven';
         $cooling = $this->choice($answers, 'cooling_heating') ?? 'onbekend';
@@ -73,6 +80,50 @@ final class HeuristicAiClient implements AiClientInterface
     }
 
     /**
+     * @param  array<string, mixed>  $answers
+     */
+    private function schildersSummary(array $answers, AiCompletionRequest $request): AiCompletionResult
+    {
+        $scope = $this->choice($answers, 'paint_scope') ?? 'schilderwerk';
+        $condition = $this->choice($answers, 'work_condition');
+        $timing = $this->choice($answers, 'desired_timing');
+        $uploads = is_array($request->input['uploads'] ?? null) ? $request->input['uploads'] : [];
+
+        $summary = "Schildersaanvraag ({$scope}).";
+        if ($condition !== null) {
+            $summary .= " Staat van het werk: {$condition}.";
+        }
+        if ($timing !== null) {
+            $summary .= " Gewenste planning: {$timing}.";
+        }
+
+        $highlights = [];
+        if ($uploads === []) {
+            $highlights[] = 'Nog geen foto’s geüpload — een overzichtsfoto helpt bij de inschatting.';
+        } else {
+            $highlights[] = count($uploads) === 1
+                ? 'Er is 1 foto geüpload.'
+                : 'Er zijn '.count($uploads).' foto’s geüpload.';
+        }
+
+        return new AiCompletionResult(
+            output: [
+                'summary' => $summary,
+                'highlights' => $highlights,
+            ],
+            provider: 'heuristic',
+            model: 'heuristic-v1',
+            inputTokens: 0,
+            outputTokens: max(1, count($highlights) * 20),
+            totalTokens: max(1, count($highlights) * 20),
+            estimatedCostCents: 0,
+            finishReason: 'stop',
+            rawResponse: (string) json_encode(['summary' => $summary, 'highlights' => $highlights], JSON_UNESCAPED_UNICODE),
+            providerMs: 0,
+        );
+    }
+
+    /**
      * Deterministic attention points derived from the answers (BL-007). Each is a
      * *voorstel* the installer confirms; codes are stable so re-runs stay idempotent.
      */
@@ -80,6 +131,35 @@ final class HeuristicAiClient implements AiClientInterface
     {
         /** @var array<string, mixed> $answers */
         $answers = is_array($request->input['answers'] ?? null) ? $request->input['answers'] : [];
+        $templateKey = is_string($request->input['template_key'] ?? null)
+            ? (string) $request->input['template_key']
+            : '';
+
+        if ($templateKey === 'schilders') {
+            $uploads = is_array($request->input['uploads'] ?? null) ? $request->input['uploads'] : [];
+            $points = [];
+            if ($uploads === []) {
+                $points[] = $this->point(
+                    'missing_overview_photos',
+                    'Nog geen overzichtsfoto geüpload — vraag de klant om een foto van het werk.',
+                    ['paint_scope'],
+                    'medium',
+                );
+            }
+
+            return new AiCompletionResult(
+                output: ['points' => $points],
+                provider: 'heuristic',
+                model: 'heuristic-v1',
+                inputTokens: 0,
+                outputTokens: max(1, count($points) * 25),
+                totalTokens: max(1, count($points) * 25),
+                estimatedCostCents: 0,
+                finishReason: 'stop',
+                rawResponse: (string) json_encode(['points' => $points], JSON_UNESCAPED_UNICODE),
+                providerMs: 0,
+            );
+        }
 
         $points = [];
 
