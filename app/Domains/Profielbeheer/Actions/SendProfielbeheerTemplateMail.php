@@ -7,6 +7,7 @@ namespace App\Domains\Profielbeheer\Actions;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
+use App\Domains\Profielbeheer\Support\SchildersMaandoverzicht;
 use App\Domains\Profielbeheer\Support\SchildersProfielbeheer;
 use App\Mail\ProfielbeheerAccessMail;
 use App\Mail\ProfielbeheerProfileReady;
@@ -84,7 +85,11 @@ final class SendProfielbeheerTemplateMail
         }
 
         $raw = (string) file_get_contents($path);
-        $rendered = $this->renderer->render($raw, $this->mergeData($case));
+        $data = $this->mergeData($case);
+        if ($mailKey === 'maandelijks' && SchildersProfielbeheer::matches($case) && ($data['heeft_werk'] ?? false) !== true) {
+            throw new InvalidArgumentException('Geen maandwerk bekend. De mail wordt niet als «Dit deed ik» verstuurd.');
+        }
+        $rendered = $this->renderer->render($raw, $data);
 
         Mail::to($to)->send(new ProfielbeheerAccessMail($case, [
             'subject' => $rendered['subject'],
@@ -152,21 +157,36 @@ final class SendProfielbeheerTemplateMail
                 : 'Hoi Joris, hierbij foto\'s van een klus',
             'jamie_openingsregel' => false,
             'maand' => now()->translatedFormat('F'),
-            'keer_gevonden' => SchildersProfielbeheer::matches($case) ? null : '—',
-            'keer_gebeld' => SchildersProfielbeheer::matches($case) ? null : '—',
-            'nieuwe_reviews' => SchildersProfielbeheer::matches($case) ? null : '—',
-            'heeft_werk' => false,
-            'werk_regels' => '',
-            'heeft_cijfers' => false,
-            'geen_cijfers' => SchildersProfielbeheer::matches($case),
-            'cijfer_regels' => '',
-            'periode' => '',
+            ...$this->maandoverzichtData($case),
             'cta_label' => 'Stuur foto\'s voor volgende maand',
             'samenvatting_werk' => 'het werk van deze maand',
             'factuur_start' => now()->addMonth()->startOfMonth()->translatedFormat('j F'),
             '_access_done' => AccessMailGate::accessStepDone($case),
             'no_access_step' => AccessMailGate::accessStepDone($case),
             'access_just_received' => ! AccessMailGate::accessStepDone($case),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function maandoverzichtData(ProfielbeheerCase $case): array
+    {
+        $schilder = SchildersProfielbeheer::matches($case);
+        $stored = $schilder ? SchildersMaandoverzicht::stored($case) : null;
+        $heeftWerk = is_array($stored) && ($stored['heeft_werk'] ?? false) === true;
+        $heeftCijfers = is_array($stored) && ($stored['heeft_cijfers'] ?? false) === true;
+
+        return [
+            'keer_gevonden' => $schilder ? null : '—',
+            'keer_gebeld' => $schilder ? null : '—',
+            'nieuwe_reviews' => $schilder ? null : '—',
+            'heeft_werk' => $heeftWerk,
+            'werk_regels' => $heeftWerk ? (string) ($stored['werk_regels'] ?? '') : '',
+            'heeft_cijfers' => $heeftCijfers,
+            'geen_cijfers' => $schilder && ! $heeftCijfers,
+            'cijfer_regels' => $heeftCijfers ? (string) ($stored['cijfer_regels'] ?? '') : '',
+            'periode' => $heeftCijfers ? (string) ($stored['periode'] ?? '') : '',
         ];
     }
 }
