@@ -198,7 +198,7 @@
         <dl>
             @foreach ($section['questions'] as $question)
                 <dt>{{ $question['label'] }}</dt>
-                <dd>{{ $question['display'] }}</dd>
+                <dd>{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, (string) $question['display']) }}</dd>
             @endforeach
         </dl>
     @endforeach

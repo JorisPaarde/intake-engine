@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Services\GenerateIntakeReportHtml;
 use App\Domains\Intake\Support\DemoReadableEmail;
+use App\Enums\IntakeStatus;
 use Database\Seeders\IntakeTemplateSeeder;
 
 beforeEach(function () {
@@ -38,7 +40,12 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
     $this->get('/demo/start?template=schilders');
     $user = demoFunnelLatestDemoUser();
     $intake = demoFunnelFactoryIntake($user, 'schilders');
-    $intake->forceFill(['customer_email' => 'voorbeeld+rest@demo.invalid'])->save();
+    $intake->forceFill(['customer_email' => 'voorbeeld+rest@demo.invalid', 'status' => IntakeStatus::Completed])->save();
+    $intake->answers()->create([
+        'question_key' => 'contact_email',
+        'value' => ['text' => 'voorbeeld+rest@demo.invalid'],
+        'answered_at' => now(),
+    ]);
 
     $schildersSession = demoFunnelSession($user, 'schilders', [(int) $intake->id]);
     $schildersSession['public_demo_path_chosen'] = null;
@@ -51,19 +58,36 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
         ->assertDontSee('Adresgegevens staan al in de opname')
         ->assertDontSee('PDF op aanvraag via het formulier hierboven');
 
+    $version = $intake->templateVersion()->with([
+        'sections.questions.options',
+        'sections.questions.rules',
+        'template',
+    ])->firstOrFail();
+    $html = app(GenerateIntakeReportHtml::class)->handle($intake->fresh(), $version);
+    $intake->report()->create([
+        'html' => $html,
+        'generated_at' => now(),
+    ]);
+
     $this->actingAs($user)
         ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
         ->get(route('intakes.report', $intake))
         ->assertOk()
+        ->assertSee('E-mailadres')
         ->assertSee('familie.jansen@example.com')
         ->assertDontSee('voorbeeld+rest@demo.invalid');
 
-    expect($intake->fresh()->customer_email)->toBe('voorbeeld+rest@demo.invalid');
+    expect($intake->fresh()->customer_email)->toBe('voorbeeld+rest@demo.invalid')
+        ->and($intake->answers()->where('question_key', 'contact_email')->firstOrFail()->value)->toBe(['text' => 'voorbeeld+rest@demo.invalid']);
 
-    $review = (string) file_get_contents(resource_path('views/livewire/customer/partials/review-answers.blade.php'));
-    expect($review)->toContain('DemoReadableEmail::display');
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('Wat vraag je?')
+        ->assertSee('value="photo" selected', false);
 
-    $notice = (string) file_get_contents(resource_path('views/components/demo-scope-notice.blade.php'));
+    $notice = view('components.demo-scope-notice', ['variant' => 'complete', 'shortCustomer' => true, 'isSchilders' => true])->render();
     expect($notice)->toContain('Zo ging het')
         ->and($notice)->toContain('Dit was een demo. Je hebt afgerond wat je klant na de link invult.');
 
@@ -80,4 +104,10 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
         ->assertOk()
         ->assertSee('Adresgegevens staan al in de opname')
         ->assertDontSee('Kies hoe je verder wilt');
+
+    $this->actingAs($aircoUser)
+        ->withSession($aircoSession)
+        ->get(route('intakes.workspace', $airco))
+        ->assertOk()
+        ->assertDontSee('Wat vraag je?');
 });
