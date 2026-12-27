@@ -8,7 +8,16 @@
         : null;
     // Midden in een zin: bedrijfsnamen houden hun hoofdletter, “Je schilder” wordt “je schilder”.
     $partnerInline = $partner === 'Je schilder' ? 'je schilder' : $partner;
-    $copy = $isSchildersLink ? match ($reason ?? 'unavailable') {
+    $demoReplacedSchilders = ($reason ?? '') === 'replaced'
+        && $linkIntake !== null
+        && $linkIntake->is_demo
+        && \App\Domains\Intake\Support\SurveyTemplates::isSchilders($linkTemplateKey);
+    $copy = $demoReplacedSchilders ? [
+        'title' => 'Deze link werkt niet meer',
+        'body' => ! empty($demoDossierUrl)
+            ? 'Dit is een oudere demolink. In de demo wordt geen nieuwere link verstuurd. Ga verder via het dossier.'
+            : 'Dit is een oudere demolink. In de demo wordt geen nieuwere link verstuurd.',
+    ] : ($isSchildersLink ? match ($reason ?? 'unavailable') {
         'used' => [
             'title' => 'Deze link is al gebruikt',
             'body' => 'Je hebt deze opname al afgerond. '.$partner.' bekijkt de gegevens. Je hoeft niets meer te doen.',
@@ -50,7 +59,7 @@
             'title' => 'Deze link is niet meer geldig',
             'body' => 'Je kunt deze pagina niet meer openen. Vraag je installateur om een nieuwe link als dat nodig is.',
         ],
-    };
+    });
 @endphp
 <!DOCTYPE html>
 <html lang="nl">

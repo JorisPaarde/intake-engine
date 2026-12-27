@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Intake\Exceptions\CustomerLinkUnavailableException;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Services\PublicDemoSession;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Http\Middleware\EnsureCustomerIntakeAccess;
 use App\Http\Middleware\EnsureDevAccess;
 use App\Http\Middleware\LogServerErrorResponses;
@@ -96,8 +97,14 @@ return Application::configure(basePath: dirname(__DIR__))
             $demoDossierUrl = null;
             $demoProposalUrl = null;
             $demoSession = app(PublicDemoSession::class);
+            // URC-5: ook een vervangen oude demolink mag naar het schildersdossier,
+            // maar alleen als deze demosessie die demo-opname bezit. Nooit de nieuwe klanttoken.
+            $demoReplacedSchilders = $e->reason === 'replaced'
+                && $e->intake instanceof Intake
+                && $e->intake->is_demo
+                && SurveyTemplates::isSchilders($e->intake->templateKey());
             if (
-                $e->reason === 'used'
+                ($e->reason === 'used' || $demoReplacedSchilders)
                 && $e->intake instanceof Intake
                 && $demoSession->isSchildersDemo($request)
             ) {

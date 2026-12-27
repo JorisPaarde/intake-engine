@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Schildersdemo ronde 3:** een vervangen oude klantlink in de schildersdemo zegt niet meer dat er een nieuwere link is gestuurd. In de eigen demosessie staat «Bekijk dit dossier als schilder»; zonder die sessie blijft «Naar de homepage». De nieuwe klanttoken wordt niet getoond. Tijdens wachten op een aanvulling heet de vervolgknop «Klanttaak bekijken» in plaats van «Langsgaan plannen»; daarna komt «Langsgaan plannen» terug. Alleen schilders.
 - **Profielbeheer schildersmaandoverzicht:** opslag via profielbeheer:schilders-maandoverzicht eist een geldige maand YYYY-MM. De schildersmaandmail wordt niet verstuurd als er geen geldige maand is opgeslagen.
 - **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
 - **CI schildersdemo-test:** SchildersDemoUxTest definieert demoFunnelLatestDemoUser(), demoFunnelFactoryIntake() en demoFunnelSession() zelf. De restpuntentest hangt niet meer af van SchildersDemoFunnelTest.php in dezelfde shard of hetzelfde parallelle proces. Alleen deze test gebruikte die helpers buiten dat bestand.
