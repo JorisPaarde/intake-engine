@@ -4802,6 +4802,7 @@ class IntakeWizard extends Component
     {
         $intake = $this->intake();
         $filledAny = false;
+        $alreadyFilledKnown = false;
 
         foreach ($step['group_question_keys'] ?? [] as $groupKey) {
             $question = app(IntakeStepBuilder::class)->questionForStep(
@@ -4820,11 +4821,14 @@ class IntakeWizard extends Component
 
             $composite = VisibilityResolver::compositeKey($question->key, $step['section_instance_key']);
             $current = $this->form[$composite] ?? null;
+            $value = $this->intakeContactValue($intake, $attribute);
             if (is_array($current) && trim((string) ($current['text'] ?? '')) !== '') {
+                // Al ingevuld (ook als opgeslagen antwoord): de gegevens uit de aanvraag blijven bekend.
+                $alreadyFilledKnown = $alreadyFilledKnown || $value !== null;
+
                 continue;
             }
 
-            $value = $this->intakeContactValue($intake, $attribute);
             if ($value === null) {
                 continue;
             }
@@ -4833,7 +4837,7 @@ class IntakeWizard extends Component
             $filledAny = true;
         }
 
-        if ($filledAny) {
+        if ($filledAny || $alreadyFilledKnown) {
             $primary = VisibilityResolver::compositeKey($step['question_key'], $step['section_instance_key']);
             $this->prefillNotice[$primary] = 'Deze gegevens staan al in je aanvraag. Klopt dit? Pas aan wat niet klopt.';
         }
@@ -6723,7 +6727,44 @@ class IntakeWizard extends Component
         // vóór invullen, na invullen en na Vorige hetzelfde percentage toont.
         $position = max(0, min($this->stepIndex, $total));
 
+        // URC-2: een al geaccepteerde toestemmingsstap valt uit de lijst (zie
+        // IntakeStepBuilder), waardoor dezelfde stap via Wijzigen een hoger % kreeg.
+        // Tel die stap virtueel mee op zijn vaste plek vóór de waarheidsverklaring.
+        if ($this->acceptedConsentStepIsHidden($steps)) {
+            $anchor = null;
+            foreach ($steps as $index => $candidate) {
+                if (($candidate['question_key'] ?? null) === 'truth_confirmation') {
+                    $anchor = $index;
+                    break;
+                }
+            }
+            $anchor ??= $total;
+            $total++;
+            if ($this->stepIndex >= $anchor) {
+                $position++;
+            }
+        }
+
         return max(0, min(99, (int) round(($position / $total) * 100)));
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $steps
+     */
+    private function acceptedConsentStepIsHidden(array $steps): bool
+    {
+        foreach ($steps as $candidate) {
+            if (($candidate['question_key'] ?? null) === 'privacy_consent') {
+                return false;
+            }
+        }
+
+        $answer = $this->intake()->answers->first(
+            static fn ($row): bool => $row->question_key === 'privacy_consent'
+                && $row->section_instance_key === null,
+        );
+
+        return is_array($answer?->value) && ($answer->value['bool'] ?? false) === true;
     }
 
     /**
