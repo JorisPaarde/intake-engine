@@ -48,7 +48,8 @@ test('ronde 3 r2: schilders zien tijdens wachten de open opdracht en het formuli
 
     $html = $this->actingAs($user)->get(route('intakes.workspace', $intake->fresh()))->assertOk()->getContent();
 
-    expect($html)->toContain('data-testid="schilders-open-customer-task"')
+    expect($html)->toContain('id="schilders-open-customer-task"')
+        ->and($html)->toContain('data-testid="schilders-open-customer-task"')
         ->and($html)->toContain('Dit heb je je klant gevraagd')
         ->and($html)->toContain('Maak een extra foto van het kozijn.')
         ->and($html)->toContain('Wacht op klant')

@@ -98,7 +98,7 @@ final class WorkspacePrimaryActionResolver
         // Ronde 3: tijdens wachten op de klant is de oude keuze niet de volgende stap.
         if ($this->isSchildersSurvey($intake) && $intake->status === IntakeStatus::AwaitingCustomer) {
             return [
-                'href' => '#demo-customer-task',
+                'href' => '#schilders-open-customer-task',
                 'label' => 'Klanttaak bekijken',
                 'summary' => 'Je wacht op de aanvulling van de klant.',
             ];

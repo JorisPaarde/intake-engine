@@ -6,6 +6,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Schildersdossier ronde 3, herstel 2:** «Klanttaak bekijken» springt naar de open opdracht, niet naar het formulier. Het formulier «Nog een opdracht toevoegen» blijft daardoor dicht. Alleen schilders.
 - **Schilderscontrole FV3-1:** op mobiel staan de waarden op «Klaar om te versturen?» onder het label, zodat e-mailadres en andere waarden niet smal afbreken. Vanaf 640 px blijft de waardekolom zoals hij was. Alleen dit schildersoverzicht.
 - **Schildersdossier ronde 3, herstel:** tijdens wachten op de klant toont «Taak voor de klant» de open opdracht onder «Dit heb je je klant gevraagd», met status «Wacht op klant». Het formulier voor een nieuwe opdracht staat dicht onder «Nog een opdracht toevoegen». «Extra foto vragen» is dan een secundaire knop. Alleen schilders.
 - **Schildersdemo ronde 3:** een vervangen oude klantlink in de schildersdemo zegt niet meer dat er een nieuwere link is gestuurd. In de eigen demosessie staat «Bekijk dit dossier als schilder»; zonder die sessie blijft «Naar de homepage». De nieuwe klanttoken wordt niet getoond. Tijdens wachten op een aanvulling heet de vervolgknop «Klanttaak bekijken» in plaats van «Langsgaan plannen»; daarna komt «Langsgaan plannen» terug. Alleen schilders.
