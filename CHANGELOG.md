@@ -12,6 +12,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 - **Schildersopname voortgang (URC-2):** de contactstap toont via «Wijzigen» vanuit het controle-overzicht hetzelfde percentage als bij het eerste bezoek. Een al geaccepteerde toestemmingsstap valt uit de stappenlijst; de voortgang telt die stap nu virtueel mee. De tekst «Deze gegevens staan al in je aanvraag. Klopt dit? Pas aan wat niet klopt.» staat ook op de contactstap als de gegevens al als antwoord zijn opgeslagen. Alleen schilders; airco ongewijzigd.
 - **Schildersdossier (URC-3):** is er geen woninggegeven, dan zegt de subkop van «Woninggegevens» «Nog geen woninggegevens gevonden». Met gegevens blijft «Automatisch opgehaald · tik om te openen». Alleen schilders.
 - **Schildersdossier (URC-4):** schilders zien overal «Langsgaan plannen» in «Wat nu te doen» (niet meer «Locatiebezoek»). Na «Extra foto vragen» (status Aanvulling gevraagd) staat er «Je wacht op de aanvulling van de klant.» Airco houdt «Locatiebezoek». Pest in `SchildersUrc24Test` en `SchildersDossierFixesTest`.
+- **Schildersdossier (URC-3/URC-4, ronde 2):** de nieuwe subkop, «Langsgaan plannen» en de wachtzin gelden alleen voor het schilderstemplate (`SurveyTemplates::isSchilders`). Profielbeheer en airco houden hun eerdere teksten. In «Beoordeling» toont een schildersdossier «Langsgaan plannen» in plaats van «Locatiebezoek nodig»; de opgeslagen beslissing blijft gelijk. De voortgangscorrectie van URC-2 geldt ook alleen voor schilders.
 
 
 ### Added

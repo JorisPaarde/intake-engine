@@ -96,7 +96,7 @@ final class WorkspacePrimaryActionResolver
         Collection $openAreas,
     ): array {
         if (CurrentReviewDecision::for($intake) === ReviewDecision::SiteVisitNeeded) {
-            if (! $this->isAircoSurvey($intake)) {
+            if ($this->isSchildersSurvey($intake)) {
                 return [
                     'href' => '#workspace-outcome',
                     'label' => 'Langsgaan plannen',
@@ -274,7 +274,7 @@ final class WorkspacePrimaryActionResolver
         }
 
         // Schilders: na Extra foto vragen wacht de schilder op de klant, ongeacht de oude keuze.
-        if (! $this->isAircoSurvey($intake) && $intake->status === IntakeStatus::AwaitingCustomer) {
+        if ($this->isSchildersSurvey($intake) && $intake->status === IntakeStatus::AwaitingCustomer) {
             $action['summary'] = 'Je wacht op de aanvulling van de klant.';
 
             return $action;
@@ -286,7 +286,7 @@ final class WorkspacePrimaryActionResolver
         }
 
         // Schilders gebruiken één naam: Langsgaan plannen.
-        $decisionLabel = ! $this->isAircoSurvey($intake) && $decision === ReviewDecision::SiteVisitNeeded
+        $decisionLabel = $this->isSchildersSurvey($intake) && $decision === ReviewDecision::SiteVisitNeeded
             ? 'Langsgaan plannen'
             : $decision->label();
 
@@ -654,6 +654,14 @@ final class WorkspacePrimaryActionResolver
             'href' => '#connection-'.$connection->id,
             'label' => $label,
         ];
+    }
+
+    private function isSchildersSurvey(Intake $intake): bool
+    {
+        $intake->loadMissing('templateVersion.template');
+        $key = $intake->templateVersion?->template?->key;
+
+        return is_string($key) && SurveyTemplates::isSchilders($key);
     }
 
     private function isAircoSurvey(Intake $intake): bool

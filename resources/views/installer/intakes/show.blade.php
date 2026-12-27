@@ -443,7 +443,8 @@
                 <summary class="cursor-pointer list-none px-6 py-4 text-base font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
                     Woninggegevens
                     @php
-                        $noHousingData = ! $isAircoDossier
+                        $housingTemplateKey = (string) ($intake->templateVersion?->template?->key ?? '');
+                        $noHousingData = \App\Domains\Intake\Support\SurveyTemplates::isSchilders($housingTemplateKey)
                             && ($externalData['facts'] ?? []) === []
                             && empty($externalData['aerial_image'])
                             && $intake->nonResidentialCustomerNote() === null
@@ -1102,7 +1103,7 @@
                         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2" data-testid="review-summary">
                             <div>
                                 <dt class="text-gray-500">{{ $reviewIsStale ? 'Vorige beslissing' : 'Beslissing' }}</dt>
-                                <dd class="text-gray-900">{{ $savedReview->decision->label() }}</dd>
+                                <dd class="text-gray-900">{{ \App\Domains\Intake\Support\SurveyTemplates::isSchilders((string) ($intake->templateVersion?->template?->key ?? '')) && $savedReview->decision === \App\Enums\ReviewDecision::SiteVisitNeeded ? 'Langsgaan plannen' : $savedReview->decision->label() }}</dd>
                             </div>
                             <div>
                                 <dt class="text-gray-500">Beoordeeld</dt>
