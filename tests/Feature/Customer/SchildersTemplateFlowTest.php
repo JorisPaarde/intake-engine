@@ -12,6 +12,7 @@ use App\Domains\Intake\Mail\CustomerFollowUpRequestMail;
 use App\Domains\Intake\Mail\CustomerIntakeLinkMail;
 use App\Domains\Intake\Mail\CustomerIntakeReminderMail;
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Models\IntakeAnswer;
 use App\Domains\Intake\Models\IntakeFollowUpRound;
 use App\Domains\Intake\Models\IntakeTemplate;
 use App\Domains\Intake\Services\CompletenessChecker;
@@ -20,6 +21,7 @@ use App\Domains\Intake\Services\IntakeStepBuilder;
 use App\Domains\Intake\Services\VisibilityResolver;
 use App\Domains\Intake\Support\CustomerCompletionSummary;
 use App\Domains\Intake\Support\MustAcceptQuestions;
+use App\Domains\Intake\Support\SchildersQuoteSummary;
 use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\IntakeStatus;
 use App\Livewire\Customer\IntakeWizard;
@@ -27,6 +29,8 @@ use App\Models\Company;
 use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -275,6 +279,75 @@ test('volledige buiten-flow: stappen, compleetheid zonder airco-aandachtspunten,
 
     app(CompleteIntake::class)->handle($intake->fresh());
     expect($intake->fresh()->status)->toBe(IntakeStatus::Completed);
+});
+
+test('afronden neemt gecorrigeerde contact- en adresantwoorden over in intake en offertesamenvatting', function () {
+    Queue::fake();
+    Mail::fake();
+    $intake = schildersIntake();
+    $save = app(SaveIntakeAnswer::class);
+
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['frames']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'terraced']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'orienting']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '1011 AB']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Nieuwstraat 5']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Piet Pietersen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0687654321']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'piet@example.net']);
+    $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
+    $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
+
+    app(CompleteIntake::class)->handle($intake->fresh());
+
+    $fresh = $intake->fresh();
+    expect($fresh->customer_name)->toBe('Piet Pietersen')
+        ->and($fresh->customer_email)->toBe('piet@example.net')
+        ->and($fresh->customer_phone)->toBe('0687654321')
+        ->and($fresh->address_postal_code)->toBe('1011 AB')
+        ->and($fresh->address_line)->toBe('Nieuwstraat 5')
+        ->and($fresh->address_city)->toBeNull();
+
+    $text = app(SchildersQuoteSummary::class)->build($fresh);
+    expect($text)->toContain('Nieuwstraat 5')
+        ->and($text)->toContain('1011 AB')
+        ->and($text)->toContain('Klant: Piet Pietersen')
+        ->and($text)->toContain('piet@example.net')
+        ->and($text)->toContain('0687654321')
+        ->and($text)->not->toContain('Familie Jansen')
+        ->and($text)->not->toContain('Bernadottelaan')
+        ->and($text)->not->toContain('Haarlem');
+});
+
+test('afronden laat hoofdgegevens van een airco-opname ongemoeid', function () {
+    $user = User::factory()->create();
+    $version = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
+    $intake = Intake::factory()->create([
+        'created_by' => $user->id,
+        'intake_template_version_id' => $version->id,
+        'status' => IntakeStatus::Sent,
+        'customer_name' => 'Airco Klant',
+        'address_line' => 'Oudstraat 1',
+    ]);
+    IntakeAnswer::query()->create([
+        'intake_id' => $intake->id,
+        'question_key' => 'contact_name',
+        'value' => ['text' => 'Ander Naam'],
+        'answered_at' => now(),
+    ]);
+
+    try {
+        app(CompleteIntake::class)->handle($intake->fresh());
+    } catch (ValidationException) {
+        // Onvolledig airco-dossier: afronden mag weigeren, hoofdgegevens blijven hoe dan ook staan.
+    }
+
+    expect($intake->fresh()->customer_name)->toBe('Airco Klant')
+        ->and($intake->fresh()->address_line)->toBe('Oudstraat 1');
 });
 
 test('wizard opent schildersopname zonder AI-fout', function () {
