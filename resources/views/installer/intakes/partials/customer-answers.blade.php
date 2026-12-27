@@ -25,6 +25,7 @@
                             @php
                                 $itemValue = (string) ($item['value'] ?? '');
                                 $itemValue = preg_replace('/\bm2\b/u', 'm²', $itemValue) ?? $itemValue;
+                                $itemValue = \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $itemValue);
                             @endphp
                             <div>
                                 <dt class="text-gray-500">{{ $item['label'] }}</dt>

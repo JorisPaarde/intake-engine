@@ -91,6 +91,11 @@ window.__intakeWizardScrollIntoView = (target, options = {}) => {
 };
 
 window.__intakeWizardScrollToError = () => {
+    const scroll = wizardScrollEl();
+    if (scroll instanceof HTMLElement && scroll.getAttribute('data-keep-heading-on-error') === '1') {
+        scroll.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+    }
     const target =
         document.querySelector('[data-testid="step-missing-alert"]')
         || document.querySelector('[data-testid="must-accept-refusal"]')

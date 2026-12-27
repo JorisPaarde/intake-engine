@@ -959,6 +959,27 @@ class IntakeWizard extends Component
         return false;
     }
 
+    public function useSchildersDemoSamplePhoto(string $composite): void
+    {
+        $intake = $this->intake();
+        $intake->loadMissing('templateVersion.template');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
+
+        if (! $intake->is_demo || ! AppDomainsIntakeSupportSurveyTemplates::isSchilders($templateKey)) {
+            return;
+        }
+
+        $path = resource_path('demo/evidence/rear-facade.jpg');
+        if (! is_file($path)) {
+            $this->addError('photoFiles.'.$composite, 'Voorbeeldfoto ontbreekt.');
+
+            return;
+        }
+
+        $file = new IlluminateHttpUploadedFile($path, 'voorbeeldfoto.jpg', 'image/jpeg', null, true);
+        $this->uploadPhotosForComposite($composite, [$file]);
+    }
+
     public function updatedPhotoFiles(mixed $value, ?string $key): void
     {
         if ($key === null || $key === '') {

@@ -240,8 +240,10 @@
                             {{ $intake->source->dashboardBadgeLabel() }}
                         </span>
                     @endif
+                    @unless ($intake->is_demo && ! ($isAircoDossier ?? true))
                     <span class="text-gray-500">Klanttaak: {{ ($customerTaskStatus ?? null)['label'] ?? 'Nog niet gestart' }}</span>
                     <span class="text-gray-500" data-testid="workflow-mode-label">Werkwijze: {{ $intake->workflow_mode->label() }}</span>
+                    @endunless
                 </div>
 
                 <p class="text-sm text-gray-600" data-testid="customer-consent-status">
@@ -256,6 +258,10 @@
                     >
                         {{ $primaryAction['label'] }}
                     </a>
+                @endif
+
+                @if ($intake->is_demo && ! ($isAircoDossier ?? true))
+                    <x-demo-pdf-request :intake="$intake" />
                 @endif
 
                 @php
@@ -347,7 +353,7 @@
                     <div>
                         <dt class="text-gray-500">E-mail</dt>
                         <dd class="break-words text-gray-900">
-                            <a href="mailto:{{ $intake->customer_email }}" class="font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-2 hover:text-indigo-900">{{ $intake->customer_email }}</a>
+                            <a href="mailto:{{ $intake->customer_email }}" class="font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-2 hover:text-indigo-900">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $intake->customer_email) }}</a>
                         </dd>
                     </div>
                     <div>
@@ -899,7 +905,7 @@
                 </div>
             </dialog>
 
-            @if ($intake->is_demo)
+            @if ($intake->is_demo && ($isAircoDossier ?? true))
                 <x-demo-pdf-request :intake="$intake" />
             @endif
 
