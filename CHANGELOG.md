@@ -32,13 +32,10 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
-<<<<<<< HEAD
 - Schilders P3 (E17–E22): vierde dossieractie “Aanvraag niet passend”; e-mail- en telefoonveld met passend toetsenbord; demomelding claimt geen opgehaald adres; werkwijze pas na padkeuze; voortgang volgt de stappositie; na een aanvulling toont de status “Nieuwe aanvulling”. Airco ongewijzigd.
-=======
 - Schildersdemo: een afgeronde klantlink die opnieuw wordt geopend toont in dezelfde demosessie opnieuw “Bekijk dit dossier als schilder” en “Vraag mijn voorstel aan”. Buiten die sessie en bij airco blijft “Naar de homepage”.
 
 - Schildersopname: bij afronden door de klant worden gecorrigeerde naam, e-mail, telefoon, postcode en adres (niet-leeg) overgenomen in de intake-hoofdgegevens, zodat dossierkop, contactlinks en de kopieerbare offertesamenvatting de gecorrigeerde gegevens tonen. Bij een andere postcode wordt de oude plaats gewist, omdat de klantflow geen plaatsveld heeft. Airco ongewijzigd; geen mail, geen migratie.
->>>>>>> origin/main
 
 - **Klantwizard lage landscape (BL-187):** na #348 zat demobanner/kop buiten het scrollvlak, waardoor op ~844×390 de vraag ~12 px hoog werd en onzichtbaar bleef. Chrome scrollt nu mee in `customer-wizard-scroll`; voettekst blijft erbuiten (geen overlap). Stapwissel (Volgende/Vorige/auto/goToMissing) scrollt terug naar boven; validatiefout scrollt naar de melding; autosave behoudt de positie. Onder 500 px hoogte (toetsenbord) valt de layout terug op document-scroll. Bedankpagina houdt postcode+plaats bij elkaar. Pest `KlantwizardLageSchermenLayoutTest`.
 - **Schildersdemo restpunten (BL-186):** klantwizard-voettekst is geen `fixed`-overlay meer maar een flex-voettekst onder een scrollbaar middenvlak (opties/labels op stap 2 blijven leesbaar op 390 en 1440); achtergebleven “Beantwoord eerst…”-melding wist bij landen op een nieuwe stap; korte samenvatting/detail/werkplek/bedankpagina gebruiken schildersterminologie i.p.v. airco/installateur; AI-aandachtspunten die ten onrechte “geen overzichtsfoto” claimen terwijl er foto’s zijn, worden gefilterd. Pest-regressies in `SchildersTemplateFlowTest`.
