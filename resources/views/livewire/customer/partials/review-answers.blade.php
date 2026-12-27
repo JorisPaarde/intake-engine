@@ -2,6 +2,11 @@
   M3: controle-overzicht vóór versturen (schilders): alle antwoorden en foto’s per stap,
   met Wijzigen per blok. Verwacht: $reviewAnswers (CustomerAnswerOverview::forIntake), $intake.
 --}}
+<style>
+    @media (min-width: 640px) {
+        [data-testid="review-answers"] .fv3-1-review-value { max-width: 60%; }
+    }
+</style>
 <div class="mb-5 space-y-3" data-testid="review-answers">
     @foreach ($reviewAnswers as $block)
         <section
@@ -22,9 +27,10 @@
             </div>
             <dl class="-mt-1 divide-y divide-[#eef1ec]">
                 @foreach ($block['items'] as $item)
-                    <div class="flex items-start justify-between gap-3 py-2">
+                    {{-- FV3-1: op mobiel staat de waarde onder het label, zodat e-mail en adres niet smal afbreken. --}}
+                    <div class="flex flex-col gap-1 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                         <dt class="text-sm text-[#5e6862]">{{ $item['label'] }}</dt>
-                        <dd class="max-w-[60%] break-words text-right text-sm font-medium text-[#18201d]">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, (string) $item['value']) }}</dd>
+                        <dd class="fv3-1-review-value break-words text-left text-sm font-medium text-[#18201d] sm:text-right">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, (string) $item['value']) }}</dd>
                     </div>
                 @endforeach
             </dl>
