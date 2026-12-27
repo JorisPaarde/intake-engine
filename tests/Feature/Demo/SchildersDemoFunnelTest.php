@@ -701,3 +701,102 @@ it('geeft de demo-gids een eigen welkomstekst voor schilders zonder het airco-ge
         ->assertOk()
         ->assertSee('isSchilders: false', false);
 });
+
+// ---------------------------------------------------------------------------
+// Restpunten K3 + H5
+// ---------------------------------------------------------------------------
+
+it('K3: schildersdemo biedt bij Nieuwe opname alleen Schildersopname aan', function () {
+    $this->get('/demo/start?template=schilders');
+    $user = demoFunnelLatestDemoUser();
+
+    $html = $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders'))
+        ->get(route('intakes.create'))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toContain('Schildersopname')
+        ->and($html)->not->toContain('Airco-opname')
+        ->and($html)->not->toContain('value="airco"');
+});
+
+it('K3: airco-demo houdt Airco-opname en Schildersopname in het aanmaakformulier', function () {
+    $this->get('/demo/start?template=airco');
+    $user = demoFunnelLatestDemoUser();
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'airco'))
+        ->get(route('intakes.create'))
+        ->assertOk()
+        ->assertSee('Airco-opname')
+        ->assertSee('Schildersopname');
+});
+
+it('K3: een schildersdemo maakt geen airco-opname aan als airco wordt meegestuurd', function () {
+    $this->get('/demo/start?template=schilders');
+    $user = demoFunnelLatestDemoUser();
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders'))
+        ->post(route('intakes.store'), [
+            'template_key' => 'airco',
+            'workflow_mode' => ContributionMode::Customer->value,
+            'address_postal_code' => '2037GR',
+            'address_house_number' => 273,
+            'address_line' => 'Bernadottelaan 273',
+            'address_city' => 'Haarlem',
+            'customer_name' => 'Test Klant',
+            'customer_email' => 'test-schilder@example.com',
+        ])
+        ->assertRedirect();
+
+    $intake = Intake::query()->where('created_by', $user->id)->latest('id')->firstOrFail();
+    $intake->load('templateVersion.template');
+
+    expect($intake->templateVersion?->template?->key)->toBe('schilders');
+});
+
+it('H5: Terug naar website op de schilderswerkplek wijst naar de landingspagina met UTM', function () {
+    $this->get('/demo/start?template=schilders');
+    $user = demoFunnelLatestDemoUser();
+    $intake = demoFunnelFactoryIntake($user, 'schilders');
+    $url = 'https://jpwebcreation.nl/schilders/eigen-aanvragen/?utm_source=google&utm_medium=cpc';
+
+    $html = $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id], $url))
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('Terug naar website')
+        ->getContent();
+
+    expect($html)->toContain('href="'.e($url).'"');
+});
+
+it('H5: zonder opgeslagen teruglink valt Terug naar website terug op het voorstel', function () {
+    $this->get('/demo/start?template=schilders');
+    $user = demoFunnelLatestDemoUser();
+    $intake = demoFunnelFactoryIntake($user, 'schilders');
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('href="https://jpwebcreation.nl/schilders/voor-niets-rijden/#voorstel"', false);
+});
+
+it('H5: airco-werkplek houdt Terug naar website op de app', function () {
+    $this->get('/demo/start?template=airco');
+    $user = demoFunnelLatestDemoUser();
+    $intake = demoFunnelFactoryIntake($user, 'airco');
+
+    $html = $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'airco', [(int) $intake->id]))
+        ->get(route('intakes.workspace', $intake))
+        ->assertOk()
+        ->assertSee('Terug naar website')
+        ->getContent();
+
+    expect($html)->toContain('href="'.url('/').'"')
+        ->and($html)->not->toContain('jpwebcreation.nl/schilders/');
+});

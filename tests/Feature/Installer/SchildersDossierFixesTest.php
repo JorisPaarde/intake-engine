@@ -706,7 +706,7 @@ test('M4: werkplek legt de blokkade uit in plaats van het klanttaakformulier te 
     $html = $this->actingAs($user)->get(route('intakes.workspace', $intake))->assertOk()->getContent();
 
     expect($html)->toContain('data-testid="customer-task-blocked"')
-        ->and($html)->toContain('De klant is de opname nog niet klaar. Wacht tot de opname is verstuurd; dan kun je een extra foto vragen.')
+        ->and($html)->toContain('De klant is nog niet klaar met de opname. Wacht tot de opname is verstuurd; dan kun je een extra foto vragen.')
         ->and($html)->not->toContain('data-testid="customer-task-draft-form"');
 });
 

@@ -273,7 +273,14 @@
                                 </p>
                             @endif
                         </div>
-                        <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-300 bg-white px-4 py-2 text-sm font-semibold text-sky-900 hover:bg-sky-100">
+                        @php
+                            $demoBackUrl = url('/');
+                            $demoSession = app(\App\Domains\Intake\Services\PublicDemoSession::class);
+                            if ($demoSession->isSchildersDemo(request())) {
+                                $demoBackUrl = $demoSession->proposalUrl(request()) ?? $demoBackUrl;
+                            }
+                        @endphp
+                        <a href="{{ $demoBackUrl }}" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-300 bg-white px-4 py-2 text-sm font-semibold text-sky-900 hover:bg-sky-100" @if ($demoBackUrl !== url('/')) rel="noopener" @endif>
                             Terug naar website
                         </a>
                     </div>

@@ -6534,6 +6534,12 @@ class IntakeWizard extends Component
             return 100;
         }
 
+        // M2: bij schilders volgt de balk de huidige stap, ook na Vorige.
+        // Latere, al beantwoorde stappen en de high-water tellen dan niet mee.
+        if (! $this->isAircoTemplate()) {
+            return $this->schildersProgressForCurrentStep($steps);
+        }
+
         $raw = $this->computeRawStepProgressPercent($steps);
         $raw = min($raw, $this->progressCapWithOpenRequired($steps));
         if ($raw > $this->progressHighWater) {
@@ -6675,6 +6681,36 @@ class IntakeWizard extends Component
                 return;
             }
         }
+    }
+
+    /**
+     * Voortgang van een schildersopname op basis van de huidige stap.
+     * Stappen vóór de huidige tellen mee; de huidige stap alleen als die al een antwoord heeft.
+     * Stappen ná de huidige tellen niet mee, zodat Vorige de balk terugzet.
+     *
+     * @param  list<array<string, mixed>>  $steps
+     */
+    private function schildersProgressForCurrentStep(array $steps): int
+    {
+        $total = count($steps);
+        if ($total === 0) {
+            return 0;
+        }
+
+        $done = 0;
+        foreach ($steps as $index => $step) {
+            if ($index < $this->stepIndex) {
+                $done++;
+
+                continue;
+            }
+
+            if ($index === $this->stepIndex && $this->stepHasPersistedAnswer($step)) {
+                $done++;
+            }
+        }
+
+        return max(0, min(99, (int) round(($done / $total) * 100)));
     }
 
     /**

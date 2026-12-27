@@ -1141,3 +1141,29 @@ test('H1: de bedankpagina van een demo-opname toont de dossierknop (zonder sessi
         ->assertDontSee('Terug naar de opname')
         ->assertDontSeeHtml('data-testid="demo-proposal-cta"');
 });
+
+test('M2: Vorige zet de voortgang van een schildersopname terug naar de huidige stap', function () {
+    $intake = schildersFixIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'interior']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['walls']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => '2 kamers']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'desired_timing', null);
+
+    $htmlLater = $component->html();
+    preg_match('/data-testid="progress-percent">(\d+)%/', $htmlLater, $mLater);
+    $laterPct = (int) ($mLater[1] ?? -1);
+
+    $component->call('previous')->call('previous');
+    preg_match('/data-testid="progress-percent">(\d+)%/', $component->html(), $mBack);
+    $backPct = (int) ($mBack[1] ?? -1);
+
+    expect($laterPct)->toBeGreaterThan(0)
+        ->and($backPct)->toBeGreaterThanOrEqual(0)
+        ->and($backPct)->toBeLessThan($laterPct);
+});
