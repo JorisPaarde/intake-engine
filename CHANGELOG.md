@@ -4,6 +4,11 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
+
+
 ### Added
 
 - **Schildersdemo click-ID-brug (BL-188):** `/demo/start` accepteert optioneel `jpwc_demo_gclid`/`gbraid`/`wbraid`/`fbclid`/`click_ts` (alleen schilders); strikt gevalideerd, tijdelijk in demosessie naast `public_demo_return_url`; teruglinks (proposal CTA / Terug naar website) zetten ze vóór het anker terug met behoud van UTM. Geen cookies/storage/DB/logs/ad-calls. Ongeldige waarden → weglaten, demo start altijd. Airco ongewijzigd. Pest in `SchildersDemoFunnelTest`. Contract met jpweb (#185).

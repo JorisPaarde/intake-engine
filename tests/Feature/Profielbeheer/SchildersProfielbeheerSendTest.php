@@ -8,6 +8,7 @@ use App\Domains\Profielbeheer\Support\SchildersMaandoverzicht;
 use App\Mail\ProfielbeheerAccessMail;
 use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 
@@ -141,4 +142,41 @@ it('toont alleen Prestaties-cijfers met periode', function () {
             && str_contains($plain, '1 t/m 31 december 2026')
             && ! str_contains($plain, '4 keer gebeld');
     });
+});
+
+it('toont de opgeslagen maand november als de schildersmaandmail in december wordt verstuurd', function () {
+    Carbon::setTestNow('2026-12-15 10:00:00');
+
+    $case = ProfielbeheerCase::factory()->create([
+        'company_name' => 'De Kwast',
+        'aanvraag' => ['branche' => 'schilder'],
+    ]);
+    $case->intake->update(['customer_email' => 'november@example.invalid']);
+
+    $bestand = schrijfFeitenblad([
+        'maand' => '2026-11',
+        'werk' => ['Berichten geplaatst over kozijnen'],
+        'cijfers' => [
+            'keer_gevonden' => ['waarde' => '31', 'bron' => 'Prestaties', 'periode' => '1 t/m 30 november 2026'],
+        ],
+    ]);
+    expect(Artisan::call('profielbeheer:schilders-maandoverzicht', [
+        'code' => $case->code,
+        'bestand' => $bestand,
+    ]))->toBe(0);
+
+    app(SendProfielbeheerTemplateMail::class)->handle($case->fresh(), 'maandelijks');
+
+    Mail::assertSent(ProfielbeheerAccessMail::class, function (ProfielbeheerAccessMail $mail): bool {
+        $plain = $mail->rendered['plain'];
+        $subject = (string) ($mail->rendered['subject'] ?? '');
+
+        return str_contains($subject, 'Dit deed ik in november')
+            && ! str_contains($subject, 'december')
+            && str_contains($plain, 'Dit deed ik in november voor je profiel')
+            && str_contains($plain, 'Zo stond je profiel ervoor in november')
+            && ! str_contains($plain, 'december');
+    });
+
+    Carbon::setTestNow();
 });

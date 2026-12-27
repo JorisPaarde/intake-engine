@@ -11,6 +11,7 @@ use App\Domains\Profielbeheer\Support\SchildersMaandoverzicht;
 use App\Domains\Profielbeheer\Support\SchildersProfielbeheer;
 use App\Mail\ProfielbeheerAccessMail;
 use App\Mail\ProfielbeheerProfileReady;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
 
@@ -177,7 +178,7 @@ final class SendProfielbeheerTemplateMail
         $heeftWerk = is_array($stored) && ($stored['heeft_werk'] ?? false) === true;
         $heeftCijfers = is_array($stored) && ($stored['heeft_cijfers'] ?? false) === true;
 
-        return [
+        $data = [
             'keer_gevonden' => $schilder ? null : '—',
             'keer_gebeld' => $schilder ? null : '—',
             'nieuwe_reviews' => $schilder ? null : '—',
@@ -188,5 +189,29 @@ final class SendProfielbeheerTemplateMail
             'cijfer_regels' => $heeftCijfers ? (string) ($stored['cijfer_regels'] ?? '') : '',
             'periode' => $heeftCijfers ? (string) ($stored['periode'] ?? '') : '',
         ];
+
+        if ($schilder) {
+            $data['maand'] = self::storedMonthName(is_array($stored) ? ($stored['maand'] ?? null) : null);
+        }
+
+        return $data;
+    }
+
+    private static function storedMonthName(mixed $maand): string
+    {
+        if (! is_string($maand) && ! is_numeric($maand)) {
+            return '';
+        }
+        $maand = trim((string) $maand);
+        if ($maand === '') {
+            return '';
+        }
+        if (preg_match('/^(\d{4})-(\d{2})$/', $maand, $parts) === 1) {
+            return Carbon::createFromDate((int) $parts[1], (int) $parts[2], 1)
+                ->locale('nl')
+                ->translatedFormat('F');
+        }
+
+        return $maand;
     }
 }
