@@ -1580,9 +1580,16 @@
                                                 Ik heb het eerdere antwoord gecontroleerd en wil dit opnieuw vragen.
                                             </label>
                                         @endif
-                                        <select name="contribution_items[{{ $index }}][type]" class="mt-1 block min-h-11 w-full rounded-xl border-gray-300 text-sm">
+                                        @php
+                                            $isSchildersDossier = \App\Domains\Intake\Support\SurveyTemplates::isSchilders($intake->templateKey());
+                                            $schildersPhotoDefault = $isSchildersDossier && ($draftType === null || $draftType === '');
+                                        @endphp
+                                        @if ($isSchildersDossier)
+                                            <label class="mt-2 block text-sm font-medium text-gray-700" for="draft-type-{{ $index }}">Wat vraag je?</label>
+                                        @endif
+                                        <select id="draft-type-{{ $index }}" name="contribution_items[{{ $index }}][type]" class="mt-1 block min-h-11 w-full rounded-xl border-gray-300 text-sm">
                                             @foreach ($followUpTypes as $type)
-                                                <option value="{{ $type->value }}" @selected($draftType === $type->value)>{{ $type->label() }}</option>
+                                                <option value="{{ $type->value }}" @selected($draftType === $type->value || ($schildersPhotoDefault && $type === \App\Enums\FollowUpItemType::Photo))>{{ $type->label() }}</option>
                                             @endforeach
                                         </select>
                                         <textarea name="contribution_items[{{ $index }}][prompt]" rows="3" class="mt-2 block w-full rounded-xl border-gray-300 text-sm" placeholder="{{ $index === 0 ? ($isAircoDossier ? 'Bijv. Maak een leesbare foto van de volledige meterkast.' : 'Bijv. Maak een foto van dichtbij van de beschadigde plek.') : 'Nog een concrete opdracht' }}" @if ($draftPrompt !== '') data-testid="customer-task-draft-prompt" @endif>{{ $draftPrompt }}</textarea>

@@ -24,7 +24,7 @@
                 @foreach ($block['items'] as $item)
                     <div class="flex items-start justify-between gap-3 py-2">
                         <dt class="text-sm text-[#5e6862]">{{ $item['label'] }}</dt>
-                        <dd class="max-w-[60%] break-words text-right text-sm font-medium text-[#18201d]">{{ $item['value'] }}</dd>
+                        <dd class="max-w-[60%] break-words text-right text-sm font-medium text-[#18201d]">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, (string) $item['value']) }}</dd>
                     </div>
                 @endforeach
             </dl>

@@ -22,7 +22,7 @@
 @elseif ($variant === 'complete')
     <div {{ $attributes->merge(['class' => 'mt-5 border-t border-brand-fog/80 pt-5 text-sm text-brand-ink/80']) }}>
         @if ($isSchilders && $shortCustomer)
-        <p class="font-semibold text-brand-ink">Dit was een demo</p>
+        <p class="font-semibold text-brand-ink">Zo ging het</p>
         <p class="mt-1 leading-relaxed">
             Dit was een demo. Je hebt afgerond wat je klant na de link invult. Er ging geen mail uit en er is geen echte offerte gemaakt. De gegevens verdwijnen automatisch.
         </p>

@@ -48,7 +48,7 @@
         <dt>Naam</dt>
         <dd>{{ $intake->customer_name }}</dd>
         <dt>E-mail</dt>
-        <dd>{{ $intake->customer_email }}</dd>
+        <dd>{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $intake->customer_email) }}</dd>
         <dt>Toestemming klant</dt>
         <dd>{{ ($customerConsent ?? null)['detail'] ?? 'niet gegeven' }}</dd>
         <dt>Telefoon</dt>
@@ -198,7 +198,7 @@
         <dl>
             @foreach ($section['questions'] as $question)
                 <dt>{{ $question['label'] }}</dt>
-                <dd>{{ $question['display'] }}</dd>
+                <dd>{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, (string) $question['display']) }}</dd>
             @endforeach
         </dl>
     @endforeach
