@@ -72,6 +72,13 @@ class IntakeController extends Controller
             ->get();
 
         $isPublicDemo = $publicDemoSession->isActive($request);
+        // K3: in de schildersdemo alleen Schildersopname aanbieden.
+        if ($isPublicDemo && SurveyTemplates::isSchilders($publicDemoSession->templateKey($request))) {
+            $templates = $templates
+                ->filter(static fn (IntakeTemplate $template): bool => SurveyTemplates::isSchilders((string) $template->key))
+                ->values();
+        }
+
         $demoDefaults = null;
         $demoAddressExample = null;
         $defaultTemplateKey = SurveyTemplates::defaultKey();
@@ -122,6 +129,10 @@ class IntakeController extends Controller
         if ($isPublicDemo) {
             // Workflow is chosen after create via the demo branch modal (no mail).
             $payload['workflow_mode'] = ContributionMode::Customer;
+            // K3: een schildersdemo kan geen ander type opname aanmaken.
+            if (SurveyTemplates::isSchilders($publicDemoSession->templateKey($request))) {
+                $payload['template_key'] = $publicDemoSession->templateKey($request);
+            }
             $payload['is_demo'] = true;
             $payload['token_ttl_hours'] = max(1, (int) config('intake.demo.ttl_hours', 2));
             $payload['customer_access_enabled'] = false;

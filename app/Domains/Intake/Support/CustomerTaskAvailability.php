@@ -20,7 +20,7 @@ use App\Enums\IntakeStatus;
  */
 final class CustomerTaskAvailability
 {
-    public const MAIN_SURVEY_OPEN_MESSAGE = 'De klant is de opname nog niet klaar. Wacht tot de opname is verstuurd; dan kun je een extra foto vragen.';
+    public const MAIN_SURVEY_OPEN_MESSAGE = 'De klant is nog niet klaar met de opname. Wacht tot de opname is verstuurd; dan kun je een extra foto vragen.';
 
     /**
      * Nederlandse uitleg waarom nu geen klanttaak kan worden aangemaakt, of null als het mag.
