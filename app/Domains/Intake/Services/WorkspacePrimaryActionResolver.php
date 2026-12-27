@@ -274,6 +274,16 @@ final class WorkspacePrimaryActionResolver
             : $openAreas->count();
         $total = $totalCount ?? max($open, 1);
 
+        // Schilders hebben geen “onderdelen open”-telling; na Offerte voorbereiden is de samenvatting de stap.
+        if (! $this->isAircoSurvey($intake) && $decision === ReviewDecision::PrepareQuote) {
+            $action['summary'] = sprintf(
+                'Je koos ‘%s’. Kopieer de samenvatting en maak je offerte.',
+                $decision->label(),
+            );
+
+            return $action;
+        }
+
         if ($decision === ReviewDecision::PrepareQuote && $open > 0) {
             $action['summary'] = sprintf(
                 'Je koos ‘%s’. Nog %d van %d onderdelen open. Eerst: %s',
@@ -302,6 +312,16 @@ final class WorkspacePrimaryActionResolver
      */
     public function targetForOpenArea(Intake $intake, DossierDecisionArea $area): array
     {
+        if (! $this->isAircoSurvey($intake)) {
+            $surveyTarget = $this->targetForArea($intake, $area->key);
+
+            return [
+                'href' => $surveyTarget['href'],
+                'label' => $surveyTarget['label'],
+                'summary' => $area->blocker ?? $surveyTarget['label'],
+            ];
+        }
+
         $target = match ($area->key) {
             'placement' => $this->placementTarget($intake, $area),
             'cost_risks' => $this->costRisksTarget($area),
@@ -323,6 +343,14 @@ final class WorkspacePrimaryActionResolver
      */
     public function targetForArea(Intake $intake, string $areaKey): array
     {
+        // Schilders / niet-airco: geen werkplekonderdelen (ruimtes, voorstel, goedkeuring) om naartoe te linken.
+        if (! $this->isAircoSurvey($intake)) {
+            return [
+                'href' => '#workspace-survey-answers',
+                'label' => 'Bekijk antwoorden en foto’s',
+            ];
+        }
+
         return match ($areaKey) {
             'request' => [
                 'href' => '#workspace-rooms',

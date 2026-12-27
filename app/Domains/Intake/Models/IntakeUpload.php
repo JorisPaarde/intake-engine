@@ -106,10 +106,10 @@ class IntakeUpload extends Model
     }
 
     /** Wie de foto aanleverde; volgt de uploader, niet de weergave. */
-    public function sourceLabel(): string
+    public function sourceLabel(string $installerRole = 'installateur'): string
     {
         return $this->question_key === 'installer_evidence'
-            ? 'door installateur toegevoegd'
+            ? 'door '.$installerRole.' toegevoegd'
             : 'aangeleverd door klant';
     }
 

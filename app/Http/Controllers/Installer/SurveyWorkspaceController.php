@@ -41,6 +41,7 @@ use App\Domains\Intake\Services\RefreshStoredIntakeReport;
 use App\Domains\Intake\Support\ConnectionRouteDecisionPresenter;
 use App\Domains\Intake\Support\ContributionSubjectLinker;
 use App\Domains\Intake\Support\CustomerFacingTaskText;
+use App\Domains\Intake\Support\CustomerTaskAvailability;
 use App\Domains\Intake\Support\PhotoUploadLimits;
 use App\Enums\AircoConfigurationType;
 use App\Enums\AircoConnectionStatus;
@@ -114,7 +115,7 @@ final class SurveyWorkspaceController extends Controller
             'connectionTypes' => AircoConnectionType::cases(),
             'connectionStatuses' => AircoConnectionStatus::cases(),
             'followUpTypes' => $this->manualFollowUpTypes(),
-            'siteVisitReasons' => InstallationSiteVisitReason::cases(),
+            'siteVisitReasons' => InstallationSiteVisitReason::forTemplate($intake->templateKey()),
             'proposalDeltas' => InstallationProposalDelta::cases(),
             'demoScenarioLoaded' => $demoScenarioLoaded,
             'customerTaskDraft' => $customerTaskDraft,
@@ -129,6 +130,15 @@ final class SurveyWorkspaceController extends Controller
         ContributionSubjectLinker $subjectLinker,
     ): RedirectResponse {
         $this->authorize('update', $intake);
+
+        // Schilders: geen klanttaak zolang de klant de hoofdopname nog doet (BL-186, M4).
+        $blockedReason = CustomerTaskAvailability::blockedReason($intake);
+        if ($blockedReason !== null) {
+            return redirect()
+                ->to(route('intakes.workspace', $intake).'#demo-customer-task')
+                ->withErrors(['contribution_items' => $blockedReason]);
+        }
+
         $data = $request->validate([
             'type' => ['required', Rule::enum(FollowUpItemType::class)],
             'prompt' => ['required', 'string', 'max:500'],
@@ -1068,7 +1078,7 @@ final class SurveyWorkspaceController extends Controller
     {
         return match ($mailResult) {
             CustomerLinkMailResult::Sent => 'Klanttaak aangemaakt en gemaild.',
-            CustomerLinkMailResult::SkippedDemo => 'Klantweergave geactiveerd. In de demo sturen we geen e-mail.',
+            CustomerLinkMailResult::SkippedDemo => 'Klantweergave geactiveerd. In de demo verstuur ik geen e-mail.',
             CustomerLinkMailResult::SkippedLogMailer => 'Klanttaak aangemaakt. Mail is lokaal uit. Deel de link zelf.',
             CustomerLinkMailResult::Failed => 'Klanttaak aangemaakt, maar mailen mislukte. Deel de link zelf.',
             default => 'Klanttaak aangemaakt.',
@@ -1098,7 +1108,12 @@ final class SurveyWorkspaceController extends Controller
             'customer_minutes' => ['nullable', 'integer', 'between:0,10000'],
             'site_visit_occurred' => ['sometimes', 'boolean'],
             'site_visit_reasons' => ['nullable', 'array', 'max:3'],
-            'site_visit_reasons.*' => ['required', 'distinct', Rule::enum(InstallationSiteVisitReason::class)],
+            'site_visit_reasons.*' => [
+                'required',
+                'distinct',
+                Rule::enum(InstallationSiteVisitReason::class)
+                    ->only(InstallationSiteVisitReason::forTemplate($intake->templateKey())),
+            ],
             'quote_type' => ['nullable', 'in:remote,estimate,after_site_visit'],
             'installation_surprise' => ['nullable', 'in:none,minor,major'],
             'surprise_notes' => ['nullable', 'string', 'max:3000'],
@@ -1114,12 +1129,19 @@ final class SurveyWorkspaceController extends Controller
         ]);
         $data['site_visit_occurred'] = $request->boolean('site_visit_occurred');
         $data['proposal_assessed'] = $request->boolean('proposal_assessed');
+        $isAircoSurvey = $intake->isAircoSurvey();
+        if (! $isAircoSurvey) {
+            // Schilders hebben geen installatievoorstel om mee te vergelijken.
+            $data['proposal_assessed'] = false;
+            $data['proposal_delta_codes'] = [];
+            $data['selected_installation_option_id'] = null;
+        }
         $outcome = $recordOutcome->handle($intake, $this->user($request), $data);
 
-        return $this->back($intake, $this->outcomeStatusMessage($outcome));
+        return $this->back($intake, $this->outcomeStatusMessage($outcome, $isAircoSurvey));
     }
 
-    private function outcomeStatusMessage(InstallationOutcome $outcome): string
+    private function outcomeStatusMessage(InstallationOutcome $outcome, bool $isAircoSurvey = true): string
     {
         $hasInstallerMinutes = $outcome->active_installer_minutes !== null;
         $hasCustomerMinutes = $outcome->customer_minutes !== null;
@@ -1129,7 +1151,7 @@ final class SurveyWorkspaceController extends Controller
             'remote_quote' => 'op afstand geoffreerd',
             'estimate' => 'prijsindicatie',
             'site_visit' => 'locatiebezoek nodig',
-            'installed' => 'geplaatst',
+            'installed' => $isAircoSurvey ? 'geplaatst' : 'uitgevoerd',
             'rejected' => 'afgewezen',
             default => 'uitkomst',
         };

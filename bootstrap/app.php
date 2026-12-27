@@ -93,6 +93,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return response()->view('errors.customer-link-unavailable', [
                 'reason' => $e->reason,
+                'intake' => $e->intake,
             ], 410);
         });
 

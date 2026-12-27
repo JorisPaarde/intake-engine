@@ -19,7 +19,7 @@
                             <li>{{ $message }}</li>
                         @endforeach
                     </ul>
-                    <a href="#intake-review" class="mt-2 inline-block font-semibold underline">Ga naar de beoordeling</a>
+                    <a href="{{ ($isAircoDossier ?? true) ? '#intake-review' : '#core-decision' }}" class="mt-2 inline-block font-semibold underline">Ga naar de beoordeling</a>
                 </div>
             @endif
 
@@ -55,6 +55,8 @@
             @php
                 $openAreas = $dossier['blockers'] ?? collect();
                 $isAircoDossier = ($dossier['is_airco_dossier'] ?? true) === true;
+                // “installateur” (airco) of “schilder” — teksten volgen het template van de opname.
+                $installerRole = \App\Domains\Intake\Support\SurveyTemplates::installerRoleNoun($intake->templateKey());
                 $areaTargetResolver = app(\App\Domains\Intake\Services\WorkspacePrimaryActionResolver::class);
                 $firstOpenArea = $areaTargetResolver->firstActionableOpenArea($openAreas);
                 $firstOpenTarget = $firstOpenArea
@@ -112,6 +114,123 @@
                     </div>
                 </div>
 
+                @if (! $isAircoDossier)
+                    @php
+                        $coreStatus = $intake->status;
+                        $coreReviewable = in_array($coreStatus, [\App\Enums\IntakeStatus::Completed, \App\Enums\IntakeStatus::Reviewed], true);
+                        $coreAwaitingCustomer = $coreStatus === \App\Enums\IntakeStatus::AwaitingCustomer;
+                        $coreDecision = \App\Domains\Intake\Support\CurrentReviewDecision::for($intake);
+                        $coreTaskBlockedReason = $customerTaskBlockedReason ?? null;
+                        $coreButtonBase = 'inline-flex min-h-14 w-full items-center justify-center rounded-xl border px-4 py-3 text-center text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2';
+                        $coreButtonIdle = 'border-gray-300 bg-white text-gray-900 hover:bg-gray-50';
+                        $coreButtonActive = 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-600';
+                        $coreButtonDisabled = 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400';
+                        $coreQuotePressed = $coreDecision === \App\Enums\ReviewDecision::PrepareQuote;
+                        $coreSiteVisitPressed = $coreDecision === \App\Enums\ReviewDecision::SiteVisitNeeded;
+                        $coreExtraPhotoPressed = $coreAwaitingCustomer;
+                    @endphp
+
+                    @if ($coreQuotePressed && ($quoteSummaryText ?? null) !== null)
+                        <div class="rounded-xl border border-emerald-300 bg-white p-4" data-testid="quote-ready-status" x-data="{ copied: false }">
+                            <p class="text-base font-semibold text-emerald-900">Klaar voor offerte</p>
+                            <p class="mt-1 text-sm text-gray-700">Kopieer deze samenvatting naar je offerteprogramma. Alle antwoorden van de klant en het aantal foto’s staan erin.</p>
+                            <label for="quote-summary-text" class="mt-3 block text-xs font-semibold text-gray-700">Samenvatting voor je offerte</label>
+                            <textarea
+                                id="quote-summary-text"
+                                readonly
+                                rows="12"
+                                class="mt-1 block w-full rounded-xl border-gray-300 bg-gray-50 text-sm"
+                                data-testid="quote-summary-text"
+                            >{{ $quoteSummaryText }}</textarea>
+                            <button
+                                type="button"
+                                class="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-marketing-green-dark px-4 text-sm font-semibold text-white hover:bg-marketing-green"
+                                data-testid="quote-summary-copy"
+                                x-on:click="
+                                    const field = document.getElementById('quote-summary-text');
+                                    const markCopied = () => { copied = true; setTimeout(() => copied = false, 2000); };
+                                    const fallbackCopy = () => { field.focus(); field.select(); try { document.execCommand('copy'); } catch (error) {} markCopied(); };
+                                    if (navigator.clipboard && window.isSecureContext) {
+                                        navigator.clipboard.writeText(field.value).then(markCopied, fallbackCopy);
+                                    } else {
+                                        fallbackCopy();
+                                    }
+                                "
+                            >
+                                <span x-show="!copied">Kopieer samenvatting</span>
+                                <span x-cloak x-show="copied">Gekopieerd</span>
+                            </button>
+                        </div>
+                    @endif
+
+                    <div id="core-decision" class="scroll-mt-6 space-y-3" data-testid="core-decision">
+                        <form method="POST" action="{{ route('intakes.review', $intake) }}" class="space-y-3" data-testid="core-decision-form">
+                            @csrf
+                            <p class="text-sm font-semibold text-gray-950">Wat doe je met deze aanvraag?</p>
+                            <div class="grid gap-3 sm:grid-cols-3">
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="{{ \App\Enums\ReviewDecision::PrepareQuote->value }}"
+                                    aria-pressed="{{ $coreQuotePressed ? 'true' : 'false' }}"
+                                    @disabled(! $coreReviewable)
+                                    @class([$coreButtonBase, $coreButtonActive => $coreQuotePressed && $coreReviewable, $coreButtonIdle => ! $coreQuotePressed && $coreReviewable, $coreButtonDisabled => ! $coreReviewable])
+                                    data-testid="core-decision-prepare-quote"
+                                >Offerte voorbereiden</button>
+
+                                @if ($coreTaskBlockedReason !== null)
+                                    <button
+                                        type="button"
+                                        disabled
+                                        aria-disabled="true"
+                                        aria-pressed="false"
+                                        @class([$coreButtonBase, $coreButtonDisabled])
+                                        data-testid="core-decision-extra-photo"
+                                    >Extra foto vragen</button>
+                                @else
+                                    <a
+                                        href="{{ $workspaceUrl }}#demo-customer-task"
+                                        role="button"
+                                        aria-pressed="{{ $coreExtraPhotoPressed ? 'true' : 'false' }}"
+                                        @class([$coreButtonBase, $coreButtonActive => $coreExtraPhotoPressed, $coreButtonIdle => ! $coreExtraPhotoPressed])
+                                        data-testid="core-decision-extra-photo"
+                                    >Extra foto vragen</a>
+                                @endif
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="{{ \App\Enums\ReviewDecision::SiteVisitNeeded->value }}"
+                                    aria-pressed="{{ $coreSiteVisitPressed ? 'true' : 'false' }}"
+                                    @disabled(! $coreReviewable)
+                                    @class([$coreButtonBase, $coreButtonActive => $coreSiteVisitPressed && $coreReviewable, $coreButtonIdle => ! $coreSiteVisitPressed && $coreReviewable, $coreButtonDisabled => ! $coreReviewable])
+                                    data-testid="core-decision-site-visit"
+                                >Langsgaan plannen</button>
+                            </div>
+
+                            @if ($coreTaskBlockedReason !== null)
+                                <p class="text-sm text-amber-900" data-testid="core-decision-blocked-note">{{ $coreTaskBlockedReason }}</p>
+                            @elseif ($coreAwaitingCustomer)
+                                <p class="text-sm text-gray-700" data-testid="core-decision-waiting-note">Je wacht op de aanvulling van de klant. Kies opnieuw zodra die binnen is.</p>
+                            @elseif (! $coreReviewable)
+                                <p class="text-sm text-gray-700" data-testid="core-decision-not-ready-note">Offerte voorbereiden en Langsgaan plannen kun je kiezen zodra de opname is verstuurd.</p>
+                            @endif
+
+                            <div>
+                                <label for="core-decision-note" class="block text-xs font-semibold text-gray-700">Notitie bij je keuze (optioneel)</label>
+                                <textarea
+                                    id="core-decision-note"
+                                    name="summary"
+                                    rows="2"
+                                    maxlength="5000"
+                                    class="mt-1 block w-full rounded-xl border-gray-300 text-sm"
+                                    data-testid="core-decision-note"
+                                >{{ old('summary', $coreDecision !== null ? $intake->review?->summary : null) }}</textarea>
+                            </div>
+                        </form>
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span class="inline-flex rounded bg-white px-2.5 py-0.5 text-xs font-medium text-gray-800" data-testid="intake-status-badge">
                         {{ $intake->status->label() }}
@@ -143,11 +262,11 @@
                     $chosePrepareQuote = \App\Domains\Intake\Support\CurrentReviewDecision::isPrepareQuote($intake);
                 @endphp
 
-                @if ($proposalAlreadyApproved ?? false)
+                @if ($isAircoDossier && ($proposalAlreadyApproved ?? false))
                     <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900" data-testid="approval-already-done">
                         Voorstel is goedgekeurd. Leg zo nodig de uitkomst vast in de opname.
                     </div>
-                @elseif ($canApproveProposal ?? false)
+                @elseif ($isAircoDossier && ($canApproveProposal ?? false))
                     <div class="rounded-xl border border-emerald-200 bg-white p-4" data-testid="approval-ready">
                         <p class="text-sm font-semibold text-gray-950">Voorstel goedkeuren</p>
                         <p class="mt-1 text-sm text-gray-600">Keurt je keuze en de routes in één keer goed.</p>
@@ -301,7 +420,7 @@
                     <span class="mt-1 block text-xs font-normal text-gray-500">Automatisch opgehaald · tik om te openen</span>
                 </summary>
                 <div class="space-y-4 border-t border-gray-100 px-6 pb-6 pt-4">
-                    <p class="text-xs text-gray-500">Automatisch opgehaald voor deze opname. Hier staan alleen gegevens die kunnen helpen bij de installatie.</p>
+                    <p class="text-xs text-gray-500">Automatisch opgehaald voor deze opname. Hier staan alleen gegevens die kunnen helpen bij {{ $isAircoDossier ? 'de installatie' : 'de offerte en uitvoering' }}.</p>
                 @php
                     $installerNonResidentialNote = $intake->nonResidentialCustomerNote();
                     $installerEnergyLabelNote = $intake->energyLabelCustomerNote();
@@ -580,11 +699,14 @@
                 </div>
                 </div>
             </details>
-            @else
+            @elseif ($intake->followUpRounds->isEmpty() && $intake->contributionTasks->reject(
+                static fn ($task): bool => $task->status === \App\Enums\ContributionTaskStatus::Proposed,
+            )->isEmpty())
+                {{-- Alleen als er echt geen klanttaak of aanvulling is geweest of loopt (L5): anders spreekt dit blok de rondestatus tegen. --}}
                 <div class="rounded-lg border border-indigo-100 bg-indigo-50 p-6" data-testid="customer-link-inactive">
                     <h3 class="text-base font-semibold text-indigo-950">Geen klantlink actief</h3>
                     <p class="mt-1 text-sm text-indigo-900">
-                        Deze opname wordt door de installateur uitgevoerd. Vanuit de opname kun je later één of meer concrete klantopdrachten sturen; pas dan wordt de beveiligde link geactiveerd.
+                        Deze opname wordt door de {{ $installerRole }} uitgevoerd. Vanuit de opname kun je later één of meer concrete klantopdrachten sturen; pas dan wordt de beveiligde link geactiveerd.
                     </p>
                     @if (($primaryAction['label'] ?? '') !== '')
                         <a
@@ -658,7 +780,7 @@
                                                 </button>
                                                 <figcaption class="space-y-2 text-xs text-gray-500">
                                                     <p class="break-words">{{ $item['caption'] }}</p>
-                                                    <p data-testid="gallery-source">Bron: {{ $item['upload']->sourceLabel() }}</p>
+                                                    <p data-testid="gallery-source">Bron: {{ $item['upload']->sourceLabel($installerRole) }}</p>
                                                     @if (($item['superseded'] ?? false) === true && ! empty($item['supersession_label']))
                                                         <span class="inline-flex items-center rounded bg-gray-200 px-1.5 py-0.5 text-[11px] font-medium text-gray-700" data-testid="gallery-superseded">
                                                             {{ $item['supersession_label'] }}
@@ -705,7 +827,7 @@
                                                     {{ $item['upload']->original_filename }}
                                                 </a>
                                                 <p class="mt-1 text-xs text-gray-500">{{ $item['caption'] }}</p>
-                                                <p class="mt-1 text-xs text-gray-500" data-testid="gallery-source">Bron: {{ $item['upload']->sourceLabel() }}</p>
+                                                <p class="mt-1 text-xs text-gray-500" data-testid="gallery-source">Bron: {{ $item['upload']->sourceLabel($installerRole) }}</p>
                                                 <p class="mt-1 text-xs text-gray-400">PDF · {{ number_format($item['upload']->size_bytes / 1024, 0, ',', '.') }} KB</p>
                                             </div>
                                         @endif
@@ -955,13 +1077,13 @@
                                 <dd class="text-gray-900">{{ $savedReview->reviewed_at?->timezone(config('app.timezone'))->format('d-m-Y H:i') ?? '—' }}</dd>
                             </div>
                             {{-- Locatiebezoek niet apart tonen als de beslissing die al is. --}}
-                            @if ($savedReview->decision !== \App\Enums\ReviewDecision::SiteVisitNeeded)
+                            @if ($isAircoDossier && $savedReview->decision !== \App\Enums\ReviewDecision::SiteVisitNeeded)
                                 <div>
                                     <dt class="text-gray-500">Locatiebezoek nodig</dt>
                                     <dd class="text-gray-900">{{ $savedReview->site_visit_needed ? 'Ja' : 'Nee' }}</dd>
                                 </div>
                             @endif
-                            @if ($savedReview->decision !== \App\Enums\ReviewDecision::NeedMoreInfo)
+                            @if ($isAircoDossier && $savedReview->decision !== \App\Enums\ReviewDecision::NeedMoreInfo)
                                 <div>
                                     <dt class="text-gray-500">Voldoende informatie</dt>
                                     <dd class="text-gray-900">{{ $savedReview->enough_information ? 'Ja' : 'Nee' }}</dd>
@@ -1052,7 +1174,8 @@
                         </div>
                     @endif
 
-                    @if ($intake->status !== \App\Enums\IntakeStatus::AwaitingCustomer)
+                    {{-- Schilders kiezen via de drie kernknoppen bovenaan (core-decision); dit uitgebreide formulier is airco-only. --}}
+                    @if ($isAircoDossier && $intake->status !== \App\Enums\IntakeStatus::AwaitingCustomer)
                     @php
                         // Alleen actuele beoordeling voorinvullen — na een vervolgronde opnieuw kiezen.
                         $formReviewDefaults = $reviewIsCurrent ? $savedReview : null;

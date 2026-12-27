@@ -3,7 +3,11 @@
 
 Hallo {{ $customerName }},
 
+@if ($isAirco ?? true)
 Met jouw hulp kunnen we sneller je airco plaatsen. Je installateur heeft nog een paar antwoorden, foto's of documenten nodig. Via dezelfde beveiligde link zie je alleen wat nog echt ontbreekt.
+@else
+{{ $partnerName }} heeft nog een paar antwoorden, foto's of documenten nodig. Via dezelfde beveiligde link zie je alleen wat nog echt ontbreekt.
+@endif
 
 <x-mail::button :url="$customerUrl">
 Aanvraag aanvullen

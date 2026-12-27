@@ -268,7 +268,7 @@ it('creates one demo intake from the normal create form and opens the role branc
     $this->actingAs($user)
         ->withSession(demoSessionFor($user, $intake))
         ->get(route('intakes.create'))
-        ->assertNotFound();
+        ->assertOk();
 });
 
 it('continues as customer on the full production wizard without sending mail', function () {
@@ -496,7 +496,7 @@ it('creates a separate tenant and user for every public demo session', function 
         ->assertNotFound();
 });
 
-it('keeps the temporary user inside its one demo dossier after create', function () {
+it('keeps the temporary user inside its own demo dossiers after create', function () {
     ['intake' => $demo, 'user' => $user] = createDemoIntakeViaForm();
     $other = Intake::factory()->create([
         'company_id' => $demo->company_id,
@@ -507,7 +507,8 @@ it('keeps the temporary user inside its one demo dossier after create', function
 
     $session = demoSessionFor($user, $demo);
 
-    $this->actingAs($user)->withSession($session)->get(route('intakes.create'))->assertNotFound();
+    // H2: tot en met het maximum (3) mag er nog een opname bij; het dossier van een ander niet.
+    $this->actingAs($user)->withSession($session)->get(route('intakes.create'))->assertOk();
     $this->actingAs($user)->withSession($session)->get(route('metrics'))->assertNotFound();
     $this->actingAs($user)->withSession($session)->get(route('profile.edit'))->assertNotFound();
     $this->actingAs($user)->withSession($session)->get(route('intakes.workspace', $other))->assertNotFound();
@@ -784,7 +785,7 @@ it('activates a simulated customer view without sending mail', function () {
     $this->post(route('intakes.workspace.tasks.store', $example), [
         'contribution_items' => session('customer_task_drafts'),
     ])->assertRedirect(route('intakes.workspace', $example))
-        ->assertSessionHas('status', 'Klantweergave geactiveerd. In de demo sturen we geen e-mail.');
+        ->assertSessionHas('status', 'Klantweergave geactiveerd. In de demo verstuur ik geen e-mail.');
 
     $example->refresh();
     expect($example->workflow_mode)->toBe(ContributionMode::Hybrid)

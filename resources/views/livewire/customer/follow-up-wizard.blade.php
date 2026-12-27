@@ -1,3 +1,10 @@
+@php
+    // K3: schildersklanten lezen “schilder”/bedrijfsnaam i.p.v. “installateur”/“airco”.
+    $wording = static fn (string $text): string => \App\Domains\Intake\Support\SurveyTemplates::customerWording(
+        $text,
+        (string) ($customerTemplateKey ?? ''),
+    );
+@endphp
 <div class="mx-auto flex min-h-[calc(100dvh-7rem)] w-full max-w-2xl flex-col px-4 py-5 sm:px-6">
     @if ($intake->is_demo && ! $completed)
         <x-demo-scope-notice variant="banner" />
@@ -7,7 +14,13 @@
         <p class="text-sm font-medium text-brand-ink/60">Aanvulling voor {{ $intake->customer_name }}</p>
         {{-- Bedankscherm: één kop + één zin (BL-147, UX #16.1); de intro herhaalt zich anders. --}}
         @unless ($completed)
-            <p class="mt-2 text-sm leading-5 text-brand-ink/75">Met jouw hulp kunnen we sneller je airco plaatsen. Hieronder staat alleen wat nog echt nodig is.</p>
+            <p class="mt-2 text-sm leading-5 text-brand-ink/75">
+                @if ($isAircoIntake ?? true)
+                    Met jouw hulp kunnen we sneller je airco plaatsen. Hieronder staat alleen wat nog echt nodig is.
+                @else
+                    Met jouw hulp heeft {{ $partnerName ?? 'je schilder' }} sneller een goed beeld van het werk. Hieronder staat alleen wat nog echt nodig is.
+                @endif
+            </p>
         @endunless
         @if (! $completed && $items->isNotEmpty())
             <div class="mt-3 flex items-center justify-between text-xs text-brand-ink/55">
@@ -28,7 +41,7 @@
         @endif
 
         @if ($saveMessage !== '')
-            <p class="mt-3 text-sm font-medium text-brand-sea" aria-live="polite">{{ $saveMessage }}</p>
+            <p class="mt-3 text-sm font-medium text-brand-sea" aria-live="polite">{{ $wording($saveMessage) }}</p>
         @endif
     </header>
 
@@ -36,12 +49,14 @@
         <div class="flex flex-1 flex-col justify-center rounded-lg bg-white p-6 shadow-sm">
             <h1 class="font-display text-2xl font-semibold tracking-tight text-brand-ink">{{ \App\Domains\Intake\Support\PhotoOverridePolicy::THANK_YOU_HEADING }}</h1>
             <p class="mt-3 text-sm leading-relaxed text-brand-ink/70" data-testid="follow-up-thank-you">
-                {{ $followUpThankYouMessage ?? \App\Domains\Intake\Support\PhotoOverridePolicy::THANK_YOU_COPY }}
+                {{ $wording((string) ($followUpThankYouMessage ?? \App\Domains\Intake\Support\PhotoOverridePolicy::THANK_YOU_COPY)) }}
             </p>
             @if ($intake->is_demo)
                 <x-demo-scope-notice
                     variant="complete"
                     :installer-return-url="$followUpDemoReturnUrl ?? null"
+                    :is-schilders="! ($isAircoIntake ?? true)"
+                    :proposal-url="$followUpDemoProposalUrl ?? null"
                 />
             @else
                 <p class="mt-3 text-sm leading-relaxed text-brand-ink/70" data-testid="follow-up-close-hint">Je kunt dit venster nu sluiten.</p>
@@ -188,7 +203,7 @@
                                     </button>
                                 </div>
                                 <p class="px-2 py-1.5 text-xs font-medium text-brand-ink/80" data-photo-status="1">
-                                    {{ $photoStatusLabel }}
+                                    {{ $wording($photoStatusLabel) }}
                                 </p>
                                 @if (\App\Domains\Intake\Support\PhotoOverridePolicy::needsOverride($upload))
                                     <button
@@ -212,10 +227,10 @@
                             {{ \App\Domains\Intake\Support\PhotoOverridePolicy::panelHeadingFor($item->uploads) }}
                         </p>
                         @foreach ($followUpPanelAdvice as $advice)
-                            <p class="text-sm text-brand-ink" data-testid="photo-mismatch-advice">{{ $advice }}</p>
+                            <p class="text-sm text-brand-ink" data-testid="photo-mismatch-advice">{{ $wording($advice) }}</p>
                         @endforeach
                         <p class="text-sm text-brand-ink" data-testid="photo-mismatch-explain">
-                            {{ \App\Domains\Intake\Support\PhotoOverridePolicy::panelExplanationFor($item->uploads) }}
+                            {{ $wording(\App\Domains\Intake\Support\PhotoOverridePolicy::panelExplanationFor($item->uploads)) }}
                         </p>
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <button

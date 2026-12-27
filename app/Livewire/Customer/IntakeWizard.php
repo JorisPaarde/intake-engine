@@ -40,6 +40,9 @@ use App\Domains\Intake\Services\ProgressCalculator;
 use App\Domains\Intake\Services\PublicDemoSession;
 use App\Domains\Intake\Services\ResolveIntakeByAccessToken;
 use App\Domains\Intake\Services\VisibilityResolver;
+use App\Domains\Intake\Support\AnswerFormatValidator;
+use App\Domains\Intake\Support\ConditionalRequiredCopy;
+use App\Domains\Intake\Support\CustomerAnswerOverview;
 use App\Domains\Intake\Support\CustomerFindings;
 use App\Domains\Intake\Support\KnownSummaryCatalog;
 use App\Domains\Intake\Support\MustAcceptQuestions;
@@ -53,6 +56,7 @@ use App\Domains\Intake\Support\PhotoUploadLimits;
 use App\Domains\Intake\Support\PrefillSources;
 use App\Domains\Intake\Support\RoomLabelResolver;
 use App\Domains\Intake\Support\SharedRoomAnswers;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\FollowUpItemType;
 use App\Enums\FollowUpRoundStatus;
 use App\Enums\IntakeSource;
@@ -195,6 +199,13 @@ class IntakeWizard extends Component
      */
     #[Locked]
     public string $photoFixReturnStepKey = '';
+
+    /**
+     * Terugkeer vanuit “Wijzigen” op het controle-overzicht: terug naar het overzicht,
+     * niet meteen afronden (anders zou een eerder aangevinkt vinkje stil versturen).
+     */
+    #[Locked]
+    public bool $photoFixReturnSkipsComplete = false;
 
     /**
      * Foto-afleidingen die off-step terminaal werden; toepassen wanneer die fotostap weer zichtbaar is.
@@ -854,9 +865,27 @@ class IntakeWizard extends Component
             'groupQuestions' => $groupQuestions,
             'bundleQuestions' => $bundleQuestions,
             'companionQuestions' => $companionQuestions,
-            'reviewFindings' => ! $this->completed && is_array($step) && ($step['review_page'] ?? false) === true
-                ? CustomerFindings::forIntake($intake)
-                : null,
+            'reviewFindings' => ! $this->completed
+                && is_array($step)
+                && ($step['review_page'] ?? false) === true
+                && ($question?->meta['review_kind'] ?? null) !== 'answers'
+                    ? CustomerFindings::forIntake($intake)
+                    : null,
+            'reviewAnswers' => ! $this->completed
+                && is_array($step)
+                && ($step['review_page'] ?? false) === true
+                && ($question?->meta['review_kind'] ?? null) === 'answers'
+                    ? CustomerAnswerOverview::forIntake($intake, $steps)
+                    : null,
+            'groupFieldErrors' => $this->groupFieldErrors($step),
+            'topRequiredMessage' => $this->conditionalRequiredMessage($step, $visibility),
+            'partnerName' => SurveyTemplates::customerPartnerName(
+                $intake->company?->name,
+                (string) ($intake->templateVersion?->template->key ?? ''),
+            ),
+            'isAircoIntake' => $this->isAircoTemplate(),
+            'customerTemplateKey' => (string) ($intake->templateVersion?->template->key ?? ''),
+            'demoProposalUrl' => $demoCustomerPath ? $this->demoProposalUrl() : null,
             'visibility' => $visibility,
             'uploadsByQuestion' => $uploadsByQuestion,
             'displayPhotoHint' => $displayPhotoHint,
@@ -892,6 +921,18 @@ class IntakeWizard extends Component
             'uploadHardMaxMegapixels' => PhotoUploadLimits::hardMaxMegapixels(),
             'uploadTooLargeMessage' => PhotoUploadLimits::tooLargeMessage(),
         ]);
+    }
+
+    /**
+     * Schildersdemo: “Vraag mijn voorstel aan” op de bedankpagina (geen sessie in Livewire-tests → null).
+     */
+    private function demoProposalUrl(): ?string
+    {
+        $request = request();
+
+        return $request->hasSession()
+            ? app(PublicDemoSession::class)->proposalUrl($request)
+            : null;
     }
 
     /**
@@ -1126,7 +1167,11 @@ class IntakeWizard extends Component
 
             unset($this->prefillNotice[$composite]);
             $this->dirtyFormComposites[$composite] = true;
+            $structureChanged = $this->isStructureChange($composite, $field);
             $this->persistComposite($composite);
+            if ($structureChanged) {
+                $this->handleStructureChange();
+            }
             $this->saveMessage = 'Opgeslagen';
             $this->showMissing = false;
             $this->realignToActiveStep();
@@ -1134,10 +1179,21 @@ class IntakeWizard extends Component
             // via Afronden-link) — meteen terug, niet realign naar kamerfoto’s.
             $stepAfter = $this->currentStep();
             $stillOnAnswered = is_array($stepAfter)
-                && VisibilityResolver::compositeKey(
-                    $stepAfter['question_key'],
-                    $stepAfter['section_instance_key'],
-                ) === $composite;
+                && (
+                    VisibilityResolver::compositeKey(
+                        $stepAfter['question_key'],
+                        $stepAfter['section_instance_key'],
+                    ) === $composite
+                    || (
+                        ($stepAfter['kind'] ?? 'question') === 'question_group'
+                        && collect($stepAfter['group_question_keys'] ?? [])->contains(
+                            static fn (string $groupKey): bool => VisibilityResolver::compositeKey(
+                                $groupKey,
+                                $stepAfter['section_instance_key'],
+                            ) === $composite,
+                        )
+                    )
+                );
             if (! $stillOnAnswered && $this->returnFromPhotoFixIfNeeded()) {
                 return;
             }
@@ -1154,6 +1210,69 @@ class IntakeWizard extends Component
             $this->showMissing = false;
             $this->realignToActiveStep();
         }
+    }
+
+    /**
+     * Wisselt een antwoord met `meta.resets_progress` (bijv. binnen/buiten/beide) van waarde?
+     * Vergelijkt met het opgeslagen antwoord, vóór dat wordt overschreven.
+     */
+    private function isStructureChange(string $composite, string $field): bool
+    {
+        if ($field !== 'value') {
+            return false;
+        }
+
+        [$questionKey, $instanceKey] = $this->splitComposite($composite);
+        $question = $this->questionByKey($questionKey);
+
+        if (! $question instanceof IntakeQuestion || ($question->meta['resets_progress'] ?? false) !== true) {
+            return false;
+        }
+
+        $previous = $this->answerForQuestion($questionKey, $instanceKey);
+        $before = is_array($previous?->value) ? ($previous->value['value'] ?? null) : null;
+        $after = is_array($this->form[$composite] ?? null) ? ($this->form[$composite]['value'] ?? null) : null;
+
+        return is_string($before) && $before !== '' && is_string($after) && $after !== $before;
+    }
+
+    /**
+     * Na een wissel van binnen/buiten/beide verandert de lijst met stappen: de voortgang rekent
+     * opnieuw op de stappen die nu gelden, en eerder geüploade foto’s blijven bewaard (M2).
+     */
+    private function handleStructureChange(): void
+    {
+        $this->progressHighWater = 0;
+        $this->stepDisplayOrdinals = [];
+        $this->stepOrdinalSeq = 0;
+        $this->forgetIntakeDerivedCaches();
+
+        $intake = $this->intake();
+        $intake->loadMissing('uploads');
+        $hasPhotos = $intake->uploads->contains(
+            static fn (IntakeUpload $upload): bool => $upload->purged_at === null
+                && $upload->intake_follow_up_item_id === null,
+        );
+
+        if ($hasPhotos) {
+            $this->progressExtraNote = 'Je wijzigt het type werk. Je eerdere foto’s blijven bewaard.';
+        }
+    }
+
+    private function questionByKey(string $questionKey): ?IntakeQuestion
+    {
+        $version = $this->version();
+        $version->loadMissing('sections.questions');
+
+        foreach ($version->sections as $section) {
+            foreach ($section->questions as $question) {
+                if ($question->key === $questionKey) {
+                    return $question;
+                }
+            }
+        }
+
+        return null;
     }
 
     public function nextFollowUp(): void
@@ -1259,6 +1378,13 @@ class IntakeWizard extends Component
             'followUpNeedsOverride' => $followUpNeedsOverride,
             'followUpThankYouMessage' => PhotoOverridePolicy::THANK_YOU_COPY,
             'followUpDemoReturnUrl' => app(PublicDemoSession::class)->workspaceReturnUrl(request(), $intake),
+            'followUpDemoProposalUrl' => $intake->is_demo ? $this->demoProposalUrl() : null,
+            'isAircoIntake' => $this->isAircoTemplate(),
+            'customerTemplateKey' => (string) ($intake->templateVersion?->template->key ?? ''),
+            'partnerName' => SurveyTemplates::customerPartnerName(
+                $intake->company?->name,
+                (string) ($intake->templateVersion?->template->key ?? ''),
+            ),
             'choiceOptions' => $item instanceof IntakeFollowUpItem
                 && $item->type === FollowUpItemType::Choice
                 ? $this->followUpChoiceOptions($item)
@@ -4098,11 +4224,23 @@ class IntakeWizard extends Component
     }
 
     /**
+     * “Wijzigen” op het controle-overzicht: spring naar de stap van dit blok en kom na Volgende
+     * terug op het overzicht (zonder stil te versturen).
+     */
+    public function editFromReview(string $questionKey, ?string $sectionInstanceKey = null): void
+    {
+        $this->goToMissing($questionKey, $sectionInstanceKey);
+
+        $this->photoFixReturnSkipsComplete = $this->photoFixReturnStepKey !== '';
+    }
+
+    /**
      * Jump to a missing required question from the completion alert (BL-022)
      * or the distant photo banner (UX 10 okt 2026 §1.5).
      */
     public function goToMissing(string $questionKey, ?string $sectionInstanceKey = null): void
     {
+        $this->photoFixReturnSkipsComplete = false;
         $steps = $this->steps();
         $returnKey = $this->displayedStepKey($steps);
         $answers = $this->answerMapForSharedNavigation();
@@ -4584,6 +4722,10 @@ class IntakeWizard extends Component
             return;
         }
 
+        if (($step['kind'] ?? 'question') === 'question_group') {
+            $this->prefillGroupFromIntake($step);
+        }
+
         $composite = VisibilityResolver::compositeKey($step['question_key'], $step['section_instance_key']);
 
         $existing = $this->form[$composite] ?? null;
@@ -4620,6 +4762,74 @@ class IntakeWizard extends Component
 
         $this->form[$composite] = $suggestion['value'];
         $this->prefillNotice[$composite] = 'Overgenomen van '.$suggestion['source_label'].' — klopt het zo?';
+    }
+
+    /**
+     * H6: contactgegevens die al in de aanvraag staan, vooraf invullen als “Klopt dit?”-voorzet.
+     * Alleen tekstvelden met `meta.intake_prefill`, nooit boven een bestaand antwoord; de klant
+     * bevestigt (of past aan) met Volgende en pas dan wordt het als antwoord opgeslagen.
+     *
+     * @param  array{
+     *     section_key: string,
+     *     section_instance_key: string|null,
+     *     question_key: string,
+     *     group_question_keys?: list<string>
+     * }  $step
+     */
+    private function prefillGroupFromIntake(array $step): void
+    {
+        $intake = $this->intake();
+        $filledAny = false;
+
+        foreach ($step['group_question_keys'] ?? [] as $groupKey) {
+            $question = app(IntakeStepBuilder::class)->questionForStep(
+                $this->version(),
+                $step['section_key'],
+                $groupKey,
+            );
+            if (! $question instanceof IntakeQuestion || $question->type !== QuestionType::ShortText) {
+                continue;
+            }
+
+            $attribute = $question->meta['intake_prefill'] ?? null;
+            if (! is_string($attribute) || $attribute === '') {
+                continue;
+            }
+
+            $composite = VisibilityResolver::compositeKey($question->key, $step['section_instance_key']);
+            $current = $this->form[$composite] ?? null;
+            if (is_array($current) && trim((string) ($current['text'] ?? '')) !== '') {
+                continue;
+            }
+
+            $value = $this->intakeContactValue($intake, $attribute);
+            if ($value === null) {
+                continue;
+            }
+
+            $this->form[$composite] = ['text' => $value];
+            $filledAny = true;
+        }
+
+        if ($filledAny) {
+            $primary = VisibilityResolver::compositeKey($step['question_key'], $step['section_instance_key']);
+            $this->prefillNotice[$primary] = 'Deze gegevens staan al in je aanvraag. Klopt dit? Pas aan wat niet klopt.';
+        }
+    }
+
+    private function intakeContactValue(Intake $intake, string $attribute): ?string
+    {
+        $value = match ($attribute) {
+            'customer_name' => (string) $intake->customer_name,
+            'customer_email' => (string) $intake->customer_email,
+            'customer_phone' => (string) $intake->customer_phone,
+            'address_line' => (string) $intake->address_line,
+            'address_postal_code' => $intake->formattedPostalCode(),
+            default => '',
+        };
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
     }
 
     private function refreshAnswerInForm(string $composite): void
@@ -5180,6 +5390,11 @@ class IntakeWizard extends Component
                 if (! $reader->isFilled($value, $groupQuestion->type)) {
                     return false;
                 }
+
+                // H6: e-mailadres (meta.format) moet ook geldig zijn, niet alleen ingevuld.
+                if (AnswerFormatValidator::errorFor($groupQuestion, $value) !== null) {
+                    return false;
+                }
             }
 
             return true;
@@ -5222,6 +5437,10 @@ class IntakeWizard extends Component
             return false;
         }
 
+        if (AnswerFormatValidator::errorFor($question, $value) !== null) {
+            return false;
+        }
+
         // AI-`unknown` telt niet als beantwoord (zelfde definitie als ProgressCalculator / N30).
         $answerRow = $this->intake()->answers()
             ->where('question_key', $question->key)
@@ -5240,6 +5459,131 @@ class IntakeWizard extends Component
         }
 
         return true;
+    }
+
+    /**
+     * Per leeg verplicht veld “Vul dit in.” en bij een ongeldig e-mailadres de formaatmelding (H6).
+     * Alleen voor niet-airco groepsstappen; airco houdt zijn bestaande melding bovenaan.
+     *
+     * @param  array{
+     *     section_key: string,
+     *     section_instance_key: string|null,
+     *     kind?: string,
+     *     group_question_keys?: list<string>
+     * }|null  $step
+     * @return array<string, string> composite → melding
+     */
+    private function groupFieldErrors(?array $step): array
+    {
+        if (! $this->showMissing
+            || $step === null
+            || ($step['kind'] ?? 'question') !== 'question_group'
+            || $this->isAircoTemplate()) {
+            return [];
+        }
+
+        $reader = app(AnswerValueReader::class);
+        $errors = [];
+
+        foreach ($step['group_question_keys'] ?? [] as $groupKey) {
+            $question = app(IntakeStepBuilder::class)->questionForStep(
+                $this->version(),
+                $step['section_key'],
+                $groupKey,
+            );
+            if (! $question instanceof IntakeQuestion || $question->type === QuestionType::Photo) {
+                continue;
+            }
+
+            $composite = VisibilityResolver::compositeKey($question->key, $step['section_instance_key']);
+            $state = $this->visibilityForQuestions(collect([$question]), $step['section_instance_key'])[$composite]
+                ?? ['visible' => false, 'required' => false];
+            if (! $state['visible']) {
+                continue;
+            }
+
+            $value = is_array($this->form[$composite] ?? null) ? $this->form[$composite] : null;
+            if ($state['required'] && ! $reader->isFilled($value, $question->type)) {
+                $errors[$composite] = AnswerFormatValidator::REQUIRED_MESSAGE;
+
+                continue;
+            }
+
+            $formatError = AnswerFormatValidator::errorFor($question, $value);
+            if ($formatError !== null) {
+                $errors[$composite] = $formatError;
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Specifieke melding als een foto pas door een eerdere keuze verplicht is (M1), bijv.
+     * “Je koos ‘matig’. Voeg ook een close-up van de schade toe.”
+     *
+     * @param  array{
+     *     section_key: string,
+     *     section_instance_key: string|null,
+     *     question_key: string,
+     *     kind?: string,
+     *     group_question_keys?: list<string>
+     * }|null  $step
+     * @param  array<string, array{visible: bool, required: bool}>  $visibility
+     */
+    private function conditionalRequiredMessage(?array $step, array $visibility): ?string
+    {
+        if (! $this->showMissing || $step === null) {
+            return null;
+        }
+
+        $keys = ($step['kind'] ?? 'question') === 'question_group'
+            ? ($step['group_question_keys'] ?? [])
+            : [$step['question_key']];
+
+        foreach ($keys as $key) {
+            $question = app(IntakeStepBuilder::class)->questionForStep(
+                $this->version(),
+                $step['section_key'],
+                $key,
+            );
+            if (! $question instanceof IntakeQuestion || $question->type !== QuestionType::Photo) {
+                continue;
+            }
+
+            $composite = VisibilityResolver::compositeKey($question->key, $step['section_instance_key']);
+            if (! ($visibility[$composite]['required'] ?? false)
+                || $this->photoStepContentSatisfied($question->key, $step['section_instance_key'])) {
+                continue;
+            }
+
+            // Mist ook een altijd-verplichte foto (bijv. de overzichtsfoto): eerst die, algemene melding.
+            if ($question->is_required) {
+                return null;
+            }
+
+            $sourceKey = ConditionalRequiredCopy::sourceKey($question);
+            if ($sourceKey === null) {
+                continue;
+            }
+
+            $source = $this->form[VisibilityResolver::compositeKey($sourceKey, $step['section_instance_key'])] ?? null;
+            $message = ConditionalRequiredCopy::message($question, is_array($source) ? $source : null);
+            if ($message !== null) {
+                return $message;
+            }
+        }
+
+        return null;
+    }
+
+    private function isAircoTemplate(): bool
+    {
+        $intake = $this->intake();
+        $intake->loadMissing('templateVersion.template');
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
+
+        return $templateKey === '' || SurveyTemplates::isAirco($templateKey);
     }
 
     private function photoStepContentSatisfied(string $questionKey, ?string $sectionInstanceKey): bool
@@ -5508,6 +5852,8 @@ class IntakeWizard extends Component
         $steps = $this->steps();
         $index = app(IntakeStepBuilder::class)->indexForStepKey($steps, $returnKey);
         $this->photoFixReturnStepKey = '';
+        $skipComplete = $this->photoFixReturnSkipsComplete;
+        $this->photoFixReturnSkipsComplete = false;
 
         if ($index === null) {
             return false;
@@ -5519,7 +5865,8 @@ class IntakeWizard extends Component
 
         // BL-168: terug van Afronden-link → opnieuw Afronden-check (bedankt of
         // volgende ontbrekende), zonder beantwoorde stappen opnieuw te tonen.
-        if ($index === count($steps) - 1) {
+        // Terug van Wijzigen op het controle-overzicht blijft op het overzicht staan.
+        if ($index === count($steps) - 1 && ! $skipComplete) {
             $this->complete();
         }
 

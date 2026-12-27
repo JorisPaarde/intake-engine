@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Intake\Services;
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -18,17 +19,25 @@ final class PublicDemoWorkspaceProvisioner
 
     private const USER_EMAIL_DOMAIN = '@demo.invalid';
 
-    public function provision(string $suffix): User
+    /**
+     * Maakt een tijdelijke demo-tenant. Bedrijfs- en gebruikersnaam volgen het demodomein
+     * (schilders: «Demo Schildersbedrijf»/«Demo Schilder»); e-mail- en slug-prefix blijven
+     * gelijk omdat middleware en navigatie daarop herkennen.
+     */
+    public function provision(string $suffix, ?string $templateKey = null): User
     {
         $suffix = Str::lower($suffix);
+        $isSchilders = $templateKey !== null && SurveyTemplates::isSchilders($templateKey);
+        $companyName = $isSchilders ? 'Demo Schildersbedrijf' : 'Demo Installatiebedrijf';
+        $userName = $isSchilders ? 'Demo Schilder' : 'Demo Installateur';
 
         if (preg_match('/^[a-z0-9]{20,32}$/', $suffix) !== 1) {
             throw new \InvalidArgumentException('Ongeldige publieke demo-identificatie.');
         }
 
-        return DB::transaction(function () use ($suffix): User {
+        return DB::transaction(function () use ($suffix, $companyName, $userName): User {
             $company = Company::query()->create([
-                'name' => 'Demo Installatiebedrijf',
+                'name' => $companyName,
                 'slug' => self::COMPANY_SLUG_PREFIX.$suffix,
                 'primary_color' => Company::DEFAULT_PRIMARY,
                 'accent_color' => Company::DEFAULT_ACCENT,
@@ -37,7 +46,7 @@ final class PublicDemoWorkspaceProvisioner
 
             $user = User::query()->create([
                 'company_id' => $company->id,
-                'name' => 'Demo Installateur',
+                'name' => $userName,
                 'email' => self::USER_EMAIL_PREFIX.$suffix.self::USER_EMAIL_DOMAIN,
                 'password' => Str::password(40),
             ]);

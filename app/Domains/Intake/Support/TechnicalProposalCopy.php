@@ -50,9 +50,11 @@ final class TechnicalProposalCopy
             }
         }
 
+        $role = SurveyTemplates::installerRoleNoun($intake->templateKey());
+
         return $confidence === 'hoog'
-            ? 'Nog te bevestigen door de installateur'
-            : 'Nog te beoordelen door de installateur';
+            ? 'Nog te bevestigen door de '.$role
+            : 'Nog te beoordelen door de '.$role;
     }
 
     /**

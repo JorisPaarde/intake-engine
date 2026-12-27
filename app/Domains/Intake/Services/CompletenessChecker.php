@@ -11,6 +11,7 @@ use App\Domains\Intake\Models\IntakeQuestion;
 use App\Domains\Intake\Models\IntakeSection;
 use App\Domains\Intake\Models\IntakeTemplateVersion;
 use App\Domains\Intake\Models\IntakeUpload;
+use App\Domains\Intake\Support\AnswerFormatValidator;
 use App\Domains\Intake\Support\MustAcceptQuestions;
 use App\Domains\Intake\Support\PhotoContinueAnywayAttention;
 use App\Domains\Intake\Support\PrefillSources;
@@ -77,6 +78,41 @@ final class CompletenessChecker
                 'label' => $question !== null ? $question->label : $item['question_key'],
                 'instance_label' => $this->instanceLabel($section, $item['section_instance_key']),
             ];
+        }
+
+        // H6: een ingevuld maar ongeldig e-mailadres (meta.format) telt niet als bereikbaar contact.
+        foreach ($version->sections as $section) {
+            foreach ($section->questions as $question) {
+                if (AnswerFormatValidator::formatOf($question) === null) {
+                    continue;
+                }
+
+                $answer = $intake->answers->first(
+                    static fn (IntakeAnswer $row): bool => $row->question_key === $question->key
+                        && $row->section_instance_key === null,
+                );
+                if (! $answer instanceof IntakeAnswer
+                    || ! is_array($answer->value)
+                    || AnswerFormatValidator::errorFor($question, $answer->value) === null) {
+                    continue;
+                }
+
+                $alreadyListed = collect($missing)->contains(
+                    static fn (array $item): bool => $item['question_key'] === $question->key
+                        && $item['section_instance_key'] === null,
+                );
+                if ($alreadyListed) {
+                    continue;
+                }
+
+                $missing[] = [
+                    'question_key' => $question->key,
+                    'section_instance_key' => null,
+                    'reason' => 'invalid_format',
+                    'label' => $question->label,
+                    'instance_label' => null,
+                ];
+            }
         }
 
         return [

@@ -158,6 +158,19 @@ final class DecisionReadinessService
      */
     public function bulkApprovalAssessment(Intake $intake): array
     {
+        // Niet-airco (bijv. schilders): geen systeemkeuze of routes, dus ook niets om goed te keuren
+        // en geen airco-blockers — de offerteroute loopt via de beoordeling (BL-186).
+        if (! $intake->isAircoSurvey()) {
+            return [
+                'allowed' => false,
+                'blockers' => [],
+                'uncovered_room_names' => [],
+                'unresolved_uncertainties' => [],
+                'site_visit_possible' => false,
+                'quote_status' => null,
+            ];
+        }
+
         $intake->loadMissing([
             'aircoRooms',
             'aircoInstallationOptions.placements',
@@ -285,6 +298,11 @@ final class DecisionReadinessService
      */
     public function hasOpenAiProposals(Intake $intake): bool
     {
+        // Niet-airco kent geen plaatsings- of systeemvoorstellen om goed te keuren.
+        if (! $intake->isAircoSurvey()) {
+            return false;
+        }
+
         $intake->loadMissing([
             'attentionPoints',
             'aircoPlacements',

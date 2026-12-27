@@ -16,6 +16,7 @@ use App\Domains\Intake\Services\IntakeAccessTokenGenerator;
 use App\Domains\Intake\Support\AnsweredContributionEvidence;
 use App\Domains\Intake\Support\ContributionSubjectLinker;
 use App\Domains\Intake\Support\CustomerFacingTaskText;
+use App\Domains\Intake\Support\CustomerTaskAvailability;
 use App\Enums\ContributionAudience;
 use App\Enums\ContributionMode;
 use App\Enums\ContributionTaskStatus;
@@ -139,6 +140,14 @@ final class CreateCustomerContributionRequest
                 ]);
             }
 
+            // Schilders: nooit een nieuwe klantlink uitgeven terwijl de klant de hoofdopname nog doet.
+            $blockedReason = CustomerTaskAvailability::blockedReason($intake);
+            if ($blockedReason !== null) {
+                throw ValidationException::withMessages([
+                    'contribution_items' => $blockedReason,
+                ]);
+            }
+
             if ($intake->followUpRounds()->where('status', FollowUpRoundStatus::Open)->exists()) {
                 throw ValidationException::withMessages([
                     'contribution_items' => 'Rond eerst de openstaande klantopdracht af.',
@@ -239,7 +248,7 @@ final class CreateCustomerContributionRequest
 
             $intake->update([
                 'status' => IntakeStatus::AwaitingCustomer,
-                'workflow_mode' => ContributionMode::Hybrid,
+                'workflow_mode' => $this->workflowModeAfterContributionRequest($intake),
                 'access_token' => $this->tokenGenerator->generate(),
                 'customer_access_enabled' => true,
                 'token_revoked_at' => null,
@@ -272,6 +281,19 @@ final class CreateCustomerContributionRequest
         $this->dossierManager->initialize($intake->fresh() ?? $intake);
 
         return $round;
+    }
+
+    /**
+     * Airco wordt bij een klanttaak altijd “Samen met de klant”. Bij schilders (niet-airco) blijft
+     * een opname die de klant zelf doet “Klant laten opnemen”; alleen “Zelf de opname doen” wordt hybride.
+     */
+    private function workflowModeAfterContributionRequest(Intake $intake): ContributionMode
+    {
+        if (! $intake->isAircoSurvey() && $intake->workflow_mode === ContributionMode::Customer) {
+            return ContributionMode::Customer;
+        }
+
+        return ContributionMode::Hybrid;
     }
 
     /**

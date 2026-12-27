@@ -93,8 +93,20 @@ export function registerDemoGuide(Alpine) {
 
         copyFor(step) {
             const ttl = config.ttlHours || 2;
-            const map = {
-                welcome: {
+            // Schildersdemo (K3): eigen welkomsttekst, geen installateurs-/airco-uitleg.
+            const welcome = config.isSchilders
+                ? {
+                    mode: 'info',
+                    meta: 'Hoe het werkt',
+                    title: 'Zo werkt de Digitale Opname',
+                    bodyLines: [
+                        "Je klant vult via een link binnen of buiten, onderdelen, staat, foto's en periode in.",
+                        'Jij kiest daarna: offerte, extra foto of langsgaan.',
+                    ],
+                    aside: `Tijdelijke demosessie (${ttl} uur). Geen echte klant, geen mail.`,
+                    cta: 'Start met nieuwe opname',
+                }
+                : {
                     mode: 'info',
                     meta: 'Hoe het werkt',
                     title: 'Zo werkt de Digitale Opname',
@@ -105,7 +117,9 @@ export function registerDemoGuide(Alpine) {
                     ],
                     aside: `Tijdelijke demosessie (${ttl} uur). Geen echte klant, geen mail.`,
                     cta: 'Start met nieuwe opname',
-                },
+                };
+            const map = {
+                welcome,
                 branch: {
                     mode: 'branch',
                     meta: 'Hoe wil je verder?',

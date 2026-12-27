@@ -9,6 +9,11 @@
     /** @var \App\Domains\Intake\Models\IntakeQuestion $question */
     /** @var string $composite */
     $showQuestionLabel = $showQuestionLabel ?? false;
+    // K3: gedeelde fototeksten zeggen “installateur”; een schildersklant leest “schilder”.
+    $wording = static fn (string $text): string => \App\Domains\Intake\Support\SurveyTemplates::customerWording(
+        $text,
+        (string) ($customerTemplateKey ?? ''),
+    );
     $fieldRequired = (bool) ($fieldRequired ?? false);
     $wrapperTestId = $wrapperTestId ?? null;
     $uploadControlTitle = $question->key === 'around_house_photos'
@@ -116,7 +121,7 @@
                         </button>
                     </div>
                     <p class="px-2 py-1.5 text-xs font-medium text-[#414b45]" data-photo-status="1">
-                        {{ $photoStatusLabel }}
+                        {{ $wording($photoStatusLabel) }}
                     </p>
                     @if ($needsReplace)
                         <button
@@ -146,10 +151,10 @@
                     {{ \App\Domains\Intake\Support\PhotoOverridePolicy::panelHeadingFor($existingUploads) }}
                 </p>
                 @foreach ($panelAdvice as $advice)
-                    <p class="text-sm text-[#414b45]" data-testid="photo-mismatch-advice">{{ $advice }}</p>
+                    <p class="text-sm text-[#414b45]" data-testid="photo-mismatch-advice">{{ $wording($advice) }}</p>
                 @endforeach
                 <p class="text-sm text-[#414b45]" data-testid="photo-mismatch-explain">
-                    {{ \App\Domains\Intake\Support\PhotoOverridePolicy::panelExplanationFor($existingUploads) }}
+                    {{ $wording(\App\Domains\Intake\Support\PhotoOverridePolicy::panelExplanationFor($existingUploads)) }}
                 </p>
             </div>
         @elseif ($showSoftTimeoutLine)
@@ -175,7 +180,7 @@
             </div>
         @elseif (! empty($displayPhotoHint[$composite]) && ! empty($photoNeedsQualityHint))
             <p class="flex items-start gap-2 rounded-xl border border-[#dde2da] bg-[#eef1ec] px-3 py-2 text-sm text-[#414b45]" role="status" data-testid="photo-quality-hint" wire:key="hint-{{ $composite }}">
-                <span>{{ $displayPhotoHint[$composite] }}</span>
+                <span>{{ $wording((string) $displayPhotoHint[$composite]) }}</span>
             </p>
         @endif
     @endif

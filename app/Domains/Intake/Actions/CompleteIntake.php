@@ -58,7 +58,7 @@ final class CompleteIntake
 
                 throw ValidationException::withMessages([
                     'completeness' => is_array($mustAcceptMissing)
-                        ? MustAcceptQuestions::refusalMessage($mustAcceptMissing['question_key'])
+                        ? MustAcceptQuestions::refusalMessageForIntake($intake, $mustAcceptMissing['question_key'])
                         : 'Nog niet alles is ingevuld. Controleer de ontbrekende onderdelen.',
                 ]);
             }

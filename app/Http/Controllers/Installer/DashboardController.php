@@ -57,6 +57,10 @@ class DashboardController extends Controller
             'showingDemoIntakes' => $showingDemoIntakes,
             'isPublicDemo' => $isPublicDemo,
             'publicDemoHasIntake' => $publicDemoSession->hasAnyIntake($request),
+            'isSchildersDemo' => $publicDemoSession->isSchildersDemo($request),
+            'demoTemplateKey' => $isPublicDemo ? $publicDemoSession->templateKey($request) : null,
+            'demoMaxIntakes' => $publicDemoSession->maxIntakes(),
+            'demoLimitReached' => $isPublicDemo && $publicDemoSession->hasReachedIntakeLimit($request),
         ]);
     }
 

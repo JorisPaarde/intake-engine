@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Intake\Mail;
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Support\SurveyTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -38,6 +39,11 @@ final class CustomerIntakeLinkMail extends Mailable
                 'customerUrl' => $this->intake->customerUrl(),
                 'expiresAt' => $this->intake->token_expires_at,
                 'appName' => (string) config('app.name'),
+                'isAirco' => $this->intake->isAircoSurvey(),
+                'partnerName' => SurveyTemplates::customerPartnerName(
+                    $this->intake->company?->name,
+                    $this->intake->templateKey(),
+                ),
                 'hasKnownHousingFacts' => $this->intake->hasKnownHousingFacts(),
                 'knownPropertyFactsNoun' => $this->intake->knownPropertyFactsNoun(),
             ],

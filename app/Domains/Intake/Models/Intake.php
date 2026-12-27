@@ -6,6 +6,7 @@ namespace App\Domains\Intake\Models;
 
 use App\Domains\AI\Models\AiRun;
 use App\Domains\Intake\Services\EpOnlineService;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Enums\ContributionMode;
 use App\Enums\IntakeSource;
@@ -107,6 +108,27 @@ class Intake extends Model
     public function isAwaitingReview(): bool
     {
         return $this->status === IntakeStatus::Completed && $this->reviewed_at === null;
+    }
+
+    /**
+     * Template-sleutel van deze opname (`airco`, `schilders`, …); leeg als de versie ontbreekt.
+     */
+    public function templateKey(): string
+    {
+        $this->loadMissing('templateVersion.template');
+
+        return (string) ($this->templateVersion?->template->key ?? '');
+    }
+
+    /**
+     * Airco is de standaard: zonder bekende template geldt het airco-gedrag.
+     * Alles wat geen airco is (bijv. schilders) kent geen systeemkeuze, routes of goedkeuring.
+     */
+    public function isAircoSurvey(): bool
+    {
+        $key = $this->templateKey();
+
+        return $key === '' || SurveyTemplates::isAirco($key);
     }
 
     protected static function booted(): void

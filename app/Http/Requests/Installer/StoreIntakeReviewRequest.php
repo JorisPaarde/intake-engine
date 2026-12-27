@@ -79,9 +79,21 @@ class StoreIntakeReviewRequest extends FormRequest
             }
         }
 
+        $siteVisitNeeded = $this->boolean('site_visit_needed');
+        $enoughInformation = $this->boolean('enough_information');
+
+        // Schilders (niet-airco) hebben geen losse vinkjes naast de beslissing: de keuze zelf
+        // bepaalt of een locatiebezoek nodig is en of de informatie voldoende is (BL-186, M5).
+        $intake = $this->route('intake');
+        if ($intake instanceof Intake && ! $intake->isAircoSurvey()) {
+            $decision = $this->input('decision');
+            $siteVisitNeeded = $decision === ReviewDecision::SiteVisitNeeded->value;
+            $enoughInformation = $decision === ReviewDecision::PrepareQuote->value;
+        }
+
         $this->merge([
-            'site_visit_needed' => $this->boolean('site_visit_needed'),
-            'enough_information' => $this->boolean('enough_information'),
+            'site_visit_needed' => $siteVisitNeeded,
+            'enough_information' => $enoughInformation,
             'follow_up_items' => $items,
         ]);
     }

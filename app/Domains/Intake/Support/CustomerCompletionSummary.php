@@ -23,7 +23,8 @@ final class CustomerCompletionSummary
      *     address: string|null,
      *     room_count: int,
      *     photo_count: int,
-     *     highlights: list<array{label: string, value: string}>
+     *     highlights: list<array{label: string, value: string}>,
+     *     answer_groups: list<array{key: string, title: string, edit_question_key: string, edit_instance_key: string|null, items: list<array{label: string, value: string}>, photos: list<IntakeUpload>}>
      * }
      */
     public static function forIntake(Intake $intake): array
@@ -32,6 +33,7 @@ final class CustomerCompletionSummary
             'answers',
             'uploads',
             'aircoRooms',
+            'templateVersion.template',
             'templateVersion.sections.questions.options',
         ]);
 
@@ -62,12 +64,17 @@ final class CustomerCompletionSummary
             ->filter(static fn (IntakeUpload $upload): bool => $upload->purged_at === null)
             ->count();
 
+        // Niet-airco (schilders): het bedankoverzicht toont álle antwoorden, per blok (M3).
+        $templateKey = (string) ($intake->templateVersion?->template->key ?? '');
+        $isAirco = $templateKey === '' || SurveyTemplates::isAirco($templateKey);
+
         return [
             'response_within' => $responseWithin,
             'address' => $address,
             'room_count' => $roomCount,
             'photo_count' => $photoCount,
             'highlights' => self::highlights($intake),
+            'answer_groups' => $isAirco ? [] : CustomerAnswerOverview::forIntake($intake),
         ];
     }
 
@@ -151,7 +158,7 @@ final class CustomerCompletionSummary
         };
     }
 
-    private static function displayValue(IntakeQuestion $question, IntakeAnswer $answer): ?string
+    public static function displayValue(IntakeQuestion $question, IntakeAnswer $answer): ?string
     {
         $raw = $answer->value;
         if (! is_array($raw)) {

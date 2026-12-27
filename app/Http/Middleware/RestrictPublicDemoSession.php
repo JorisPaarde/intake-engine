@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Keeps the automatically authenticated public demo user inside the guided
- * demo path: dashboard → one intake create → show/workspace (and logout).
+ * demo path: dashboard → up to `intake.demo.max_intakes` intake creates (default 3)
+ * → show/workspace (and logout). Past that limit the visitor is sent to the
+ * dashboard, which explains how to start a fresh demo (H2) — no 404.
  *
  * Dossier detail actions that are visible in the demo (adres opnieuw, AI-
  * aandachtspunten, beoordeling, rapport/PDF) must stay on the allowlist so a
@@ -55,17 +57,25 @@ final class RestrictPublicDemoSession
         $routeName = $route instanceof Route ? (string) $route->getName() : '';
         $hasIntake = $this->publicDemoSession->hasAnyIntake($request);
 
+        // Create/store (and the address lookup it needs) stay open until the limit
+        // is reached; an own intake may already exist (H2: max. 3 per demo session).
+        if (in_array($routeName, ['intakes.create', 'intakes.store'], true)) {
+            if ($this->publicDemoSession->hasReachedIntakeLimit($request)) {
+                return redirect()->route('dashboard');
+            }
+
+            return $next($request);
+        }
+
         $allowedWithoutIntake = in_array($routeName, [
             'dashboard',
-            'intakes.create',
-            'intakes.store',
             'address-suggestions',
             'logout',
         ], true);
 
         $allowedWithIntake = $routeName === 'dashboard'
+            || $routeName === 'address-suggestions'
             || $routeName === 'intakes.show'
-            || $routeName === 'intakes.store'
             || $routeName === 'intakes.pdf'
             || $routeName === 'intakes.pdf.regenerate'
             || $routeName === 'intakes.report'
@@ -88,11 +98,6 @@ final class RestrictPublicDemoSession
             abort_unless($allowedWithoutIntake, 404);
 
             return $next($request);
-        }
-
-        // Block a second intake create once the demo dossier exists.
-        if (in_array($routeName, ['intakes.create', 'intakes.store'], true)) {
-            abort(404);
         }
 
         abort_unless($allowedWithIntake, 404);
