@@ -10,7 +10,10 @@ use App\Domains\Intake\Models\InstallationOutcome;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Models\IntakeFollowUpRound;
 use App\Domains\Intake\Models\IntakeReview;
+use App\Domains\Intake\Models\IntakeTemplate;
+use App\Domains\Intake\Models\IntakeTemplateVersion;
 use App\Domains\Intake\Services\WorkspacePrimaryActionResolver;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoOptionFeasibility;
 use App\Enums\AircoOptionStatus;
 use App\Enums\AircoPlacementType;
@@ -425,3 +428,28 @@ test('N95: need-more-info with an open customer round waits for the customer ins
     [FollowUpRoundStatus::Open, 'Klanttaak bekijken'],
     [FollowUpRoundStatus::Completed, 'Voorstel goedkeuren'],
 ]);
+
+test('schilders survey does not ask to add an airco room', function () {
+    $intake = bareIntake();
+    $template = new IntakeTemplate(['key' => SurveyTemplates::SCHILDERS, 'name' => 'Schildersopname']);
+    $version = new IntakeTemplateVersion;
+    $version->setRelation('template', $template);
+    $intake->setRelation('templateVersion', $version);
+    $intake->setRelation('answers', collect());
+    $intake->setRelation('uploads', collect());
+    $intake->setRelation('followUpRounds', collect());
+
+    $action = app(WorkspacePrimaryActionResolver::class)->resolve(
+        $intake,
+        null,
+        false,
+        false,
+        collect(),
+        collect([fakeOpenArea('request')]),
+    );
+
+    expect($action['href'])->toBe('#workspace-survey-answers')
+        ->and($action['label'])->toBe('Bekijk opname')
+        ->and($action['summary'])->toBe('Laat de klant de opname invullen')
+        ->and($action['label'])->not->toBe('Ruimte toevoegen');
+});

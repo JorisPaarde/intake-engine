@@ -11,6 +11,7 @@ use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Support\CurrentReviewDecision;
 use App\Domains\Intake\Support\RoomDimensions;
 use App\Domains\Intake\Support\RoomHeightRequirement;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoConnectionStatus;
 use App\Enums\AircoConnectionType;
 use App\Enums\AircoOptionFeasibility;
@@ -142,6 +143,11 @@ final class WorkspacePrimaryActionResolver
                 'label' => 'Klanttaak controleren',
                 'summary' => 'Controleer de taak voor de klant',
             ];
+        }
+
+        // Schilders / niet-airco: geen ruimtes of units — antwoorden en foto’s zijn het dossier.
+        if (! $this->isAircoSurvey($intake)) {
+            return $this->resolveSurveyAnswersAction($intake);
         }
 
         if ($intake->aircoRooms->isEmpty()) {
@@ -598,6 +604,50 @@ final class WorkspacePrimaryActionResolver
         return [
             'href' => '#connection-'.$connection->id,
             'label' => $label,
+        ];
+    }
+
+    private function isAircoSurvey(Intake $intake): bool
+    {
+        $intake->loadMissing('templateVersion.template');
+        $key = $intake->templateVersion?->template?->key;
+
+        if (! is_string($key) || $key === '') {
+            return true;
+        }
+
+        return SurveyTemplates::isAirco($key);
+    }
+
+    /**
+     * @return array{href: string, label: string, summary: string}
+     */
+    private function resolveSurveyAnswersAction(Intake $intake): array
+    {
+        $intake->loadMissing(['answers', 'uploads']);
+        $hasAnswers = $intake->answers->isNotEmpty();
+        $hasPhotos = $intake->uploads->isNotEmpty();
+
+        if (! $hasAnswers) {
+            return [
+                'href' => '#workspace-survey-answers',
+                'label' => 'Bekijk opname',
+                'summary' => 'Laat de klant de opname invullen',
+            ];
+        }
+
+        if (! $hasPhotos) {
+            return [
+                'href' => '#workspace-survey-answers',
+                'label' => 'Bekijk antwoorden',
+                'summary' => 'Controleer de antwoorden van de klant',
+            ];
+        }
+
+        return [
+            'href' => '#workspace-survey-answers',
+            'label' => 'Bekijk antwoorden en foto’s',
+            'summary' => 'Controleer antwoorden en foto’s',
         ];
     }
 }

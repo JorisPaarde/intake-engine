@@ -31,6 +31,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Schildersdemo vastgelopen stap 2 (BL-186):** wizard-`question_group` rendert nu ook `multi_choice` en `short_text` (buiten-/binnenonderdelen + adres/contact); zonder die velden bleef “Beantwoord eerst deze verplichte vraag” staan terwijl de opties ontbraken. Installateurswerkplek/dossier voor niet-airco templates maakt geen airco-beslisgebieden meer (“Ruimte toevoegen”, 8 onderdelen) en toont schildersantwoorden. Pest: Livewire binnen/buiten/beide + workspace-asserts in `SchildersTemplateFlowTest`.
 - **Profielbeheer UX round 9:** layout laadt `customer.js` i.p.v. `app.js` (geen tweede Alpine naast Livewire); verse `?stap=toegang` knoppen werken weer; consent-fout verdwijnt bij vinkje; videostappen a–d (scherm + mail).
 - **Profielbeheer UX round 5 (BL-180):** hulpbalk in beeld; Bel me terug als hoofdknop; wachttekst «Nog niet binnen» / Doe eerst de stappen; geen_profiel zonder «Gelukt als…»; plain-text toegangsmails URL op eigen regel; maandelijkse HTML «Opzeggen» als linktekst.
 - **Profielbeheer UX round 4 (BL-179):** help niet meer bovenaan; Places-fail → onbekend i.p.v. stille geen_profiel; «Dit profiel is nog niet van mij» → claim-route; geen_profiel idle-scherm (Joris maakt profiel); MC/Bibalie knop «Ja, start mijn abonnement»; «je gegevens»; MC claim-stappen; Bibalie intro; plain URL’s; «1 nieuwe review».

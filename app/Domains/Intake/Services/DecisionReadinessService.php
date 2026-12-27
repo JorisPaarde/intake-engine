@@ -18,6 +18,7 @@ use App\Domains\Intake\Support\AttentionProposalVisibility;
 use App\Domains\Intake\Support\PhotoContentSatisfaction;
 use App\Domains\Intake\Support\RoomDimensions;
 use App\Domains\Intake\Support\RoomHeightRequirement;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoConnectionStatus;
 use App\Enums\AircoConnectionType;
 use App\Enums\AircoOptionFeasibility;
@@ -91,7 +92,16 @@ final class DecisionReadinessService
             'uploads',
             'answers',
             'review',
+            'templateVersion.template',
         ]);
+
+        // Airco-beslisgebieden horen alleen bij airco-opnames (BL-186).
+        $templateKey = (string) ($intake->templateVersion->template->key ?? '');
+        if ($templateKey !== '' && ! SurveyTemplates::isAirco($templateKey)) {
+            DossierDecisionArea::query()->where('intake_id', $intake->id)->delete();
+
+            return collect();
+        }
 
         $selected = $intake->aircoInstallationOptions->first(
             static fn (AircoInstallationOption $option): bool => $option->status === AircoOptionStatus::Selected,

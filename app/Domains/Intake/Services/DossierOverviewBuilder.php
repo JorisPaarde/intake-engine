@@ -10,6 +10,7 @@ use App\Domains\Intake\Models\AircoRoom;
 use App\Domains\Intake\Models\DossierDecisionArea;
 use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Support\RoomDimensions;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoConnectionType;
 use App\Enums\DecisionAreaStatus;
 use Illuminate\Support\Collection;
@@ -28,18 +29,43 @@ final class DossierOverviewBuilder
      *     ready_count: int,
      *     filled_count: int,
      *     open_count: int,
-     *     total_count: int
+     *     total_count: int,
+     *     is_airco_dossier: bool
      * }
      */
     public function build(Intake $intake): array
     {
-        $areas = $this->decisionReadiness->recalculate($intake);
-        $quote = $areas->firstWhere('key', 'quote');
         $intake->loadMissing([
             'aircoRooms',
             'aircoPlacements',
             'aircoInstallationOptions.connections',
+            'answers',
+            'uploads',
+            'templateVersion.template',
         ]);
+
+        $templateKey = (string) ($intake->templateVersion->template->key ?? '');
+        $isAircoDossier = $templateKey === '' || SurveyTemplates::isAirco($templateKey);
+
+        if (! $isAircoDossier) {
+            $this->decisionReadiness->recalculate($intake);
+            $hasAnswers = $intake->answers->isNotEmpty();
+            $hasPhotos = $intake->uploads->isNotEmpty();
+
+            return [
+                'areas' => collect(),
+                'blockers' => collect(),
+                'quote' => null,
+                'ready_count' => ($hasAnswers && $hasPhotos) ? 1 : 0,
+                'filled_count' => ($hasAnswers ? 1 : 0) + ($hasPhotos ? 1 : 0),
+                'open_count' => 0,
+                'total_count' => 2,
+                'is_airco_dossier' => false,
+            ];
+        }
+
+        $areas = $this->decisionReadiness->recalculate($intake);
+        $quote = $areas->firstWhere('key', 'quote');
 
         $blockers = $areas->filter(
             static fn (DossierDecisionArea $area): bool => in_array(
@@ -59,6 +85,7 @@ final class DossierOverviewBuilder
             )->count(),
             'open_count' => $blockers->count(),
             'total_count' => $areas->count(),
+            'is_airco_dossier' => true,
         ];
     }
 

@@ -610,12 +610,13 @@
                                         $groupComposite = \App\Domains\Intake\Services\VisibilityResolver::compositeKey($groupQuestion->key, $step['section_instance_key']);
                                         $groupState = $visibility[$groupComposite] ?? ['visible' => false, 'required' => false];
                                         $groupType = $groupQuestion->type->value;
+                                        $groupFieldRequired = $groupState['required'] || ($step['is_required'] ?? false);
                                     @endphp
-                                    <div wire:key="group-field-{{ $groupComposite }}">
+                                    <div wire:key="group-field-{{ $groupComposite }}" data-testid="group-field-{{ $groupQuestion->key }}">
                                         @if ($groupType === 'number')
                                             <label for="field-{{ $groupComposite }}" class="mb-1 block text-sm font-medium text-[#18201d]">
                                                 {{ $groupQuestion->label }}
-                                                @if ($groupState['required'] || ($step['is_required'] ?? false))
+                                                @if ($groupFieldRequired)
                                                     <span class="text-[#a84832]">*</span>
                                                 @endif
                                             </label>
@@ -630,9 +631,31 @@
                                             @if ($groupQuestion->help_text && ! $isDrainNearbyGroup)
                                                 <p class="mt-1 text-xs text-[#5e6862]">{{ $groupQuestion->help_text }}</p>
                                             @endif
+                                        @elseif ($groupType === 'short_text')
+                                            <label for="field-{{ $groupComposite }}" class="mb-1 block text-sm font-medium text-[#18201d]">
+                                                {{ $groupQuestion->label }}
+                                                @if ($groupFieldRequired)
+                                                    <span class="text-[#a84832]">*</span>
+                                                @endif
+                                            </label>
+                                            <input
+                                                id="field-{{ $groupComposite }}"
+                                                type="text"
+                                                wire:model.blur="form.{{ $groupComposite }}.text"
+                                                class="block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
+                                                @if ($groupState['required']) required @endif
+                                            >
+                                            @if ($groupQuestion->help_text)
+                                                <p class="mt-1 text-xs text-[#5e6862]">{{ $groupQuestion->help_text }}</p>
+                                            @endif
                                         @elseif ($groupType === 'single_choice')
                                             @unless ($isDrainNearbyGroup)
-                                                <p class="mb-2 text-sm font-medium text-[#18201d]">{{ $groupQuestion->label }}</p>
+                                                <p class="mb-2 text-sm font-medium text-[#18201d]">
+                                                    {{ $groupQuestion->label }}
+                                                    @if ($groupFieldRequired)
+                                                        <span class="text-[#a84832]">*</span>
+                                                    @endif
+                                                </p>
                                             @endunless
                                             <div class="space-y-2" role="radiogroup" aria-label="{{ $groupQuestion->label }}">
                                                 @foreach ($groupQuestion->options as $option)
@@ -647,11 +670,37 @@
                                                     </label>
                                                 @endforeach
                                             </div>
+                                            @if ($groupQuestion->help_text && ! $isDrainNearbyGroup)
+                                                <p class="mt-1 text-xs text-[#5e6862]">{{ $groupQuestion->help_text }}</p>
+                                            @endif
+                                        @elseif ($groupType === 'multi_choice')
+                                            <p class="mb-2 text-sm font-medium text-[#18201d]">
+                                                {{ $groupQuestion->label }}
+                                                @if ($groupFieldRequired)
+                                                    <span class="text-[#a84832]">*</span>
+                                                @endif
+                                            </p>
+                                            @if ($groupQuestion->help_text)
+                                                <p class="mb-2 text-xs text-[#5e6862]">{{ $groupQuestion->help_text }}</p>
+                                            @endif
+                                            <div class="space-y-2" data-testid="group-multi-choice-{{ $groupQuestion->key }}">
+                                                @foreach ($groupQuestion->options as $option)
+                                                    <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#dde2da] px-3 py-2 has-[:checked]:border-[var(--tenant-primary)] has-[:checked]:bg-[#eef1ec]">
+                                                        <input
+                                                            type="checkbox"
+                                                            wire:model.live="form.{{ $groupComposite }}.values"
+                                                            value="{{ $option->value }}"
+                                                            class="rounded border-[#dde2da] text-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
+                                                        >
+                                                        <span class="text-sm font-medium">{{ $option->label }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
                                         @elseif ($groupType === 'photo')
                                             @include('livewire.customer.partials.photo-question-field', [
                                                 'question' => $groupQuestion,
                                                 'composite' => $groupComposite,
-                                                'fieldRequired' => $groupState['required'] || ($step['is_required'] ?? false),
+                                                'fieldRequired' => $groupFieldRequired,
                                                 'showQuestionLabel' => true,
                                                 'wrapperTestId' => 'group-photo-field',
                                             ])
