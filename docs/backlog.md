@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.48 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.50 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -36,10 +36,11 @@ BL-030 en BL-035 t/m BL-042 zijn in één uitbreidende implementatie geleverd. H
 
 Geprioriteerd op totale installateurstijd, vermeden ritten, technische zekerheid en veilige stapsgewijze migratie. `done`/`dropped` staan zonder volgnummer.
 
-**Nummering:** … **BL-185** Profielbeheer website-start. **BL-186** Schildersopname-template. Nieuwe items starten bij BL-187.
+**Nummering:** … **BL-186** Schildersopname-template. **BL-187** Klantwizard lage landscape. Nieuwe items starten bij BL-188.
 
 | # | ID | Item | Epic | Status | Prioriteit | Band / afhankelijkheid |
 |---|----|------|------|--------|------------|-------------------------|
+| — | BL-187 | Klantwizard: vraag bereikbaar op lage landscape (~844×390) | E1/E7 | done | high | 2026-12-27 · regressie na #348 · chrome in scroll |
 | — | BL-186 | Schildersopname: branche-template + demo-flow (6 stappen) | E1/E5/E7 | done | high | 2026-12-27 · PR #345 + #347 + restpunten-polish |
 | — | BL-185 | Profielbeheer publieke website-start `/profielbeheer/start` | E5 | done | high | 2026-12-11 · na BL-184 / jpwebcreation.nl-instroom |
 | — | BL-184 | Profielbeheer round 10: joris_e2e + staging mail→info@ + send-mail workflow | E5 | in_progress | high | 2026-12-10 · na UX-hertoets 9 PASS / keten-test Joris |
@@ -742,6 +743,13 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Status:** backlog · **Prioriteit:** medium · **Epic:** E3/E9 · **Volgt op:** BL-172
 - **Doel:** uit de BAG-pandcontour en de dichtstbijzijnde straat (voorgevel) de kompasrichting van voor-/achter-/zijgevel afleiden; samen met `room_facade_side` geeft dat per ruimte de zonkant (`sun_exposure`-voorstel). Luchtfoto (noord-boven) alleen als visuele controle, pixels nooit als bron van waarheid.
 - **Acceptatie:** feit met herkomst + zekerheid in het dossier; geen overschrijving van klant-/installateursantwoorden; eval-cases op enkele echte (privacyveilige) adressen.
+
+### BL-187 — Klantwizard bereikbaar op lage landscape (~844×390)
+
+- **Status:** done · **Datum:** 2026-12-27 · **Prioriteit:** high · **Epic:** E1/E7 · **Volgt op:** BL-186 / #348 · **Aanleiding:** staging-regressie na flex-footer: demobanner+kop buiten scroll → ~12 px middenvlak
+- **Doel:** op lage schermen (telefoon liggend, toetsenbord) blijven vraag, invoervelden en knoppen bereikbaar voor airco én schilders (demo en gewone opnames), zonder dat de knoppenbalk keuzes overlapt.
+- **Acceptatie:** chrome in `customer-wizard-scroll`; footer erbuiten; Pest `KlantwizardLageSchermenLayoutTest`; viewport-checks 844×390 / 390×844 / 1440×900.
+- **Resultaat:** demobanner/kop scrollen mee; `h-[100dvh]` + `interactive-widget=resizes-content`; stapwissel scroll-top / fout-scroll / autosave behoudt positie; ≤500 px hoog → document-scroll; bedankadres houdt postcode+plaats bij elkaar.
 
 ### BL-186 — Schildersopname branche-template + demo-flow
 
