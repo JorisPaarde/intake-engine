@@ -1581,9 +1581,10 @@
                                             </label>
                                         @endif
                                         @php
-                                            $schildersPhotoDefault = ! $isAircoDossier && ($draftType === null || $draftType === '');
+                                            $isSchildersDossier = \App\Domains\Intake\Support\SurveyTemplates::isSchilders($intake->templateKey());
+                                            $schildersPhotoDefault = $isSchildersDossier && ($draftType === null || $draftType === '');
                                         @endphp
-                                        @if (! $isAircoDossier)
+                                        @if ($isSchildersDossier)
                                             <label class="mt-2 block text-sm font-medium text-gray-700" for="draft-type-{{ $index }}">Wat vraag je?</label>
                                         @endif
                                         <select id="draft-type-{{ $index }}" name="contribution_items[{{ $index }}][type]" class="mt-1 block min-h-11 w-full rounded-xl border-gray-300 text-sm">

@@ -22,7 +22,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
-- **Schildersdemo restpunten:** paneelkop «Kies hoe je verder wilt», hulpzin noemt «Aanvraag niet passend», controle-overzicht en rapport tonen familie.jansen@example.com (opslag blijft @demo.invalid), bedankkop «Zo ging het», onjuiste PDF-zin weg in de schildersdemo, PC-12 «Voorgestelde route». Het rapportantwoord «E-mailadres» toont ook familie.jansen@example.com. Bij «Extra foto vragen» staat in de schildersversie Foto voorgeselecteerd, met label «Wat vraag je?». Airco ongewijzigd.
+- **Schildersdemo restpunten:** paneelkop «Kies hoe je verder wilt», hulpzin noemt «Aanvraag niet passend», controle-overzicht en rapport tonen familie.jansen@example.com (opslag blijft @demo.invalid), bedankkop «Zo ging het», onjuiste PDF-zin weg in de schildersdemo, PC-12 «Voorgestelde route». Het rapportantwoord «E-mailadres» toont ook familie.jansen@example.com. Bij «Extra foto vragen» staat alleen bij template schilders Foto voorgeselecteerd, met label «Wat vraag je?». Airco en Profielbeheer houden Tekst en krijgen geen label.
 - **Schildersdemo UX/FV:** alleen de schildersdemo krijgt een knop Gebruik een voorbeeldfoto, toont familie.jansen@example.com in plaats van @demo.invalid (opslag blijft niet-bezorgbaar), zet het voorstelblok onder de dossierkeuzes, verbergt Klanttaak en Werkwijze, voegt de twee demobedankblokken samen, houdt bij een fout op stap 2 de kop in beeld en maakt het demolabel donkerder. Airco en de echte klantflow blijven gelijk. UX-11 ongewijzigd.
 
 

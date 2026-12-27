@@ -6,6 +6,7 @@ use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Services\GenerateIntakeReportHtml;
 use App\Domains\Intake\Support\DemoReadableEmail;
 use App\Enums\IntakeStatus;
+use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
 
 beforeEach(function () {
@@ -105,9 +106,24 @@ it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', functi
         ->assertSee('Adresgegevens staan al in de opname')
         ->assertDontSee('Kies hoe je verder wilt');
 
+    $airco->forceFill(['status' => IntakeStatus::Completed])->save();
+
     $this->actingAs($aircoUser)
         ->withSession($aircoSession)
         ->get(route('intakes.workspace', $airco))
         ->assertOk()
-        ->assertDontSee('Wat vraag je?');
+        ->assertDontSee('Wat vraag je?')
+        ->assertSee('<option value="text" >Tekst</option>', false)
+        ->assertDontSee('value="photo" selected', false);
+
+    $owner = User::factory()->create();
+    $profiel = demoFunnelFactoryIntake($owner, 'profielbeheer');
+    $profiel->forceFill(['is_demo' => false, 'status' => IntakeStatus::Completed])->save();
+
+    $this->actingAs($owner)
+        ->get(route('intakes.workspace', $profiel))
+        ->assertOk()
+        ->assertDontSee('Wat vraag je?')
+        ->assertSee('<option value="text" >Tekst</option>', false)
+        ->assertDontSee('value="photo" selected', false);
 });
