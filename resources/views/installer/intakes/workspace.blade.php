@@ -1488,7 +1488,7 @@
                     <section id="demo-customer-task" class="scroll-mt-36 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
                         <h3 class="font-semibold text-gray-950">Taak voor de klant</h3>
                         @if ($schildersWaitingForCustomer && $openSchildersCustomerRounds->isNotEmpty())
-                            <div class="mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4" data-testid="schilders-open-customer-task">
+                            <div id="schilders-open-customer-task" class="mt-3 scroll-mt-36 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4" data-testid="schilders-open-customer-task">
                                 <h4 class="text-sm font-semibold text-gray-950">Dit heb je je klant gevraagd</h4>
                                 @foreach ($openSchildersCustomerRounds as $openRound)
                                     <ul class="mt-2 space-y-2">

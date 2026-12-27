@@ -129,7 +129,7 @@ test('ronde 3: schilders zien tijdens wachten op de klant Klanttaak bekijken in 
 
     $action = ronde3Action($intake->fresh());
     expect($action['label'])->toBe('Klanttaak bekijken')
-        ->and($action['href'])->toBe('#demo-customer-task')
+        ->and($action['href'])->toBe('#schilders-open-customer-task')
         ->and($action['summary'])->toBe('Je wacht op de aanvulling van de klant.');
 
     $html = $this->actingAs($user)->get(route('intakes.show', $intake->fresh()))->assertOk()->getContent();
