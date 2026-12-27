@@ -3836,6 +3836,9 @@ class IntakeWizard extends Component
             // Foto-waarschuwing staat vaak boven de sticky knop (390 px): scroll in beeld.
             if ($this->stepHasUnresolvedPhotoOverride($stepToValidate ?? $currentStep)) {
                 $this->dispatch('scroll-to-photo-mismatch');
+            } else {
+                // BL-187: foutmelding/veld in beeld (ook als showMissing al true was).
+                $this->dispatch('wizard-scroll-to-error');
             }
 
             return;
@@ -3889,6 +3892,18 @@ class IntakeWizard extends Component
         if ($this->stepIndex < count($steps) - 1) {
             $this->landOnStepIndex($steps, $this->stepIndex + 1);
         }
+    }
+
+    /**
+     * BL-187: validatiefout → foutmelding/veld in beeld (niet stil onder de kop).
+     */
+    public function updatedShowMissing(mixed $value): void
+    {
+        if ($value !== true) {
+            return;
+        }
+
+        $this->dispatch('wizard-scroll-to-error');
     }
 
     /**
@@ -5798,6 +5813,10 @@ class IntakeWizard extends Component
         if ($previousKey !== $this->activeStepKey) {
             $this->resolvedSteps = null;
             $this->resolvedStepsFormSignature = null;
+            // BL-187: alleen bij echte stapwissel (niet de eerste landingsstap na mount).
+            if ($previousKey !== '' && $this->activeStepKey !== '') {
+                $this->dispatch('wizard-scroll-top');
+            }
         }
     }
 

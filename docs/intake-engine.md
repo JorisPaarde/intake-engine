@@ -1,6 +1,6 @@
 # Vragen- en takenengine
 
-> **Documentversie:** 2.62 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.63 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Status: de templatewizard is **geïmplementeerd t/m airco v35** en **schilders v1** (BL-186); zij werkt als bijdrage-/takenengine binnen één centrale opname. Productmodel en rollen: [product-model.md](product-model.md). UI-taal: [language.md](language.md).
 
@@ -44,7 +44,7 @@ Template-key `schilders`, versie 1. Korte klantflow (~6 schermen) voor een huise
 
 Geen `photo_analysis`-profiel (geen live AI nodig). Demo: `/demo/start?template=schilders`.
 
-**Wizard-groepen:** `question_group`-stappen renderen `multi_choice` en `short_text` naast number/single_choice/photo (anders blijven verplichte checkboxes/tekstvelden onzichtbaar en hangt “Beantwoord eerst deze verplichte vraag”). **Voettekst:** actieve klantwizard gebruikt een viewport-kolom (`h-[100dvh]`) met scrollbaar midden (`customer-wizard-scroll`) waarin ook demobanner/kop zitten, en voettekst in de kolomflow (geen `fixed`-overlay). Zo blijven lange groepen (buitenstap) boven de knoppen leesbaar, en op lage landscape-schermen (~844×390) blijft de vraag bereikbaar door de kop weg te scrollen. **Teksten:** `SurveyTemplates::customerPartnerNoun` / `requestSummaryNoun` + `IntakeDossierSummaryBuilder` voor niet-airco; AI-filter gooit “geen overzichtsfoto”-claims weg als er uploads zijn. **Werkplek:** `DecisionReadinessService` / `DossierOverviewBuilder` maken geen airco-beslisgebieden voor niet-airco templates; de installateursweergave toont schildersantwoorden i.p.v. “Ruimte toevoegen”.
+**Wizard-groepen:** `question_group`-stappen renderen `multi_choice` en `short_text` naast number/single_choice/photo (anders blijven verplichte checkboxes/tekstvelden onzichtbaar en hangt “Beantwoord eerst deze verplichte vraag”). **Voettekst:** actieve klantwizard gebruikt een viewport-kolom (`h-[100dvh]`) met scrollbaar midden (`customer-wizard-scroll`) waarin ook demobanner/kop zitten, en voettekst in de kolomflow (geen `fixed`-overlay). Zo blijven lange groepen (buitenstap) boven de knoppen leesbaar, en op lage landscape-schermen (~844×390) blijft de vraag bereikbaar door de kop weg te scrollen. Stapwissel reset de scroll naar boven (`wizard-scroll-top` / `data-wizard-step`); validatiefout scrollt naar de melding; autosave niet. Bij viewport ≤500 px hoog (o.a. toetsenbord) document-scroll i.p.v. vaste hoogte. **Teksten:** `SurveyTemplates::customerPartnerNoun` / `requestSummaryNoun` + `IntakeDossierSummaryBuilder` voor niet-airco; AI-filter gooit “geen overzichtsfoto”-claims weg als er uploads zijn. **Werkplek:** `DecisionReadinessService` / `DossierOverviewBuilder` maken geen airco-beslisgebieden voor niet-airco templates; de installateursweergave toont schildersantwoorden i.p.v. “Ruimte toevoegen”.
 
 ## Rol binnen de centrale opname
 

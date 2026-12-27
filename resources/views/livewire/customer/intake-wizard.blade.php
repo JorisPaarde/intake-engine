@@ -7,12 +7,17 @@
 @php
     $wizardChromeActive = ! ($completed || ($waitingForPrefill ?? false));
 @endphp
+{{-- Korte viewport / toetsenbord (≤500px hoog): document-scroll i.p.v. vaste 100dvh, zodat invoer+knoppen bruikbaar blijven. --}}
 <div
-    class="mx-auto flex max-w-lg flex-col px-4 pt-4 sm:px-6 {{ $wizardChromeActive ? 'h-[100dvh] max-h-[100dvh]' : 'min-h-[100dvh] pb-8' }}"
+    class="mx-auto flex max-w-lg flex-col px-4 pt-4 sm:px-6 {{ $wizardChromeActive ? 'h-[100dvh] max-h-[100dvh] [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:max-h-none' : 'min-h-[100dvh] pb-8' }}"
     data-testid="customer-wizard-shell"
 >
     @if ($wizardChromeActive)
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3" data-testid="customer-wizard-scroll">
+        <div
+            class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
+            data-testid="customer-wizard-scroll"
+            data-wizard-step="{{ $activeStepKey }}"
+        >
     @endif
 
     <div data-testid="customer-wizard-chrome">
@@ -1110,7 +1115,11 @@
             if (! panel) {
                 return false;
             }
-            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (typeof window.__intakeWizardScrollIntoView === 'function') {
+                window.__intakeWizardScrollIntoView(panel, { behavior: 'smooth', block: 'center' });
+            } else {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
             return true;
         };
 
@@ -1121,6 +1130,30 @@
             // Livewire morph kan net na de event nog DOM bijwerken.
             setTimeout(() => { scrollToMismatch(); }, 50);
             setTimeout(() => { scrollToMismatch(); }, 200);
+        });
+    });
+
+    $wire.on('wizard-scroll-top', () => {
+        queueMicrotask(() => {
+            if (typeof window.__intakeWizardScrollTop === 'function') {
+                window.__intakeWizardScrollTop();
+            }
+        });
+    });
+
+    $wire.on('wizard-scroll-to-error', () => {
+        const scrollToError = () => {
+            if (typeof window.__intakeWizardScrollToError !== 'function') {
+                return false;
+            }
+            return window.__intakeWizardScrollToError();
+        };
+        queueMicrotask(() => {
+            if (scrollToError()) {
+                return;
+            }
+            setTimeout(() => { scrollToError(); }, 50);
+            setTimeout(() => { scrollToError(); }, 200);
         });
     });
 </script>

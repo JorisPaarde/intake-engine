@@ -1,6 +1,6 @@
 # Backlog — Digitale Opname
 
-> **Documentversie:** 5.49 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 5.50 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 De **enige backlog** van dit project: al het werk dat bewust niet in de afgeronde MVP-fasen 1–6 zit (zie `docs/implementation-plan.md`), plus nieuw ontdekt werk. Proces en statusregels: zie [AGENTS.md § Backlogproces](../AGENTS.md#backlogproces).
 De MVP-bouwstenen staan historisch onder E1–E5. De productfase E6–E10 is op 2026-07-30 geïmplementeerd en volgt het [productmodel](product-model.md): één centrale technische opname na een bestaande aanvraag, meerdere bijdragers, beslisgereedheid en voor airco afzonderlijke koel-, condens- en stroomverbindingen.
@@ -749,7 +749,7 @@ Historische MVP-epic: leverde samenvatting, aandachtspunten, fotokwaliteit/-afle
 - **Status:** done · **Datum:** 2026-12-27 · **Prioriteit:** high · **Epic:** E1/E7 · **Volgt op:** BL-186 / #348 · **Aanleiding:** staging-regressie na flex-footer: demobanner+kop buiten scroll → ~12 px middenvlak
 - **Doel:** op lage schermen (telefoon liggend, toetsenbord) blijven vraag, invoervelden en knoppen bereikbaar voor airco én schilders (demo en gewone opnames), zonder dat de knoppenbalk keuzes overlapt.
 - **Acceptatie:** chrome in `customer-wizard-scroll`; footer erbuiten; Pest `KlantwizardLageSchermenLayoutTest`; viewport-checks 844×390 / 390×844 / 1440×900.
-- **Resultaat:** demobanner/kop scrollen mee; `h-[100dvh]` + `interactive-widget=resizes-content`; bedankadres houdt postcode+plaats bij elkaar.
+- **Resultaat:** demobanner/kop scrollen mee; `h-[100dvh]` + `interactive-widget=resizes-content`; stapwissel scroll-top / fout-scroll / autosave behoudt positie; ≤500 px hoog → document-scroll; bedankadres houdt postcode+plaats bij elkaar.
 
 ### BL-186 — Schildersopname branche-template + demo-flow
 

@@ -83,7 +83,9 @@ function assertWizardChromeInsideScroll(callable $makeIntake): void
         ->and($footerPos)->toBeGreaterThan($scrollClosePos)
         ->and($html)->toContain('overflow-y-auto')
         ->and($html)->toContain('h-[100dvh]')
-        ->and($html)->toContain('max-h-[100dvh]');
+        ->and($html)->toContain('max-h-[100dvh]')
+        ->and($html)->toContain('data-wizard-step=')
+        ->and($html)->toContain('[@media(max-height:500px)]:h-auto');
 }
 
 test('klantwizard schilders: chrome in scroll, footer erbuiten (lage schermen)', function () {
@@ -117,4 +119,52 @@ test('bedankpagina houdt postcode en plaats bij elkaar', function () {
 
     expect($html)->toMatch('/whitespace-nowrap[^>]*>\s*2037 GR Haarlem\s*</')
         ->and($html)->toContain('Bernadottelaan 273');
+});
+
+test('validatiefout op Volgende dispatcht wizard-scroll-to-error zonder stapwissel', function () {
+    $this->seed(IntakeTemplateSeeder::class);
+    $this->withoutVite();
+
+    $intake = lageSchermenSchildersIntake();
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token]);
+    $fromKey = (string) $component->get('activeStepKey');
+
+    $component->call('next', $fromKey)
+        ->assertSet('activeStepKey', $fromKey)
+        ->assertSet('showMissing', true)
+        ->assertDispatched('wizard-scroll-to-error')
+        ->assertNotDispatched('wizard-scroll-top');
+});
+
+test('Volgende en Vorige dispatchen wizard-scroll-top bij echte stapwissel', function () {
+    $this->seed(IntakeTemplateSeeder::class);
+    $this->withoutVite();
+
+    $intake = lageSchermenSchildersIntake();
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token]);
+    $fromKey = (string) $component->get('activeStepKey');
+
+    $component
+        ->set('form.paint_scope.value', 'exterior')
+        ->call('next', $fromKey)
+        ->assertNotSet('activeStepKey', $fromKey)
+        ->assertDispatched('wizard-scroll-top');
+
+    $component->call('previous')
+        ->assertSet('activeStepKey', $fromKey)
+        ->assertDispatched('wizard-scroll-top');
+});
+
+test('autosave binnen dezelfde stap dispatcht geen wizard-scroll-top', function () {
+    $this->seed(IntakeTemplateSeeder::class);
+    $this->withoutVite();
+
+    $intake = lageSchermenSchildersIntake();
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token]);
+    $stepKey = (string) $component->get('activeStepKey');
+
+    $component
+        ->set('form.paint_scope.value', 'exterior')
+        ->assertSet('activeStepKey', $stepKey)
+        ->assertNotDispatched('wizard-scroll-top');
 });

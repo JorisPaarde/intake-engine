@@ -50,3 +50,106 @@ document.addEventListener(
     },
     true,
 );
+
+/**
+ * BL-187: scrollpositie van de wizard.
+ * - Nieuwe stap → terug naar boven (Volgende/Vorige/auto/goToMissing).
+ * - Autosave (zelfde data-wizard-step) → positie behouden.
+ * - Validatiefout → foutmelding/veld in beeld.
+ */
+const wizardScrollEl = () => document.querySelector('[data-testid="customer-wizard-scroll"]');
+
+window.__intakeWizardScrollTop = () => {
+    const scroll = wizardScrollEl();
+    if (scroll instanceof HTMLElement) {
+        scroll.scrollTop = 0;
+    }
+    // Korte viewport / toetsenbord: document-scroll-modus (overflow visible).
+    try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    } catch {
+        window.scrollTo(0, 0);
+    }
+};
+
+window.__intakeWizardScrollIntoView = (target, options = {}) => {
+    if (! (target instanceof HTMLElement)) {
+        return;
+    }
+    const scroll = wizardScrollEl();
+    const behavior = options.behavior === 'smooth' ? 'smooth' : 'auto';
+    if (scroll instanceof HTMLElement && scroll.contains(target) && getComputedStyle(scroll).overflowY !== 'visible') {
+        const delta = target.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+        const top = Math.max(0, scroll.scrollTop + delta - (typeof options.offset === 'number' ? options.offset : 12));
+        scroll.scrollTo({ top, behavior });
+        return;
+    }
+    target.scrollIntoView({
+        behavior,
+        block: options.block === 'start' ? 'start' : 'center',
+    });
+};
+
+window.__intakeWizardScrollToError = () => {
+    const target =
+        document.querySelector('[data-testid="step-missing-alert"]')
+        || document.querySelector('[data-testid="must-accept-refusal"]')
+        || document.querySelector('[data-testid="footer-mismatch-warning"]')
+        || document.querySelector('[data-testid="customer-wizard-scroll"] [role="alert"]')
+        || document.querySelector('[data-testid="customer-wizard-scroll"] .text-\\[\\#a84832\\]');
+    if (! (target instanceof HTMLElement)) {
+        return false;
+    }
+    window.__intakeWizardScrollIntoView(target, { behavior: 'smooth', block: 'center' });
+    return true;
+};
+
+(() => {
+    let lastStep = null;
+
+    const syncWizardStepScroll = () => {
+        const scroll = wizardScrollEl();
+        if (! (scroll instanceof HTMLElement)) {
+            return;
+        }
+        const step = scroll.getAttribute('data-wizard-step') || '';
+        if (step === lastStep) {
+            return;
+        }
+        const hadStep = lastStep !== null && lastStep !== '';
+        lastStep = step;
+        // Eerste paint / lege stap: niet forceren. Stapwissel: wel naar boven.
+        if (hadStep && step !== '') {
+            window.__intakeWizardScrollTop();
+        }
+    };
+
+    const bind = () => {
+        if (typeof Livewire === 'undefined' || typeof Livewire.hook !== 'function') {
+            return;
+        }
+        if (window.__intakeWizardStepScrollBound) {
+            return;
+        }
+        window.__intakeWizardStepScrollBound = true;
+        Livewire.hook('morph.updated', () => {
+            queueMicrotask(syncWizardStepScroll);
+        });
+        Livewire.hook('commit', ({ succeed }) => {
+            succeed(() => {
+                queueMicrotask(syncWizardStepScroll);
+                requestAnimationFrame(syncWizardStepScroll);
+            });
+        });
+    };
+
+    document.addEventListener('livewire:init', bind);
+    if (typeof Livewire !== 'undefined') {
+        bind();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncWizardStepScroll);
+    } else {
+        syncWizardStepScroll();
+    }
+})();
