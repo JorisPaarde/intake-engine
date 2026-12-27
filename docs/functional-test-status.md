@@ -1,6 +1,6 @@
 # Functionele teststatus
 
-> **Documentversie:** 2.58 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
+> **Documentversie:** 2.59 · **Laatste update:** 2026-12-27 · Onderhoud: zie [AGENTS.md](../AGENTS.md)
 
 Handmatig bijgehouden overzicht van wat functioneel is getest (en wat nog niet).
 
@@ -12,6 +12,7 @@ Laatste testsessie: 2026-12-10 (staging Profielbeheer pilots Jamie / De Kwast / 
 
 | Onderdeel | Status | Getest op | Notities |
 |-----------|--------|-----------|----------|
+| Klantwizard lage landscape (BL-187) | todo | — | Na merge: airco- én schildersdemo op 844×390 — vraag+invoer+Volgende zichtbaar/bereikbaar (kop mag scrollen); 390×844 en 1440×900: knoppen overlappen geen opties; bedankt postcode+plaats niet afgebroken. |
 | Schildersopname 6-stappen + demo (BL-186) | todo | — | Na merge staging: `/demo/start?template=schilders` → create → klantpad; 390+1440 stap 2 buiten: alle woningopties leesbaar boven de knoppenbalk (geen overlap); geen valse “Beantwoord eerst…” bij binnenkomst; bedankt “schilder”; detail/werkplek zonder airco-tekst; aandachtspunt “geen overzichtsfoto” alleen zonder foto. |
 | Profielbeheer website-start (BL-185) | todo | — | Staging `/profielbeheer/start?branche=schilder` 390+1440: kop/prijs/formulier zonder «Profielbeheer»; POST → redirect flow met «Heb je al een Google-bedrijfsprofiel?» bij ontbrekende Places-key. |
 | Profielbeheer mail+brief (BL-175) | done | 2026-12-10 | Eerste staging-run Jamie/De Kwast/MC 390+1440 (pre-UX-fix). Hertest ná #328: zie «Profielbeheer UX-fix». |

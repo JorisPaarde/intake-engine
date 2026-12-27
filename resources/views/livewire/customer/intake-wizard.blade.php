@@ -2,15 +2,20 @@
     $company = $intake->company;
 @endphp
 
-{{-- Actieve wizard: viewport-kolom met scrollbaar midden + voettekst buiten de scroll (geen overlap). --}}
+{{-- Actieve wizard: viewport-kolom; kop+vraag scrollen samen, voettekst blijft buiten de scroll (geen overlap).
+     Demobanner/kop zitten IN de scroll — anders blijft op lage landscape (~390 px) bijna geen ruimte voor de vraag. --}}
 @php
     $wizardChromeActive = ! ($completed || ($waitingForPrefill ?? false));
 @endphp
 <div
-    class="mx-auto flex max-w-lg flex-col px-4 pt-4 sm:px-6 {{ $wizardChromeActive ? 'h-[100svh] max-h-[100svh]' : 'min-h-[100svh] pb-8' }}"
+    class="mx-auto flex max-w-lg flex-col px-4 pt-4 sm:px-6 {{ $wizardChromeActive ? 'h-[100dvh] max-h-[100dvh]' : 'min-h-[100dvh] pb-8' }}"
     data-testid="customer-wizard-shell"
 >
-    <div class="{{ $wizardChromeActive ? 'shrink-0' : '' }}">
+    @if ($wizardChromeActive)
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3" data-testid="customer-wizard-scroll">
+    @endif
+
+    <div data-testid="customer-wizard-chrome">
         {{-- BL-169: demobanner alleen op stap 1. --}}
         @if (($showWizardIntro ?? false) && $intake->is_demo && ! $completed)
             <x-demo-scope-notice variant="banner" :short-customer="$demoShortCustomer ?? false" data-testid="demo-scope-banner" />
@@ -79,10 +84,6 @@
         </header>
     </div>
 
-    @if ($wizardChromeActive)
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3" data-testid="customer-wizard-scroll">
-    @endif
-
     @if ($waitingForPrefill ?? false)
         <div
             class="flex flex-1 flex-col justify-center rounded-xl border border-[#dde2da] bg-white p-6 shadow-sm"
@@ -119,8 +120,20 @@
                 <dl class="mt-3 space-y-2 text-sm">
                     @if ($completionSummary['address'] !== null)
                         <div class="flex items-start justify-between gap-3">
-                            <dt class="text-[#5e6862]">Adres</dt>
-                            <dd class="max-w-[60%] text-right font-medium text-[#18201d]">{{ $completionSummary['address'] }}</dd>
+                            <dt class="shrink-0 text-[#5e6862]">Adres</dt>
+                            <dd class="min-w-0 max-w-[70%] text-right font-medium text-[#18201d]" data-testid="thank-you-address">
+                                @php
+                                    $thankYouStreet = trim((string) ($intake->address_line ?? ''));
+                                    $thankYouPostalCity = trim($intake->formattedPostalCode().' '.($intake->address_city ?? ''));
+                                @endphp
+                                @if ($thankYouStreet !== '' && $thankYouPostalCity !== '')
+                                    <span class="break-words">{{ $thankYouStreet }},</span>
+                                    {{-- Houd postcode + plaats bij elkaar (geen afbreuk na “2037 GR”). --}}
+                                    <span class="whitespace-nowrap">{{ $thankYouPostalCity }}</span>
+                                @else
+                                    {{ $completionSummary['address'] }}
+                                @endif
+                            </dd>
                         </div>
                     @endif
                     @if ($completionSummary['room_count'] > 0)
@@ -944,7 +957,7 @@
     @endunless
 
     @if ($wizardChromeActive)
-        </div>{{-- /customer-wizard-scroll --}}
+        </div><!-- /customer-wizard-scroll -->
     @endif
 
     @unless ($completed || ($waitingForPrefill ?? false))
