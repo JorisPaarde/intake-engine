@@ -14,6 +14,8 @@ Status: BL-175 + BL-177–BL-185 (website-start `/profielbeheer/start` + round 1
 | `brief` | Schilders via QR/brief → bestaande landingspagina + `aanvraag.py` (ongewijzigd) | 0 (€79/mnd, geen «gratis») |
 | `website` | Nieuwe klanten via jpwebcreation.nl → `/profielbeheer/start` | 0 (€79/mnd, geen «gratis») |
 
+Een niet-schilder moet worden geïmporteerd met --entry=mail of met een expliciete branche. profielbeheer:import en POST /internal/profielbeheer/import gebruiken standaard entry=brief. Zonder expliciete branche geldt entry brief als schilder.
+
 ## Routes
 
 | Route | Doel |

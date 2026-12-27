@@ -109,8 +109,8 @@ final class RenderMailPreviewsCommand extends Command
         /** @var list<array{file: string, out: string, data: array<string, mixed>, access_mail?: bool}> $jobs */
         $jobs = [
             ['file' => 'mail/aanbod.txt', 'out' => 'jamie-aanbod', 'data' => $jamieBase],
-            ['file' => 'mail/aanbod.txt', 'out' => 'de-kwast-aanbod', 'data' => $kwastBase],
-            ['file' => 'mail/start-brief.txt', 'out' => 'de-kwast-start-brief', 'data' => $kwastBase],
+            ['file' => 'mail/aanbod-schilder.txt', 'out' => 'de-kwast-aanbod', 'data' => $kwastBase],
+            ['file' => 'mail/start-brief-schilder.txt', 'out' => 'de-kwast-start-brief', 'data' => $kwastBase],
             ['file' => 'mail/toegang-heeft-profiel.txt', 'out' => 'jamie-toegang', 'data' => $jamieBase, 'access_mail' => true],
             ['file' => 'mail/toegang-heeft-profiel.txt', 'out' => 'bibalie-toegang', 'data' => $bibalieBase, 'access_mail' => true],
             ['file' => 'mail/toegang-niet-geclaimd.txt', 'out' => 'mc-van-galen-toegang', 'data' => $mcBase, 'access_mail' => true],
@@ -121,9 +121,9 @@ final class RenderMailPreviewsCommand extends Command
             ['file' => 'reminders/toegang-heeft-profiel-dag5.txt', 'out' => 'jamie-toegang-dag5', 'data' => $jamieBase, 'access_mail' => true],
             ['file' => 'reminders/toegang-geen-profiel-dag5.txt', 'out' => 'de-kwast-toegang-dag5', 'data' => $kwastBase, 'access_mail' => true],
             ['file' => 'mail/maandelijks.txt', 'out' => 'jamie-maandelijks', 'data' => $jamieBase],
-            ['file' => 'mail/maandelijks.txt', 'out' => 'de-kwast-maandelijks', 'data' => $kwastBase],
+            ['file' => 'mail/maandoverzicht-schilder.txt', 'out' => 'de-kwast-maandelijks', 'data' => [...$kwastBase, 'geen_cijfers' => true, 'heeft_cijfers' => false, 'heeft_werk' => false]],
             ['file' => 'mail/fotos.txt', 'out' => 'jamie-fotos', 'data' => $jamieBase],
-            ['file' => 'mail/fotos.txt', 'out' => 'de-kwast-fotos', 'data' => $kwastBase],
+            ['file' => 'mail/fotos-schilder.txt', 'out' => 'de-kwast-fotos', 'data' => $kwastBase],
             ['file' => 'mail/fotos.txt', 'out' => 'bibalie-fotos', 'data' => $bibalieBase],
             ['file' => 'mail/einde-proef.txt', 'out' => 'jamie-einde-proef', 'data' => $jamieBase],
             ['file' => 'mail/einde-proef-bedankt.txt', 'out' => 'jamie-einde-proef-bedankt', 'data' => $jamieBase],

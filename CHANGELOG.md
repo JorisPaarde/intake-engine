@@ -6,6 +6,8 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- **Profielbeheer schildersmaandoverzicht:** opslag via profielbeheer:schilders-maandoverzicht eist een geldige maand YYYY-MM. De schildersmaandmail wordt niet verstuurd als er geen geldige maand is opgeslagen.
+- **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
 - **CI schildersdemo-test:** SchildersDemoUxTest definieert demoFunnelLatestDemoUser(), demoFunnelFactoryIntake() en demoFunnelSession() zelf. De restpuntentest hangt niet meer af van SchildersDemoFunnelTest.php in dezelfde shard of hetzelfde parallelle proces. Alleen deze test gebruikte die helpers buiten dat bestand.
 
 
@@ -27,6 +29,8 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Changed
 
+- **Profielbeheer schilders herkenning en maandwerk:** expliciete branche gaat voor; briefimport en bron profielcheck-dossier tellen als schilder; geen deelstringmatch op schilderij. Maandwerk komt uit handmatige invoer via profielbeheer:schilders-maandoverzicht. Zonder bekend werk wordt de maandmail niet als «Dit deed ik» verstuurd. Cijfers alleen uit Prestaties met periode.
+- **Profielbeheer schilders:** start-, aanbod-, foto- en maandmail en de De Kwast-previews gebruiken een schildersvariant zonder reviewbeloften. Het maandoverzicht laat ontbrekende cijfers en fixturegetallen weg. Het fotoscherm zegt bij schilders dat foto's optioneel zijn. Airco en andere klanten houden de bestaande teksten. Geen mail verstuurd.
 - **Schildersdemo restpunten:** paneelkop «Kies hoe je verder wilt», hulpzin noemt «Aanvraag niet passend», controle-overzicht en rapport tonen familie.jansen@example.com (opslag blijft @demo.invalid), bedankkop «Zo ging het», onjuiste PDF-zin weg in de schildersdemo, PC-12 «Voorgestelde route». Het rapportantwoord «E-mailadres» toont ook familie.jansen@example.com. Bij «Extra foto vragen» staat alleen bij template schilders Foto voorgeselecteerd, met label «Wat vraag je?». Airco en Profielbeheer houden Tekst en krijgen geen label.
 - **Schildersdemo UX/FV:** alleen de schildersdemo krijgt een knop Gebruik een voorbeeldfoto, toont familie.jansen@example.com in plaats van @demo.invalid (opslag blijft niet-bezorgbaar), zet het voorstelblok onder de dossierkeuzes, verbergt Klanttaak en Werkwijze, voegt de twee demobedankblokken samen, houdt bij een fout op stap 2 de kop in beeld en maakt het demolabel donkerder. Airco en de echte klantflow blijven gelijk. UX-11 ongewijzigd.
 

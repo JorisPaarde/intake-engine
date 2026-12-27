@@ -447,6 +447,9 @@
                 </p>
             @else
                 <p class="mt-3 text-sm text-[#414b45]">Kies de foto’s van je telefoon of computer. Je kunt er meerdere tegelijk kiezen.</p>
+                @if ($isSchildersProfiel ?? false)
+                    <p class="mt-2 text-sm text-[#414b45]" data-testid="photos-optional">Foto’s zijn welkom, maar niet nodig. Zonder foto’s begin ik met berichten zonder foto.</p>
+                @endif
                 <label class="{{ $btnPrimary }} mt-4 cursor-pointer" data-testid="photo-choose-label">
                     <span>Foto’s kiezen</span>
                     <input type="file" wire:model="photoUploads" multiple accept="image/*" class="sr-only" data-testid="photo-input">

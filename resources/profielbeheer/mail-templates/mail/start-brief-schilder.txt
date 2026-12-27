@@ -1,0 +1,23 @@
+---
+id: start-brief-schilder
+subject: Je Google-profiel: ik heb je gegevens klaargezet
+button_label: Bekijk je gegevens
+button_url: {{formulier_url}}
+---
+{{begroeting}}
+
+Bedankt voor je ja. Ik heb je gegevens al klaargezet.
+
+Ik houd je Google-bedrijfsprofiel bij: het profiel dat mensen zien als ze je bedrijf in Google of Google Maps opzoeken. Elke maand plaats ik 4 berichten over jouw schilderwerk, ik houd je categorieën, diensten en foto's op orde en je krijgt een korte mail met wat ik gedaan heb. Geen opstartkosten.
+
+Het abonnement is {{prijs_maand_excl}} per maand {{btw}}: de oprichtersprijs voor de eerste {{oprichters_aantal}} schilders (wie later instapt betaalt {{prijs_regulier_excl}} per maand {{btw}}). Het start meteen. Je krijgt elke maand een factuur per mail. Je zegt per maand op.
+
+Dit gebeurt nu:
+1. Jij tikt aan of je gegevens kloppen: {{formulier_url}}
+2. Je geeft me toegang tot je Google-profiel, zonder wachtwoord. Daarover krijg je een aparte mail van me.
+3. Je stuurt me een paar foto's van je werk. Dat is optioneel; zonder foto's begin ik met berichten zonder foto.
+
+[{{button_label}}]({{formulier_url}})
+
+Groet,
+Joris

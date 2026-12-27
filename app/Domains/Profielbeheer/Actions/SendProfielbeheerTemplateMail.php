@@ -7,8 +7,11 @@ namespace App\Domains\Profielbeheer\Actions;
 use App\Domains\Profielbeheer\Models\ProfielbeheerCase;
 use App\Domains\Profielbeheer\Support\AccessMailGate;
 use App\Domains\Profielbeheer\Support\MailTemplateRenderer;
+use App\Domains\Profielbeheer\Support\SchildersMaandoverzicht;
+use App\Domains\Profielbeheer\Support\SchildersProfielbeheer;
 use App\Mail\ProfielbeheerAccessMail;
 use App\Mail\ProfielbeheerProfileReady;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
 
@@ -83,7 +86,17 @@ final class SendProfielbeheerTemplateMail
         }
 
         $raw = (string) file_get_contents($path);
-        $rendered = $this->renderer->render($raw, $this->mergeData($case));
+        $data = $this->mergeData($case);
+        if ($mailKey === 'maandelijks' && SchildersProfielbeheer::matches($case) && ($data['heeft_werk'] ?? false) !== true) {
+            throw new InvalidArgumentException('Geen maandwerk bekend. De mail wordt niet als «Dit deed ik» verstuurd.');
+        }
+        if ($mailKey === 'maandelijks' && SchildersProfielbeheer::matches($case)) {
+            $stored = SchildersMaandoverzicht::stored($case);
+            if (! SchildersMaandoverzicht::isValidMonth(is_array($stored) ? ($stored['maand'] ?? null) : null)) {
+                throw new InvalidArgumentException('Geen geldige maand opgeslagen. De schildersmaandmail wordt niet verstuurd.');
+            }
+        }
+        $rendered = $this->renderer->render($raw, $data);
 
         Mail::to($to)->send(new ProfielbeheerAccessMail($case, [
             'subject' => $rendered['subject'],
@@ -101,15 +114,17 @@ final class SendProfielbeheerTemplateMail
 
     private function resolveTemplatePath(ProfielbeheerCase $case, string $mailKey): ?string
     {
+        $schilder = SchildersProfielbeheer::matches($case);
+
         return match ($mailKey) {
             'day0' => AccessMailGate::templateRelativePath($case, 'day0'),
             'day2' => AccessMailGate::templateRelativePath($case, 'day2'),
             'day5' => AccessMailGate::templateRelativePath($case, 'day5'),
             'claim' => 'mail/toegang-niet-geclaimd.txt',
-            'aanbod' => 'mail/aanbod.txt',
-            'start-brief' => 'mail/start-brief.txt',
-            'fotos' => 'mail/fotos.txt',
-            'maandelijks' => 'mail/maandelijks.txt',
+            'aanbod' => $schilder ? 'mail/aanbod-schilder.txt' : 'mail/aanbod.txt',
+            'start-brief' => $schilder ? 'mail/start-brief-schilder.txt' : 'mail/start-brief.txt',
+            'fotos' => $schilder ? 'mail/fotos-schilder.txt' : 'mail/fotos.txt',
+            'maandelijks' => $schilder ? 'mail/maandoverzicht-schilder.txt' : 'mail/maandelijks.txt',
             'einde-proef' => 'mail/einde-proef.txt',
             'einde-proef-bedankt' => 'mail/einde-proef-bedankt.txt',
             default => null,
@@ -149,9 +164,7 @@ final class SendProfielbeheerTemplateMail
                 : 'Hoi Joris, hierbij foto\'s van een klus',
             'jamie_openingsregel' => false,
             'maand' => now()->translatedFormat('F'),
-            'keer_gevonden' => '—',
-            'keer_gebeld' => '—',
-            'nieuwe_reviews' => '—',
+            ...$this->maandoverzichtData($case),
             'cta_label' => 'Stuur foto\'s voor volgende maand',
             'samenvatting_werk' => 'het werk van deze maand',
             'factuur_start' => now()->addMonth()->startOfMonth()->translatedFormat('j F'),
@@ -159,5 +172,52 @@ final class SendProfielbeheerTemplateMail
             'no_access_step' => AccessMailGate::accessStepDone($case),
             'access_just_received' => ! AccessMailGate::accessStepDone($case),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function maandoverzichtData(ProfielbeheerCase $case): array
+    {
+        $schilder = SchildersProfielbeheer::matches($case);
+        $stored = $schilder ? SchildersMaandoverzicht::stored($case) : null;
+        $heeftWerk = is_array($stored) && ($stored['heeft_werk'] ?? false) === true;
+        $heeftCijfers = is_array($stored) && ($stored['heeft_cijfers'] ?? false) === true;
+
+        $data = [
+            'keer_gevonden' => $schilder ? null : '—',
+            'keer_gebeld' => $schilder ? null : '—',
+            'nieuwe_reviews' => $schilder ? null : '—',
+            'heeft_werk' => $heeftWerk,
+            'werk_regels' => $heeftWerk ? (string) ($stored['werk_regels'] ?? '') : '',
+            'heeft_cijfers' => $heeftCijfers,
+            'geen_cijfers' => $schilder && ! $heeftCijfers,
+            'cijfer_regels' => $heeftCijfers ? (string) ($stored['cijfer_regels'] ?? '') : '',
+            'periode' => $heeftCijfers ? (string) ($stored['periode'] ?? '') : '',
+        ];
+
+        if ($schilder) {
+            $data['maand'] = self::storedMonthName(is_array($stored) ? ($stored['maand'] ?? null) : null);
+        }
+
+        return $data;
+    }
+
+    private static function storedMonthName(mixed $maand): string
+    {
+        if (! is_string($maand) && ! is_numeric($maand)) {
+            return '';
+        }
+        $maand = trim((string) $maand);
+        if ($maand === '') {
+            return '';
+        }
+        if (preg_match('/^(\d{4})-(\d{2})$/', $maand, $parts) === 1) {
+            return Carbon::createFromDate((int) $parts[1], (int) $parts[2], 1)
+                ->locale('nl')
+                ->translatedFormat('F');
+        }
+
+        return $maand;
     }
 }
