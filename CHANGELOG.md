@@ -7,6 +7,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 ### Fixed
 
 - **Profielbeheer schildersmaandoverzicht:** onderwerp, werkzin en cijferzin gebruiken de opgeslagen maand, niet de verzenddatum. Novemberwerk dat in december wordt verstuurd, noemt november.
+- **CI schildersdemo-test:** SchildersDemoUxTest definieert demoFunnelLatestDemoUser(), demoFunnelFactoryIntake() en demoFunnelSession() zelf. De restpuntentest hangt niet meer af van SchildersDemoFunnelTest.php in dezelfde shard of hetzelfde parallelle proces. Alleen deze test gebruikte die helpers buiten dat bestand.
 
 
 ### Added
