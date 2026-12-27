@@ -203,6 +203,18 @@
             tone="intake"
             :title="$uploadControlTitle"
         />
+        @if (($intake->is_demo ?? false) && ! ($isAircoIntake ?? true) && $existingUploads->isEmpty())
+            <button
+                type="button"
+                wire:click="useSchildersDemoSamplePhoto(@js($composite))"
+                wire:loading.attr="disabled"
+                wire:target="useSchildersDemoSamplePhoto"
+                class="mt-3 min-h-11 w-full rounded-xl border border-[#dde2da] bg-white px-4 text-sm font-semibold text-[#18201d] disabled:opacity-60"
+                data-testid="demo-sample-photo"
+            >
+                Gebruik een voorbeeldfoto
+            </button>
+        @endif
         @error('photo')
             <p class="mt-2 text-sm text-[#a84832]">{{ $message }}</p>
         @enderror

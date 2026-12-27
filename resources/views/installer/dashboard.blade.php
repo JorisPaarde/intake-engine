@@ -72,7 +72,7 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="font-medium text-gray-900">{{ $intake->customer_name }}</p>
-                                    <p class="mt-0.5 truncate text-sm text-gray-600">{{ $intake->customer_email }}</p>
+                                    <p class="mt-0.5 truncate text-sm text-gray-600">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $intake->customer_email) }}</p>
                                     <div class="mt-2 flex flex-wrap items-center gap-2">
                                         <span @class([
                                             'inline-flex rounded px-2.5 py-0.5 text-xs font-medium',
@@ -161,7 +161,7 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-gray-600">{{ $intake->customer_email }}</td>
+                                    <td class="px-4 py-3 text-gray-600">{{ \App\Domains\Intake\Support\DemoReadableEmail::display($intake, $intake->customer_email) }}</td>
                                     <td class="px-4 py-3 text-gray-600">{{ $intake->templateVersion?->template?->name ?? '—' }}</td>
                                     <td class="px-4 py-3">
                                         <span @class([
