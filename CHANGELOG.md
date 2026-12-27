@@ -32,6 +32,7 @@ Alle noemenswaardige wijzigingen aan dit project. Bijhouden is verplicht per PR 
 
 ### Fixed
 
+- Schilders P3 (E17–E22): vierde dossieractie “Aanvraag niet passend”; e-mail- en telefoonveld met passend toetsenbord; demomelding claimt geen opgehaald adres; werkwijze pas na padkeuze; voortgang volgt de stappositie; na een aanvulling toont de status “Nieuwe aanvulling”. Airco ongewijzigd.
 - Schildersdemo: een afgeronde klantlink die opnieuw wordt geopend toont in dezelfde demosessie opnieuw “Bekijk dit dossier als schilder” en “Vraag mijn voorstel aan”. Buiten die sessie en bij airco blijft “Naar de homepage”.
 
 - Schildersopname: bij afronden door de klant worden gecorrigeerde naam, e-mail, telefoon, postcode en adres (niet-leeg) overgenomen in de intake-hoofdgegevens, zodat dossierkop, contactlinks en de kopieerbare offertesamenvatting de gecorrigeerde gegevens tonen. Bij een andere postcode wordt de oude plaats gewist, omdat de klantflow geen plaatsveld heeft. Airco ongewijzigd; geen mail, geen migratie.
