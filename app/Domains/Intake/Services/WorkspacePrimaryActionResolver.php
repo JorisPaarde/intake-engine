@@ -95,6 +95,15 @@ final class WorkspacePrimaryActionResolver
         Collection $proposedCustomerTasks,
         Collection $openAreas,
     ): array {
+        // Ronde 3: tijdens wachten op de klant is de oude keuze niet de volgende stap.
+        if ($this->isSchildersSurvey($intake) && $intake->status === IntakeStatus::AwaitingCustomer) {
+            return [
+                'href' => '#demo-customer-task',
+                'label' => 'Klanttaak bekijken',
+                'summary' => 'Je wacht op de aanvulling van de klant.',
+            ];
+        }
+
         if (CurrentReviewDecision::for($intake) === ReviewDecision::SiteVisitNeeded) {
             if ($this->isSchildersSurvey($intake)) {
                 return [
