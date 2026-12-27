@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domains\Intake\Exceptions\CustomerLinkUnavailableException;
+use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Services\PublicDemoSession;
 use App\Http\Middleware\EnsureCustomerIntakeAccess;
 use App\Http\Middleware\EnsureDevAccess;
 use App\Http\Middleware\LogServerErrorResponses;
@@ -93,10 +95,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $demoDossierUrl = null;
             $demoProposalUrl = null;
-            $demoSession = app(\App\Domains\Intake\Services\PublicDemoSession::class);
+            $demoSession = app(PublicDemoSession::class);
             if (
                 $e->reason === 'used'
-                && $e->intake instanceof \App\Domains\Intake\Models\Intake
+                && $e->intake instanceof Intake
                 && $demoSession->isSchildersDemo($request)
             ) {
                 $demoDossierUrl = $demoSession->dossierUrl($request, $e->intake);
