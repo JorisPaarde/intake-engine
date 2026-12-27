@@ -61,11 +61,47 @@ final class SurveyTemplates
     }
 
     /**
+     * Naam waarmee de klant de ontvanger noemt: de bedrijfsnaam, anders “je schilder” / “je installateur”.
+     */
+    public static function customerPartnerName(?string $companyName, string $templateKey): string
+    {
+        $name = trim((string) $companyName);
+
+        return $name !== '' ? $name : 'je '.self::customerPartnerNoun($templateKey);
+    }
+
+    /**
+     * Klanttekst voor een niet-airco opname: de gedeelde fototeksten spreken van “installateur”,
+     * een schildersklant leest “schilder” (K3). Airco-teksten blijven ongewijzigd.
+     */
+    public static function customerWording(string $text, string $templateKey): string
+    {
+        if ($templateKey === '' || self::isAirco($templateKey)) {
+            return $text;
+        }
+
+        return str_replace(
+            ['installateurs', 'Installateurs', 'installateur', 'Installateur'],
+            ['schilders', 'Schilders', 'schilder', 'Schilder'],
+            $text,
+        );
+    }
+
+    /**
      * Korte samenvatting: “Schildersaanvraag …” / “Airco-aanvraag …”.
      */
     public static function requestSummaryNoun(string $templateKey): string
     {
         return self::isSchilders($templateKey) ? 'Schildersaanvraag' : 'Airco-aanvraag';
+    }
+
+    /**
+     * Rolnaam van de gebruiker aan installateurszijde: “installateur” (airco) of “schilder” (alle
+     * andere survey-templates). Een onbekende/lege sleutel valt terug op airco.
+     */
+    public static function installerRoleNoun(string $templateKey): string
+    {
+        return ($templateKey === '' || self::isAirco($templateKey)) ? 'installateur' : 'schilder';
     }
 
     public static function defaultKey(): string

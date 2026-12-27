@@ -1,4 +1,6 @@
 @php
+    // “installateur” (airco) of “schilder” — teksten volgen het template van de opname.
+    $installerRoleNoun = \App\Domains\Intake\Support\SurveyTemplates::installerRoleNoun($intake->templateKey());
     $subjectRecords = $subject?->records ?? collect();
     $photoSuggestions = $subjectRecords
         ->filter(
@@ -127,7 +129,10 @@
                         $displayValue = preg_replace('/\bm2\b/u', 'm²', $displayValue) ?? $displayValue;
                         $uncertainty = is_string($assumption->value['_uncertainty'] ?? null)
                             ? $assumption->value['_uncertainty']
-                            : 'Nog te beoordelen door de installateur';
+                            : 'Nog te beoordelen door de '.$installerRoleNoun;
+                        if ($installerRoleNoun !== 'installateur') {
+                            $uncertainty = str_ireplace('installateur', $installerRoleNoun, $uncertainty);
+                        }
                         $provenanceLabel = is_string($assumption->value['_provenance_label'] ?? null)
                             ? $assumption->value['_provenance_label']
                             : 'aanname';
@@ -177,7 +182,9 @@
                         'feasibility' => 'Kan de haalbaarheid beïnvloeden',
                         'materials' => 'Kan het materiaal beïnvloeden',
                         'cost' => 'Kan de prijs beïnvloeden',
-                        'installation' => 'Kan de montage beïnvloeden',
+                        'installation' => $installerRoleNoun === 'installateur'
+                            ? 'Kan de montage beïnvloeden'
+                            : 'Kan de uitvoering beïnvloeden',
                         default => 'Notitie',
                     };
                 @endphp
@@ -236,11 +243,13 @@
                     <p class="text-sm leading-relaxed text-gray-800">@if (isset($note->value['_field_label'])){{ $note->value['_field_label'] }}: @endif{{ $note->value['text'] ?? $note->value['_display_value'] ?? '' }}</p>
                     <p class="mt-1 text-xs text-gray-500">
                         {{ match ($note->method) {
-                            'installer_confirmed' => 'Door installateur bevestigd',
-                            'installer_adjusted' => 'Door installateur aangepast en bevestigd',
-                            'installer_corrected' => 'Vervangen door installateurscorrectie',
+                            'installer_confirmed' => 'Door '.$installerRoleNoun.' bevestigd',
+                            'installer_adjusted' => 'Door '.$installerRoleNoun.' aangepast en bevestigd',
+                            'installer_corrected' => $installerRoleNoun === 'installateur'
+                                ? 'Vervangen door installateurscorrectie'
+                                : 'Vervangen door correctie van de schilder',
                             'on_site' => 'Ter plaatse vastgesteld',
-                            default => 'Door installateur toegevoegd',
+                            default => 'Door '.$installerRoleNoun.' toegevoegd',
                         } }}
                     </p>
                 </div>

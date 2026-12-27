@@ -27,9 +27,12 @@ use App\Domains\Intake\Services\PdokAddressService;
 use App\Domains\Intake\Services\PublicDemoSession;
 use App\Domains\Intake\Services\RebuildIntakeReportHtml;
 use App\Domains\Intake\Services\WorkspacePrimaryActionResolver;
+use App\Domains\Intake\Support\CurrentReviewDecision;
 use App\Domains\Intake\Support\CustomerConsentPresenter;
+use App\Domains\Intake\Support\CustomerTaskAvailability;
 use App\Domains\Intake\Support\CustomerTaskStatusPresenter;
 use App\Domains\Intake\Support\FollowUpEvidenceReview;
+use App\Domains\Intake\Support\SchildersQuoteSummary;
 use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\AircoConnectionStatus;
 use App\Enums\AircoOptionStatus;
@@ -245,6 +248,11 @@ class IntakeController extends Controller
         $followUpReview = $followUpEvidenceReview->present($intake, $intake->followUpRounds);
         $customerTaskStatus = app(CustomerTaskStatusPresenter::class)->present($intake);
         $customerConsent = app(CustomerConsentPresenter::class)->present($intake);
+        $isAircoDossier = $dossier['is_airco_dossier'];
+        // Schilders: na “Offerte voorbereiden” een kopieerbare samenvatting (antwoorden + foto’s) in het dossier.
+        $quoteSummaryText = ! $isAircoDossier && CurrentReviewDecision::isPrepareQuote($intake)
+            ? app(SchildersQuoteSummary::class)->build($intake)
+            : null;
 
         return view('installer.intakes.show', [
             'intake' => $intake,
@@ -267,6 +275,9 @@ class IntakeController extends Controller
             'proposalAlreadyApproved' => $proposalAlreadyApproved,
             'approvalBlockers' => $approvalBlockers,
             'hasOpenAiProposals' => $hasOpenAiProposals,
+            'isAircoDossier' => $isAircoDossier,
+            'quoteSummaryText' => $quoteSummaryText,
+            'customerTaskBlockedReason' => CustomerTaskAvailability::blockedReason($intake),
         ]);
     }
 

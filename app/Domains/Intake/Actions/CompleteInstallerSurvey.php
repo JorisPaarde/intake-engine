@@ -36,6 +36,11 @@ final class CompleteInstallerSurvey
             ]);
         }
 
+        // Niet-airco (schilders) kent geen voorstel om goed te keuren (BL-186).
+        if (! $intake->isAircoSurvey()) {
+            return $this->completeWithoutProposal($intake, $installer);
+        }
+
         $this->decisionReadiness->recalculate($intake);
         $assessment = $this->decisionReadiness->bulkApprovalAssessment($intake->fresh() ?? $intake);
 
@@ -176,5 +181,46 @@ final class CompleteInstallerSurvey
         SynthesizeSurveyDossierJob::dispatch($completed->id);
 
         return $completed;
+    }
+
+    /**
+     * Schilders / niet-airco: geen systeemkeuze of routes om te keuren. Afronden zet de opname
+     * alleen op afgerond, zodat de schilder daarna kan beoordelen.
+     */
+    private function completeWithoutProposal(Intake $intake, User $installer): Intake
+    {
+        return DB::transaction(function () use ($intake, $installer): Intake {
+            $intake = Intake::query()->whereKey($intake->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($intake->status, [IntakeStatus::Cancelled, IntakeStatus::AwaitingCustomer], true)) {
+                throw ValidationException::withMessages([
+                    'intake' => 'Deze opname kan nu niet worden afgerond.',
+                ]);
+            }
+
+            $this->surveyProgress->markStarted($intake);
+
+            if (! in_array($intake->status, [IntakeStatus::Completed, IntakeStatus::Reviewed], true)) {
+                $intake->update([
+                    'status' => IntakeStatus::Completed,
+                    'completed_at' => now(),
+                    'reviewed_at' => null,
+                ]);
+
+                IntakeActivityEvent::query()->create([
+                    'intake_id' => $intake->id,
+                    'actor_type' => 'user',
+                    'actor_id' => $installer->id,
+                    'event' => 'installer_survey_completed',
+                    'properties' => [
+                        'selected_installation_option_id' => null,
+                        'approved_connection_count' => 0,
+                    ],
+                    'created_at' => now(),
+                ]);
+            }
+
+            return $intake->fresh() ?? $intake;
+        }, 3);
     }
 }

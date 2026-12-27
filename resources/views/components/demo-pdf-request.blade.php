@@ -4,8 +4,32 @@
 
 @php
     $hasPdf = (bool) ($intake->report?->hasPdf());
+    // Schildersdemo: geen PDF-formulier maar een weg terug naar het voorstel (H5).
+    $proposalUrl = app(\App\Domains\Intake\Services\PublicDemoSession::class)->proposalUrl(request());
 @endphp
 
+@if ($proposalUrl !== null)
+<section
+    id="demo-pdf-request"
+    {{ $attributes->merge(['class' => 'rounded-3xl border border-sky-200 bg-sky-50 p-5 shadow-sm sm:p-6']) }}
+    data-demo-anchor="proposal-cta"
+>
+    <p class="eyebrow">Afronden · demo</p>
+    <p class="mt-2 max-w-2xl text-xl font-semibold leading-snug text-gray-950">
+        Wil je dit voor je eigen schildersbedrijf? Ik stuur je mijn schriftelijke voorstel met kosten.
+    </p>
+    <div class="mt-4">
+        <a
+            href="{{ $proposalUrl }}"
+            rel="noopener"
+            data-testid="demo-proposal-cta"
+            class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-marketing-green-dark px-5 py-2 text-sm font-semibold text-white transition hover:bg-marketing-green focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+            Vraag mijn voorstel aan
+        </a>
+    </div>
+</section>
+@else
 <section
     id="demo-pdf-request"
     {{ $attributes->merge(['class' => 'rounded-3xl border border-sky-200 bg-sky-50 p-5 shadow-sm sm:p-6']) }}
@@ -14,7 +38,7 @@
     <p class="eyebrow">Afronden · demorapport</p>
     <h3 class="mt-2 text-xl font-semibold text-gray-950">Wil je het demorapport als PDF?</h3>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gray-700">
-        Vul je e-mailadres in. We sturen het rapport van deze demosessie. We noteren dit adres ook als
+        Vul je e-mailadres in. Ik stuur je het rapport van deze demo. Ik noteer dit adres ook als
         kennismakingsaanvraag — zonder klantgegevens uit de demo.
     </p>
 
@@ -53,3 +77,4 @@
         </p>
     @endif
 </section>
+@endif

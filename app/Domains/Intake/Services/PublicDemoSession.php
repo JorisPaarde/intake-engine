@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Intake\Services;
 
 use App\Domains\Intake\Models\Intake;
+use App\Domains\Intake\Support\DemoReturnLink;
 use App\Domains\Intake\Support\SurveyTemplates;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -39,17 +40,81 @@ final class PublicDemoSession
      */
     public function workspaceReturnUrl(Request $request, Intake $intake): ?string
     {
-        if (! $intake->is_demo || ! $request->hasSession() || ! $this->isActive($request)) {
-            return null;
-        }
-
-        $user = $request->user();
-
-        if (! $user instanceof User || $user->company_id !== $intake->company_id) {
+        if (! $this->ownsDemoIntake($request, $intake)) {
             return null;
         }
 
         return route('intakes.workspace', $intake);
+    }
+
+    /**
+     * Dossier-URL voor «Bekijk dit dossier als schilder» op het klantbedankscherm:
+     * onder dezelfde voorwaarden als {@see self::workspaceReturnUrl()}.
+     */
+    public function dossierUrl(Request $request, Intake $intake): ?string
+    {
+        if (! $this->ownsDemoIntake($request, $intake)) {
+            return null;
+        }
+
+        return route('intakes.show', $intake);
+    }
+
+    /**
+     * Draait deze browser een actieve schildersdemo?
+     */
+    public function isSchildersDemo(Request $request): bool
+    {
+        return $request->hasSession()
+            && $this->isActive($request)
+            && SurveyTemplates::isSchilders($this->templateKey($request));
+    }
+
+    /**
+     * Teruglink naar het voorstelformulier op de landingspagina (alleen schildersdemo).
+     * Gebruikt de bij de start gevalideerde URL (incl. UTM); ontbreekt die, dan de fallback.
+     */
+    public function proposalUrl(Request $request): ?string
+    {
+        if (! $this->isSchildersDemo($request)) {
+            return null;
+        }
+
+        $stored = $request->session()->get('public_demo_return_url');
+
+        if (is_string($stored) && $stored !== '' && DemoReturnLink::isTrustedUrl($stored)) {
+            return $stored;
+        }
+
+        return DemoReturnLink::fallbackUrl();
+    }
+
+    /**
+     * Maximaal aantal opnames in één demosessie.
+     */
+    public function maxIntakes(): int
+    {
+        return max(1, (int) config('intake.demo.max_intakes', 3));
+    }
+
+    /**
+     * Heeft deze demosessie het maximum aantal opnames bereikt? De telling is het aantal ids
+     * in {@see self::allowedIntakeIds()}; een geladen voorbeelddossier telt dus mee.
+     */
+    public function hasReachedIntakeLimit(Request $request): bool
+    {
+        return count($this->allowedIntakeIds($request)) >= $this->maxIntakes();
+    }
+
+    private function ownsDemoIntake(Request $request, Intake $intake): bool
+    {
+        if (! $intake->is_demo || ! $request->hasSession() || ! $this->isActive($request)) {
+            return false;
+        }
+
+        $user = $request->user();
+
+        return $user instanceof User && $user->company_id === $intake->company_id;
     }
 
     public function expiresAt(Request $request): ?Carbon
@@ -153,6 +218,7 @@ final class PublicDemoSession
             'public_demo_path_chosen',
             'public_demo_scenario_loaded',
             'public_demo_template_key',
+            'public_demo_return_url',
         ];
     }
 

@@ -1,5 +1,35 @@
 @php
-    $copy = match ($reason ?? 'unavailable') {
+    // K3: schildersklanten lezen de bedrijfsnaam / “je schilder”; airco houdt “je installateur”.
+    $linkIntake = ($intake ?? null) instanceof \App\Domains\Intake\Models\Intake ? $intake : null;
+    $linkTemplateKey = $linkIntake !== null ? $linkIntake->templateKey() : '';
+    $isSchildersLink = $linkTemplateKey !== '' && ! \App\Domains\Intake\Support\SurveyTemplates::isAirco($linkTemplateKey);
+    $partner = $isSchildersLink
+        ? \Illuminate\Support\Str::ucfirst(\App\Domains\Intake\Support\SurveyTemplates::customerPartnerName($linkIntake?->company?->name, $linkTemplateKey))
+        : null;
+    // Midden in een zin: bedrijfsnamen houden hun hoofdletter, “Je schilder” wordt “je schilder”.
+    $partnerInline = $partner === 'Je schilder' ? 'je schilder' : $partner;
+    $copy = $isSchildersLink ? match ($reason ?? 'unavailable') {
+        'used' => [
+            'title' => 'Deze link is al gebruikt',
+            'body' => 'Je hebt deze opname al afgerond. '.$partner.' bekijkt de gegevens. Je hoeft niets meer te doen.',
+        ],
+        'replaced' => [
+            'title' => 'Deze link werkt niet meer',
+            'body' => $partner.' heeft je een nieuwere link gestuurd. Gebruik de link uit het laatste bericht.',
+        ],
+        'revoked', 'disabled' => [
+            'title' => 'Deze link werkt niet meer',
+            'body' => $partner.' heeft deze link uitgeschakeld. Vraag om een nieuwe link als er nog iets openstaat.',
+        ],
+        'expired' => [
+            'title' => 'Deze link is verlopen',
+            'body' => 'De geldigheid van deze link is voorbij. Vraag '.$partnerInline.' om een nieuwe link.',
+        ],
+        default => [
+            'title' => 'Deze link is niet meer geldig',
+            'body' => 'Je kunt deze pagina niet meer openen. Vraag '.$partnerInline.' om een nieuwe link als dat nodig is.',
+        ],
+    } : match ($reason ?? 'unavailable') {
         'used' => [
             'title' => 'Deze link is al gebruikt',
             'body' => 'Je hebt deze opname al afgerond. Je installateur bekijkt de gegevens. Je hoeft niets meer te doen.',

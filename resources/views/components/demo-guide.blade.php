@@ -8,6 +8,8 @@
     $ttl = max(1, (int) config('intake.demo.ttl_hours', 2));
     $activeStep = is_string($step) && $step !== '' ? $step : null;
     $pathChooseUrl = $intake ? route('demo.path.choose', $intake) : null;
+    $isSchildersDemo = request()->hasSession()
+        && app(\App\Domains\Intake\Services\PublicDemoSession::class)->isSchildersDemo(request());
 @endphp
 
 <div
@@ -18,6 +20,7 @@
         csrf: @js(csrf_token()),
         createUrl: @js(route('intakes.create')),
         ttlHours: @js($ttl),
+        isSchilders: @js($isSchildersDemo),
     })"
     x-cloak
     class="relative z-[60]"

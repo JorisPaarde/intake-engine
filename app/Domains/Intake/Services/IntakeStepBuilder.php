@@ -20,6 +20,7 @@ use App\Domains\Intake\Support\RoomAreaAcceptance;
 use App\Domains\Intake\Support\RoomLabelResolver;
 use App\Domains\Intake\Support\SharedRoomAnswers;
 use App\Domains\Intake\Support\SimpleCustomerFlow;
+use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\QuestionType;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -742,6 +743,33 @@ final class IntakeStepBuilder
             if ($reviewPage) {
                 $title = 'Dit hebben we gevonden';
                 $description = 'Kijk even of het klopt. Klopt iets niet? Schrijf het erbij. Daarna kun je versturen.';
+
+                // Schilders: controle-overzicht met jouw eigen antwoorden en een Wijzigen-knop per blok.
+                if (($question->meta['review_kind'] ?? null) === 'answers') {
+                    $reviewTitle = $question->meta['review_title'] ?? null;
+                    $reviewDescription = $question->meta['review_description'] ?? null;
+                    $title = is_string($reviewTitle) && $reviewTitle !== '' ? $reviewTitle : 'Controleer je aanvraag';
+                    $description = is_string($reviewDescription) && $reviewDescription !== ''
+                        ? $reviewDescription
+                        : 'Kijk of alles klopt. Daarna kun je versturen.';
+                }
+            }
+
+            // Eigen kop/ondertitel per vraag (bijv. toestemmingsstap): `{partner}` = bedrijfsnaam.
+            $stepTitleMeta = $question->meta['step_title'] ?? null;
+            if (is_string($stepTitleMeta) && trim($stepTitleMeta) !== '') {
+                $title = trim($stepTitleMeta);
+            }
+            $stepDescriptionMeta = $question->meta['step_description'] ?? null;
+            if (is_string($stepDescriptionMeta) && trim($stepDescriptionMeta) !== '') {
+                $description = str_replace(
+                    '{partner}',
+                    SurveyTemplates::customerPartnerName(
+                        $intake->company?->name,
+                        $intake->templateKey(),
+                    ),
+                    trim($stepDescriptionMeta),
+                );
             }
 
             $step = [

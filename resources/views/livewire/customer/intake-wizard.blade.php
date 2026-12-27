@@ -68,7 +68,7 @@
                                 <svg class="h-3.5 w-3.5 shrink-0 text-[#5e6862]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.432.012l-3.25-3.167a1 1 0 1 1 1.394-1.434l2.53 2.465 6.538-6.617a1 1 0 0 1 1.464-.006Z" clip-rule="evenodd" />
                                 </svg>
-                                {{ $saveMessage }}
+                                {{ \App\Domains\Intake\Support\SurveyTemplates::customerWording($saveMessage, (string) ($customerTemplateKey ?? '')) }}
                             </span>
                             <span class="text-xs text-[#5e6862]" aria-hidden="true">·</span>
                         @endif
@@ -117,7 +117,11 @@
         <div class="flex flex-1 flex-col justify-center rounded-xl border border-[#dde2da] bg-white p-6 shadow-sm" data-testid="customer-thank-you">
             <h1 class="text-2xl font-extrabold tracking-tight text-[#18201d]">Bedankt</h1>
             <p class="mt-3 text-sm leading-relaxed text-[#5e6862]" data-testid="thank-you-timeline">
-                Jouw deel is compleet. We hebben je gegevens doorgestuurd naar je {{ $partnerNoun }}. Die reageert meestal {{ $completionSummary['response_within'] }}. Als er nog iets nodig is, neemt de {{ $partnerNoun }} contact met je op.
+                @if ($isAircoIntake ?? true)
+                    Jouw deel is compleet. We hebben je gegevens doorgestuurd naar je {{ $partnerNoun }}. Die reageert meestal {{ $completionSummary['response_within'] }}. Als er nog iets nodig is, neemt de {{ $partnerNoun }} contact met je op.
+                @else
+                    Jouw deel is compleet. Je gegevens zijn doorgestuurd naar {{ $partnerName }}. {{ $partnerName }} reageert meestal {{ $completionSummary['response_within'] }}. Als er nog iets nodig is, neemt {{ $partnerName }} contact met je op.
+                @endif
             </p>
 
             <div class="mt-5 rounded-xl border border-[#dde2da] bg-[#f7f8f6] px-4 py-4" data-testid="thank-you-summary">
@@ -151,13 +155,33 @@
                         <dt class="text-[#5e6862]">Foto’s</dt>
                         <dd class="font-medium text-[#18201d]">{{ $completionSummary['photo_count'] }}</dd>
                     </div>
-                    @foreach ($completionSummary['highlights'] as $highlight)
-                        <div class="flex items-start justify-between gap-3">
-                            <dt class="text-[#5e6862]">{{ $highlight['label'] }}</dt>
-                            <dd class="max-w-[60%] text-right font-medium text-[#18201d]">{{ $highlight['value'] }}</dd>
-                        </div>
-                    @endforeach
+                    @if (($completionSummary['answer_groups'] ?? []) === [])
+                        @foreach ($completionSummary['highlights'] as $highlight)
+                            <div class="flex items-start justify-between gap-3">
+                                <dt class="text-[#5e6862]">{{ $highlight['label'] }}</dt>
+                                <dd class="max-w-[60%] text-right font-medium text-[#18201d]">{{ $highlight['value'] }}</dd>
+                            </div>
+                        @endforeach
+                    @endif
                 </dl>
+                {{-- M3: alle antwoorden en het foto-overzicht, per blok. --}}
+                @if (($completionSummary['answer_groups'] ?? []) !== [])
+                    <div class="mt-4 space-y-4 border-t border-[#dde2da] pt-4" data-testid="thank-you-answers">
+                        @foreach ($completionSummary['answer_groups'] as $answerGroup)
+                            <section data-testid="thank-you-answer-group">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-[#5e6862]">{{ $answerGroup['title'] }}</p>
+                                <dl class="mt-1 space-y-1.5 text-sm">
+                                    @foreach ($answerGroup['items'] as $answerItem)
+                                        <div class="flex items-start justify-between gap-3">
+                                            <dt class="text-[#5e6862]">{{ $answerItem['label'] }}</dt>
+                                            <dd class="max-w-[60%] break-words text-right font-medium text-[#18201d]">{{ $answerItem['value'] }}</dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            </section>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             @if ($intake->is_demo)
@@ -168,6 +192,8 @@
                     variant="complete"
                     :short-customer="$demoShortCustomer ?? false"
                     :installer-return-url="$demoInstallerReturnUrl"
+                    :is-schilders="! ($isAircoIntake ?? true)"
+                    :proposal-url="$demoProposalUrl ?? null"
                 />
             @else
                 <p class="mt-3 text-sm leading-relaxed text-[#5e6862]" data-testid="customer-close-hint">
@@ -404,10 +430,13 @@
         @php
             $isMustAcceptStep = $question !== null
                 && \App\Domains\Intake\Support\MustAcceptQuestions::requiresAcceptance($question);
+            // H6: een groep met tekstvelden (schilders: adres en contact) toont óók de topmelding.
+            $isTextFieldGroup = ($step['kind'] ?? 'question') === 'question_group'
+                && ! ($isAircoIntake ?? true);
             $showTopRequiredAlert = $showMissing
                 && empty($photoNeedsOverride)
                 && ! $isMustAcceptStep
-                && ! in_array($question?->type->value ?? '', ['long_text', 'short_text'], true);
+                && ($isTextFieldGroup || ! in_array($question?->type->value ?? '', ['long_text', 'short_text'], true));
         @endphp
         {{-- Afronden-lijst of gewone validatiefout. Must-accept/tekst: alleen veldmelding (geen dubbele). --}}
         @if ($showMissing && $completionMissing !== [])
@@ -429,6 +458,8 @@
                                     <span class="font-normal text-[#5e6862]"> — foto nog niet goed</span>
                                 @elseif (($item['reason'] ?? '') === 'required_photo')
                                     <span class="font-normal text-[#5e6862]"> — nog geen foto</span>
+                                @elseif (($item['reason'] ?? '') === 'invalid_format')
+                                    <span class="font-normal text-[#5e6862]"> — controleer dit</span>
                                 @elseif (($item['reason'] ?? '') === 'must_accept')
                                     <span class="font-normal text-[#5e6862]"> — {{ \App\Domains\Intake\Support\MustAcceptQuestions::missingRequirementHint($item['question_key'] ?? null) }}</span>
                                 @endif
@@ -439,7 +470,7 @@
             </div>
         @elseif ($showTopRequiredAlert)
             <div class="mb-4 rounded-xl border border-[#eac3b4] bg-white px-4 py-3 text-sm text-[#a84832]" role="alert" aria-live="assertive" data-testid="step-missing-alert">
-                Beantwoord eerst deze verplichte vraag.
+                {{ ($topRequiredMessage ?? null) ?: 'Beantwoord eerst deze verplichte vraag.' }}
             </div>
         @elseif (! $showMissing && ($distantPhotoIssues ?? []) !== [] && empty($isLastStep))
             @php
@@ -498,7 +529,7 @@
                         <svg class="mt-0.5 h-4 w-4 shrink-0 text-[var(--tenant-primary)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                         </svg>
-                        <span>{{ $prefillNotice[$composite] }}</span>
+                        <span>{{ \App\Domains\Intake\Support\SurveyTemplates::customerWording((string) $prefillNotice[$composite], (string) ($customerTemplateKey ?? '')) }}</span>
                     </div>
                 @endif
                 <div class="rounded-xl border border-[#dde2da] bg-white p-4 shadow-sm">
@@ -667,13 +698,20 @@
                                                     <span class="text-[#a84832]">*</span>
                                                 @endif
                                             </label>
+                                            @php
+                                                $groupFieldError = ($groupFieldErrors ?? [])[$groupComposite] ?? null;
+                                            @endphp
                                             <input
                                                 id="field-{{ $groupComposite }}"
                                                 type="text"
                                                 wire:model.blur="form.{{ $groupComposite }}.text"
-                                                class="block min-h-11 w-full rounded-xl border-[#dde2da] shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
+                                                class="block min-h-11 w-full rounded-xl shadow-sm focus:border-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)] {{ $groupFieldError !== null ? 'border-[#a84832]' : 'border-[#dde2da]' }}"
                                                 @if ($groupState['required']) required @endif
+                                                @if ($groupFieldError !== null) aria-invalid="true" aria-describedby="error-{{ $groupComposite }}" @endif
                                             >
+                                            @if ($groupFieldError !== null)
+                                                <p id="error-{{ $groupComposite }}" class="mt-1 text-sm text-[#a84832]" role="alert" data-testid="field-error-{{ $groupQuestion->key }}">{{ $groupFieldError }}</p>
+                                            @endif
                                             @if ($groupQuestion->help_text)
                                                 <p class="mt-1 text-xs text-[#5e6862]">{{ $groupQuestion->help_text }}</p>
                                             @endif
@@ -726,6 +764,15 @@
                                                 @endforeach
                                             </div>
                                         @elseif ($groupType === 'photo')
+                                            @php
+                                                // M1: bij een voorwaardelijk verplichte foto noemt de helptekst waarom.
+                                                $requiredPhotoHelp = ($groupState['required'] && ! $groupQuestion->is_required)
+                                                    ? \App\Domains\Intake\Support\ConditionalRequiredCopy::helpText($groupQuestion)
+                                                    : null;
+                                            @endphp
+                                            @if ($requiredPhotoHelp !== null)
+                                                <p class="mb-2 text-sm font-medium text-[#414b45]" data-testid="photo-required-help">{{ $requiredPhotoHelp }}</p>
+                                            @endif
                                             @include('livewire.customer.partials.photo-question-field', [
                                                 'question' => $groupQuestion,
                                                 'composite' => $groupComposite,
@@ -867,6 +914,8 @@
                             @case('boolean')
                                 @if (($step['review_page'] ?? false) === true && is_array($reviewFindings ?? null))
                                     @include('livewire.customer.partials.review-findings')
+                                @elseif (($step['review_page'] ?? false) === true && is_array($reviewAnswers ?? null))
+                                    @include('livewire.customer.partials.review-answers')
                                 @endif
                                 @if (\App\Domains\Intake\Support\MustAcceptQuestions::requiresAcceptance($question))
                                     <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#dde2da] px-4 py-3 has-[:checked]:border-[var(--tenant-primary)] has-[:checked]:bg-[#eef1ec]" data-testid="must-accept-checkbox">
@@ -879,7 +928,9 @@
                                     </label>
                                     @if ($showMissing && ! \App\Domains\Intake\Support\MustAcceptQuestions::isAccepted($form[$composite] ?? null))
                                         <p class="mt-2 text-sm text-[#a84832]" data-testid="must-accept-refusal">
-                                            {{ \App\Domains\Intake\Support\MustAcceptQuestions::refusalMessage($question->key) }}
+                                            {{ ($isAircoIntake ?? true)
+                                                ? \App\Domains\Intake\Support\MustAcceptQuestions::refusalMessage($question->key)
+                                                : \App\Domains\Intake\Support\MustAcceptQuestions::refusalMessage($question->key, $partnerName ?? null) }}
                                         </p>
                                     @endif
                                 @else

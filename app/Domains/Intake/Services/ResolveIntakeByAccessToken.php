@@ -26,6 +26,8 @@ final class ResolveIntakeByAccessToken
             if ($replaced instanceof IntakeReplacedAccessToken) {
                 throw new CustomerLinkUnavailableException(
                     reason: 'replaced',
+                    // Alleen voor de toon van de tekst (schilder/installateur), niet om toegang te geven.
+                    intake: Intake::query()->find($replaced->intake_id),
                     message: 'Deze link werkt niet meer.',
                 );
             }

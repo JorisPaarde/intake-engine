@@ -23,7 +23,7 @@ final class RequestDemoReportPdfController extends Controller
         if ($request->filled('website')) {
             return redirect()
                 ->back()
-                ->with('status', 'Bedankt. We sturen het demorapport zodra het klaar is.');
+                ->with('status', 'Bedankt. Ik stuur het demorapport zodra het klaar is.');
         }
 
         $result = $requestDemoReportPdf->handle(
@@ -33,7 +33,7 @@ final class RequestDemoReportPdfController extends Controller
         );
 
         $status = $result['emailed']
-            ? 'Het demorapport wordt naar '.$result['interest']->email.' gestuurd. We hebben je aanvraag ook als kennismaking genoteerd.'
+            ? 'Het demorapport wordt naar '.$result['interest']->email.' gestuurd. Ik heb je aanvraag ook als kennismaking genoteerd.'
             : 'Het demorapport is klaar om te downloaden. Je aanvraag is als kennismaking genoteerd'
                 .(config('mail.default') === 'log' ? ' (e-mail staat in deze omgeving uit).' : '.');
 

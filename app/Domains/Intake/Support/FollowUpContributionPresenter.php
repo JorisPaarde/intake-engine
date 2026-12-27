@@ -134,7 +134,7 @@ final class FollowUpContributionPresenter
 
             $room = $this->roomFor($intake, $task);
             $requestedKey = $this->requestedKey($task, $item->prompt);
-            $review = $this->reviewTarget($task, $room, $requestedKey);
+            $review = $this->reviewTarget($task, $room, $requestedKey, $intake->isAircoSurvey());
 
             $items[] = [
                 'task' => $task,
@@ -145,7 +145,7 @@ final class FollowUpContributionPresenter
                 'response_text' => $item->response_text,
                 'uploads' => $uploads,
                 'ai_facts' => array_values(array_unique($aiFacts)),
-                'installer_decides' => $this->installerDecidesCopy($task, $requestedKey),
+                'installer_decides' => $this->installerDecidesCopy($task, $requestedKey, $intake->isAircoSurvey()),
                 'heading' => $review['heading'],
                 'review_href' => $review['href'],
                 'review_label' => $review['label'],
@@ -196,8 +196,13 @@ final class FollowUpContributionPresenter
      * Capacity hints follow the requested key of the task (UX-uitkomst #15.2), not only the area.
      * Power copy follows structured task meta (route vs meterkast), never prompt keywords.
      */
-    private function installerDecidesCopy(ContributionTask $task, ?string $requestedKey): string
+    private function installerDecidesCopy(ContributionTask $task, ?string $requestedKey, bool $isAircoSurvey = true): string
     {
+        // Schilders: geen capaciteit/stroom/plaatsing — alleen wat het bewijs voor de offerte betekent.
+        if (! $isAircoSurvey) {
+            return 'Jij beslist wat dit bewijs betekent voor je offerte en de uitvoering.';
+        }
+
         $decisionAreaKey = $task->decision_area_key;
 
         if ($decisionAreaKey === 'capacity') {
@@ -288,7 +293,7 @@ final class FollowUpContributionPresenter
      *
      * @return array{heading: string, href: string, label: string, highlight_ids: list<string>}
      */
-    private function reviewTarget(ContributionTask $task, ?AircoRoom $room, ?string $requestedKey): array
+    private function reviewTarget(ContributionTask $task, ?AircoRoom $room, ?string $requestedKey, bool $isAircoSurvey = true): array
     {
         if ($room !== null) {
             return [
@@ -313,7 +318,8 @@ final class FollowUpContributionPresenter
 
         return [
             'heading' => 'Nieuw van klant',
-            'href' => '#workspace-open-items',
+            // Schilders hebben geen “Alle onderdelen”-overzicht; de antwoorden en foto’s zijn het dossier.
+            'href' => $isAircoSurvey ? '#workspace-open-items' : '#workspace-survey-answers',
             'label' => 'Beoordeel in opname',
             'highlight_ids' => [],
         ];

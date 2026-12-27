@@ -93,7 +93,19 @@ return [
         'ttl_hours' => (int) env('DEMO_TTL_HOURS', 2),
         'user_email' => env('DEMO_USER_EMAIL', 'demo@intake-engine.invalid'),
         'installer_password' => env('DEMO_INSTALLER_PASSWORD'),
-        'throttle_per_hour' => (int) env('DEMO_THROTTLE_PER_HOUR', 5),
+        // Max. demostarts per uur per IP (CGNAT/kantoor-IP's) — plus een strengere limiet per sessie.
+        'throttle_per_hour' => (int) env('DEMO_THROTTLE_PER_HOUR', 30),
+        'throttle_per_session_per_hour' => (int) env('DEMO_THROTTLE_PER_SESSION_PER_HOUR', 10),
+
+        // Max. opnames per demosessie (inclusief een eventueel geladen voorbeelddossier).
+        'max_intakes' => (int) env('DEMO_MAX_INTAKES', 3),
+
+        // Teruglink naar de landingspagina (H5): vast doeldomein + exacte pad-allowlist.
+        'return_base_url' => env('DEMO_RETURN_BASE_URL', 'https://jpwebcreation.nl'),
+        'return_paths' => [
+            '/schilders/voor-niets-rijden/',
+            '/schilders/eigen-aanvragen/',
+        ],
 
         // Default demo domain when POST /demo/start has no template (airco product funnel).
         'default_template_key' => env('DEMO_TEMPLATE_KEY', 'airco'),
@@ -114,6 +126,7 @@ return [
         // Tiptekst / placeholder op create — niet vooringevuld in het formulier.
         'customer_name' => env('DEMO_CUSTOMER_NAME', 'Familie de Vries'),
         'customer_email_domain' => '@demo.invalid',
+        'customer_phone' => '06 12345678',
         'request_reason' => env(
             'DEMO_REQUEST_REASON',
             'Twee slaapkamers op zolder koelen; het wordt daar te warm in de zomer.',

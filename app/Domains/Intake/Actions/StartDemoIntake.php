@@ -20,7 +20,7 @@ final class StartDemoIntake
         private readonly PublicDemoWorkspaceProvisioner $workspaceProvisioner,
     ) {}
 
-    public function handle(): User
+    public function handle(?string $templateKey = null): User
     {
         if (! (bool) config('intake.demo.enabled', true)) {
             throw ValidationException::withMessages([
@@ -31,7 +31,7 @@ final class StartDemoIntake
         $suffix = Str::lower((string) Str::ulid());
 
         try {
-            return $this->workspaceProvisioner->provision($suffix);
+            return $this->workspaceProvisioner->provision($suffix, $templateKey);
         } catch (Throwable $exception) {
             throw $exception;
         }

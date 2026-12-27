@@ -4,15 +4,27 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 {{ $showingDemoIntakes ? 'Demo-opnames' : 'Opnames' }}
             </h2>
-            @if ((! $showingDemoIntakes) || (($isPublicDemo ?? false) && ! ($publicDemoHasIntake ?? false)))
-                <a
-                    href="{{ route('intakes.create') }}"
-                    data-demo-anchor="dashboard-create"
-                    class="inline-flex items-center px-4 py-2 min-h-11 bg-marketing-green-dark border border-transparent rounded-md font-semibold text-sm text-white hover:bg-marketing-green focus:bg-marketing-green focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                >
-                    Nieuwe opname
-                </a>
-            @endif
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                @if ($isPublicDemo ?? false)
+                    <button
+                        type="button"
+                        data-confirm-dialog-open="demo-restart-dialog"
+                        data-testid="dashboard-restart-demo"
+                        class="inline-flex items-center justify-center px-4 py-2 min-h-11 bg-white border border-gray-300 rounded-md font-semibold text-sm text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    >
+                        Nieuwe demo starten
+                    </button>
+                @endif
+                @if ((! $showingDemoIntakes) || (($isPublicDemo ?? false) && ! ($demoLimitReached ?? false)))
+                    <a
+                        href="{{ route('intakes.create') }}"
+                        data-demo-anchor="dashboard-create"
+                        class="inline-flex items-center px-4 py-2 min-h-11 bg-marketing-green-dark border border-transparent rounded-md font-semibold text-sm text-white hover:bg-marketing-green focus:bg-marketing-green focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    >
+                        Nieuwe opname
+                    </a>
+                @endif
+            </div>
         </div>
     </x-slot>
 
@@ -24,9 +36,24 @@
                 </div>
             @endif
 
+            @if (($isPublicDemo ?? false) && ($demoLimitReached ?? false))
+                <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="demo-limit-message" role="status">
+                    <p>Je demo heeft al {{ (int) ($demoMaxIntakes ?? 3) }} opnames. Start een nieuwe demo om verder te testen.</p>
+                    <button
+                        type="button"
+                        data-confirm-dialog-open="demo-restart-dialog"
+                        class="mt-2 inline-flex items-center justify-center px-4 py-2 min-h-11 bg-marketing-green-dark border border-transparent rounded-md font-semibold text-sm text-white hover:bg-marketing-green focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    >
+                        Nieuwe demo starten
+                    </button>
+                </div>
+            @endif
+
             @if ($showingDemoIntakes)
                 <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    @if ($isPublicDemo ?? false)
+                    @if ($isSchildersDemo ?? false)
+                        Demo-overzicht: Je klant vult via een link binnen of buiten, onderdelen, staat, foto's en periode in. Jij kiest daarna: offerte, extra foto of langsgaan. Data is fictief en verdwijnt na {{ max(1, (int) config('intake.demo.ttl_hours', 2)) }} uur.
+                    @elseif ($isPublicDemo ?? false)
                         Demo-overzicht: je werkt als tijdelijke installateur. Data is fictief en verdwijnt na {{ max(1, (int) config('intake.demo.ttl_hours', 2)) }} uur.
                     @else
                         Demo-overzicht: je ziet alleen de tijdelijke, fictieve opname uit deze demosessie.
@@ -181,6 +208,13 @@
     </div>
 
     @if ($isPublicDemo ?? false)
+        <x-confirm-dialog
+            id="demo-restart-dialog"
+            title="Nieuwe demo starten?"
+            body="Je huidige demo wordt beëindigd. Demogegevens verdwijnen. Daarna start een schone demo."
+            :action="route('demo.start', ['template' => $demoTemplateKey ?? \App\Domains\Intake\Support\SurveyTemplates::AIRCO])"
+            confirm-label="Nieuwe demo starten"
+        />
         <x-demo-guide
             :step="session('demo_coachmark', session('public_demo_guide_step', 'welcome'))"
             :has-intake="$publicDemoHasIntake ?? false"

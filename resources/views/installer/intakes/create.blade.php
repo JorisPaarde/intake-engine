@@ -212,7 +212,7 @@
                         />
                         <p class="mt-1 text-sm text-gray-500" data-customer-email-help>
                             @if ($isPublicDemo)
-                                In de demo sturen we geen e-mail. Adresinvulling en AI werken wel. Na opslaan kies je hoe je verdergaat.
+                                In de demo verstuur ik geen e-mail. Adresinvulling en AI werken wel. Na opslaan kies je hoe je verdergaat.
                             @else
                                 Bij een klantopname sturen we de link automatisch. Bij zelf opnemen sturen we niets.
                             @endif

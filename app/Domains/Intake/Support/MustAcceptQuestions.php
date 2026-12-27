@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Intake\Support;
 
+use App\Domains\Intake\Models\Intake;
 use App\Domains\Intake\Models\IntakeQuestion;
 use App\Domains\Intake\Services\AnswerValueReader;
 use App\Enums\QuestionType;
@@ -51,12 +52,40 @@ final class MustAcceptQuestions
         return $comparable === true;
     }
 
-    public static function refusalMessage(?string $questionKey = null): string
+    /**
+     * @param  string|null  $partnerName  bedrijfsnaam of “je schilder” voor niet-airco opnames;
+     *                                    zonder naam blijft de vaste airco-tekst staan
+     */
+    public static function refusalMessage(?string $questionKey = null, ?string $partnerName = null): string
     {
-        return match ($questionKey) {
-            'truth_confirmation' => 'Vink dit aan om te versturen.',
-            default => 'Zonder je toestemming kunnen we je gegevens niet gebruiken. Neem contact op met je installateur.',
-        };
+        if ($questionKey === 'truth_confirmation') {
+            return 'Vink dit aan om te versturen.';
+        }
+
+        if ($partnerName !== null && trim($partnerName) !== '') {
+            return 'Zonder je toestemming kan '.trim($partnerName).' je gegevens niet gebruiken.';
+        }
+
+        return 'Zonder je toestemming kunnen we je gegevens niet gebruiken. Neem contact op met je installateur.';
+    }
+
+    /**
+     * Weigertekst voor een concrete opname: airco houdt de vaste tekst, andere templates
+     * (schilders) noemen de bedrijfsnaam of “je schilder” (L2/K3).
+     */
+    public static function refusalMessageForIntake(Intake $intake, ?string $questionKey = null): string
+    {
+        $intake->loadMissing(['company', 'templateVersion.template']);
+        $templateKey = (string) ($intake->templateVersion?->template?->key ?? '');
+
+        if ($templateKey === '' || SurveyTemplates::isAirco($templateKey)) {
+            return self::refusalMessage($questionKey);
+        }
+
+        return self::refusalMessage(
+            $questionKey,
+            SurveyTemplates::customerPartnerName($intake->company?->name, $templateKey),
+        );
     }
 
     public static function missingRequirementHint(?string $questionKey = null): string
@@ -69,6 +98,12 @@ final class MustAcceptQuestions
 
     public static function checkboxLabel(IntakeQuestion $question): string
     {
+        // L4: een template kan de volledige toestemmingszin bij het vinkje zetten.
+        $custom = $question->meta['checkbox_label'] ?? null;
+        if (is_string($custom) && trim($custom) !== '') {
+            return trim($custom);
+        }
+
         return match ($question->key) {
             'privacy_consent' => 'Ik geef toestemming',
             'truth_confirmation' => 'Ik heb alles naar waarheid ingevuld.',

@@ -17,6 +17,7 @@ use App\Domains\Intake\Support\CustomerCompletionSummary;
 use App\Domains\Intake\Support\SurveyTemplates;
 use App\Enums\IntakeStatus;
 use App\Livewire\Customer\IntakeWizard;
+use App\Models\Company;
 use App\Models\User;
 use Database\Seeders\IntakeTemplateSeeder;
 use Illuminate\Http\UploadedFile;
@@ -87,7 +88,7 @@ function schildersPhoto(Intake $intake, string $questionKey): void
     ));
 }
 
-test('schilders template publiceert als actieve survey-template v1', function () {
+test('schilders template publiceert als actieve survey-template (nieuwste versie v2, v1 blijft)', function () {
     $template = IntakeTemplate::query()->where('key', SurveyTemplates::SCHILDERS)->first();
 
     expect($template)->not->toBeNull()
@@ -98,7 +99,9 @@ test('schilders template publiceert als actieve survey-template v1', function ()
 
     $version = $template->latestPublishedVersion();
     expect($version)->not->toBeNull()
-        ->and($version->version)->toBe(1);
+        ->and($version->version)->toBe(2)
+        // Gepubliceerde versies zijn immutabel (ADR-0001): v1 blijft bestaan voor lopende opnames.
+        ->and($template->versions()->pluck('version')->sort()->values()->all())->toBe([1, 2]);
 
     $keys = $version->sections->flatMap(fn ($s) => $s->questions)->pluck('key')->all();
     expect($keys)->toContain(
@@ -393,7 +396,7 @@ test('create-formulier toont schilders en verbergt profielbeheer', function () {
         ->assertDontSee('>Profielbeheer<', false);
 });
 
-test('create met template_key schilders pint schildersversie', function () {
+test('create met template_key schilders pint de nieuwste schildersversie', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->post(route('intakes.store'), [
@@ -412,7 +415,7 @@ test('create met template_key schilders pint schildersversie', function () {
 
     $intake = Intake::query()->latest('id')->firstOrFail();
     expect($intake->templateVersion->template->key)->toBe(SurveyTemplates::SCHILDERS)
-        ->and($intake->templateVersion->version)->toBe(1);
+        ->and($intake->templateVersion->version)->toBe(2);
 });
 
 test('demo start met template=schilders zet sessie-template', function () {
@@ -576,8 +579,9 @@ test('korte samenvatting en detailpagina gebruiken schildersterminologie', funct
         ->assertDontSeeHtml('data-testid="approval-blocked-panel"');
 });
 
-test('bedankpagina noemt schilder in plaats van installateur', function () {
+test('bedankpagina noemt het bedrijf in plaats van installateur', function () {
     $intake = schildersIntake();
+    Company::query()->whereKey($intake->company_id)->update(['name' => 'Schildersbedrijf De Kwast']);
     $save = app(SaveIntakeAnswer::class);
     $save->handle($intake, 'paint_scope', null, ['value' => 'interior']);
     $save->handle($intake, 'interior_surfaces', null, ['values' => ['walls']]);
@@ -594,10 +598,13 @@ test('bedankpagina noemt schilder in plaats van installateur', function () {
     $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
     $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
 
+    // L2: neutrale klanttekst met de bedrijfsnaam, geen “we” en geen “je installateur”.
     Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
         ->set('completed', true)
-        ->assertSee('je schilder')
+        ->assertSee('Je gegevens zijn doorgestuurd naar Schildersbedrijf De Kwast.')
+        ->assertSee('Schildersbedrijf De Kwast reageert meestal')
         ->assertDontSee('je installateur')
+        ->assertDontSee('We hebben je gegevens doorgestuurd')
         ->assertSeeHtml('data-testid="thank-you-timeline"');
 });
 
@@ -642,4 +649,478 @@ test('AI-aandachtspunt zonder overzichtsfoto wordt verworpen als foto bestaat', 
     $codes = array_column($points, 'code');
     expect($codes)->not->toContain('missing_overview_photos')
         ->and($codes)->toContain('check_access');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Schildersfunnel-bevindingen 27 dec 2026 (K3, H6, M1, M2, M3, L2, L4)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Schilders-intake met een herkenbare bedrijfsnaam en volledige contactgegevens.
+ */
+function schildersFixIntake(string $companyName = 'Schildersbedrijf De Kwast'): Intake
+{
+    $intake = schildersIntake();
+    Company::query()->whereKey($intake->company_id)->update(['name' => $companyName]);
+    $intake->forceFill(['customer_phone' => '0612345678'])->save();
+
+    return $intake->fresh() ?? $intake;
+}
+
+/**
+ * Alle klantantwoorden van een buiten-opname, behalve toestemming en bevestiging.
+ */
+function schildersFixAnswerExteriorFlow(Intake $intake, string $condition = 'good', bool $withCloseup = false): void
+{
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['frames', 'fascia_gutter']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'terraced']);
+    $save->handle($intake, 'work_condition', null, ['value' => $condition]);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    if ($withCloseup) {
+        schildersPhoto($intake, 'damage_closeup_photos');
+    }
+    $save->handle($intake, 'desired_timing', null, ['value' => 'within_1_3_months']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '2037 GR']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Bernadottelaan 273']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Jan Jansen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0612345678']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'jan@example.com']);
+}
+
+function schildersFixAnswerConsent(Intake $intake): void
+{
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'privacy_consent', null, ['bool' => true]);
+    $save->handle($intake, 'truth_confirmation', null, ['bool' => true]);
+}
+
+function schildersFixHeading(string $html): string
+{
+    preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $html, $matches);
+
+    return trim(strip_tags($matches[1] ?? ''));
+}
+
+test('K3: schildersklant ziet nergens airco of installateur — wizard, foutmelding en bedankpagina', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake);
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token]);
+    $htmls = [$component->html()];
+
+    foreach (['paint_scope', 'exterior_surfaces', 'work_condition', 'access_notes', 'overview_photos', 'desired_timing', 'site_postal_code', 'privacy_consent', 'truth_confirmation'] as $questionKey) {
+        $component->call('goToMissing', $questionKey, null);
+        $htmls[] = $component->html();
+    }
+
+    // Privacy-foutmelding: toestemming niet aangevinkt.
+    $component->call('goToMissing', 'privacy_consent', null)->call('next');
+    $htmls[] = $component->html();
+
+    // Afronden zonder bevestiging, en de bedankpagina.
+    $component->set('completed', true);
+    $htmls[] = $component->html();
+
+    // Volledige pagina inclusief layout.
+    $htmls[] = $this->get(route('customer.intake.show', ['token' => $intake->access_token]))->assertOk()->getContent();
+
+    foreach ($htmls as $index => $html) {
+        $lower = mb_strtolower((string) $html);
+        expect($lower)->not->toContain('airco', "stap {$index} noemt airco")
+            ->and($lower)->not->toContain('installateur', "stap {$index} noemt installateur");
+    }
+});
+
+test('K3: privacy-foutmelding noemt het bedrijf; airco houdt zijn vaste tekst', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'privacy_consent', null)
+        ->call('next')
+        ->assertSee('Zonder je toestemming kan Schildersbedrijf De Kwast je gegevens niet gebruiken.')
+        ->assertDontSee('Neem contact op met je installateur')
+        ->assertDontSee('kunnen we je gegevens niet gebruiken');
+
+    expect(\App\Domains\Intake\Support\MustAcceptQuestions::refusalMessage('privacy_consent'))
+        ->toBe('Zonder je toestemming kunnen we je gegevens niet gebruiken. Neem contact op met je installateur.');
+});
+
+test('K3: klantmails voor schilders noemen geen airco of installateur', function () {
+    $intake = schildersFixIntake();
+
+    $mails = [
+        (new \App\Domains\Intake\Mail\CustomerIntakeLinkMail($intake))->render(),
+        (new \App\Domains\Intake\Mail\CustomerIntakeReminderMail($intake))->render(),
+        (new \App\Domains\Intake\Mail\CustomerFollowUpRequestMail($intake, new \App\Domains\Intake\Models\IntakeFollowUpRound))->render(),
+    ];
+
+    foreach ($mails as $index => $html) {
+        $lower = mb_strtolower($html);
+        expect($lower)->not->toContain('airco', "mail {$index} noemt airco")
+            ->and($lower)->not->toContain('installateur', "mail {$index} noemt installateur")
+            ->and($html)->toContain('Schildersbedrijf De Kwast');
+    }
+
+    // Airco blijft ongewijzigd.
+    $aircoVersion = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
+    $airco = Intake::factory()->create([
+        'created_by' => User::factory()->create()->id,
+        'intake_template_version_id' => $aircoVersion->id,
+        'status' => IntakeStatus::Sent,
+    ]);
+    expect((new \App\Domains\Intake\Mail\CustomerIntakeReminderMail($airco))->render())
+        ->toContain('Met jouw hulp kunnen we sneller je airco plaatsen.');
+    expect((new \App\Domains\Intake\Mail\CustomerFollowUpRequestMail($airco, new \App\Domains\Intake\Models\IntakeFollowUpRound))->render())
+        ->toContain('Je installateur heeft nog een paar antwoorden');
+});
+
+test('K3: verlopen en vervangen klantlink noemen het bedrijf, airco houdt de installateur', function () {
+    $intake = schildersFixIntake();
+    $user = User::query()->findOrFail($intake->created_by);
+    $oldToken = $intake->access_token;
+    app(\App\Domains\Intake\Actions\RegenerateIntakeAccessToken::class)->handle($intake, $user);
+
+    $replaced = $this->get(route('customer.intake.show', ['token' => $oldToken]))->assertStatus(410);
+    $replaced->assertSee('Schildersbedrijf De Kwast heeft je een nieuwere link gestuurd.')
+        ->assertDontSee('installateur');
+
+    $intake->forceFill(['status' => IntakeStatus::Completed])->save();
+    $used = $this->get(route('customer.intake.show', ['token' => $intake->fresh()->access_token]))->assertStatus(410);
+    $used->assertSee('Schildersbedrijf De Kwast bekijkt de gegevens.')
+        ->assertDontSee('installateur');
+
+    $aircoVersion = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
+    $airco = Intake::factory()->create([
+        'created_by' => User::factory()->create()->id,
+        'intake_template_version_id' => $aircoVersion->id,
+        'status' => IntakeStatus::Completed,
+        'access_token' => str_repeat('a', 64),
+    ]);
+    $this->get(route('customer.intake.show', ['token' => $airco->access_token]))
+        ->assertStatus(410)
+        ->assertSee('Je installateur bekijkt de gegevens.');
+});
+
+test('H6: contactgegevens uit de aanvraag staan vooraf ingevuld met Klopt dit?', function () {
+    $intake = schildersFixIntake();
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'site_postal_code', null)
+        ->assertSet('form.site_postal_code.text', '2037 GR')
+        ->assertSet('form.site_address.text', 'Bernadottelaan 273')
+        ->assertSet('form.contact_name.text', 'Familie Jansen')
+        ->assertSet('form.contact_phone.text', '0612345678')
+        ->assertSet('form.contact_email.text', 'schilder-klant@example.com')
+        ->assertSee('Klopt dit?')
+        ->assertSee('Pas aan wat niet klopt.');
+});
+
+test('H6: vooringevulde contactgegevens worden bij Volgende als antwoord bewaard', function () {
+    $intake = schildersFixIntake();
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'site_postal_code', null)
+        ->call('next')
+        ->assertSet('showMissing', false)
+        ->assertSee('Toestemming');
+
+    $fresh = $intake->fresh();
+    expect($fresh->answers()->where('question_key', 'contact_email')->first()?->value)
+        ->toBe(['text' => 'schilder-klant@example.com'])
+        ->and($fresh->answers()->where('question_key', 'contact_name')->first()?->value)
+        ->toBe(['text' => 'Familie Jansen']);
+});
+
+test('H6: lege verplichte contactvelden tonen topmelding én Vul dit in. per veld', function () {
+    $intake = schildersFixIntake();
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'site_postal_code', null)
+        ->set('form.contact_name.text', '')
+        ->set('form.contact_phone.text', '')
+        ->call('next')
+        ->assertSet('showMissing', true)
+        ->assertSeeHtml('data-testid="step-missing-alert"')
+        ->assertSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertSeeHtml('data-testid="field-error-contact_name"')
+        ->assertSeeHtml('data-testid="field-error-contact_phone"')
+        ->assertDontSeeHtml('data-testid="field-error-contact_email"')
+        ->assertSee('Vul dit in.')
+        // De klant blijft op de stap staan.
+        ->assertSee('Postcode van de woning');
+});
+
+test('H6: ongeldig e-mailadres wordt geweigerd met Vul een geldig e-mailadres in.', function () {
+    $intake = schildersFixIntake();
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'site_postal_code', null)
+        ->set('form.contact_email.text', 'test-geen-email')
+        ->call('next')
+        ->assertSet('showMissing', true)
+        ->assertSee('Vul een geldig e-mailadres in.')
+        ->assertSee('Postcode van de woning');
+
+    foreach (['jan@localhost', 'jan@', '@example.nl', 'jan jansen@example.nl'] as $invalid) {
+        $component->set('form.contact_email.text', $invalid)
+            ->call('next')
+            ->assertSee('Vul een geldig e-mailadres in.');
+    }
+
+    $component->set('form.contact_email.text', 'jan@example.nl')
+        ->call('next')
+        ->assertSet('showMissing', false)
+        ->assertSee('Toestemming');
+});
+
+test('H6: een ongeldig opgeslagen e-mailadres telt niet als compleet (server-side)', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake);
+    schildersFixAnswerConsent($intake);
+    app(SaveIntakeAnswer::class)->handle($intake, 'contact_email', null, ['text' => 'geen-geldig-adres']);
+
+    $version = $intake->templateVersion()->with(['sections.questions.options', 'sections.questions.rules', 'template'])->firstOrFail();
+    $check = app(CompletenessChecker::class)->check($intake->fresh(), $version);
+
+    expect($check['is_complete'])->toBeFalse()
+        ->and(collect($check['missing'])->firstWhere('question_key', 'contact_email')['reason'] ?? null)->toBe('invalid_format');
+
+    expect(fn () => app(CompleteIntake::class)->handle($intake->fresh()))
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
+
+    app(SaveIntakeAnswer::class)->handle($intake, 'contact_email', null, ['text' => 'jan@example.nl']);
+    expect(app(CompletenessChecker::class)->check($intake->fresh(), $version)['is_complete'])->toBeTrue();
+});
+
+test('M1: matig of slecht maakt de close-up verplicht met een specifieke melding en helptekst', function () {
+    foreach (['moderate' => 'matig', 'poor' => 'slecht'] as $condition => $word) {
+        $intake = schildersFixIntake();
+        schildersFixAnswerExteriorFlow($intake, $condition);
+
+        Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+            ->call('goToMissing', 'overview_photos', null)
+            ->assertSee('Nodig omdat je schade ziet.')
+            ->call('next')
+            ->assertSet('showMissing', true)
+            ->assertSee("Je koos ‘{$word}’. Voeg ook een close-up van de schade toe.")
+            ->assertDontSee('Beantwoord eerst deze verplichte vraag.');
+    }
+});
+
+test('M1: bij goede staat is de close-up optioneel en blijft de helptekst weg', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake, 'good');
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'overview_photos', null)
+        ->assertDontSee('Nodig omdat je schade ziet.')
+        ->call('next')
+        ->assertSet('showMissing', false)
+        ->assertDontSee('Voeg ook een close-up van de schade toe.');
+});
+
+test('M1: ontbreekt ook de overzichtsfoto, dan blijft de melding algemeen', function () {
+    $intake = schildersFixIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'poor']);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'overview_photos', null)
+        ->call('next')
+        ->assertSet('showMissing', true)
+        ->assertSee('Beantwoord eerst deze verplichte vraag.')
+        ->assertDontSee('Je koos ‘slecht’');
+});
+
+test('M2: wisselen van type via Vorige bewaart foto’s en rekent de voortgang opnieuw', function () {
+    $intake = schildersFixIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'interior']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['walls']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => '2 kamers']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['ground_floor']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+    $uploadsBefore = $intake->fresh()->uploads()->count();
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'paint_scope', null)
+        ->set('form.paint_scope.value', 'exterior')
+        ->assertSet('progressExtraNote', 'Je wijzigt het type werk. Je eerdere foto’s blijven bewaard.')
+        ->assertSee('Je eerdere foto’s blijven bewaard.');
+
+    // Foto’s zijn niet weg: de fotostap is nog voldaan en toont de bewaarde foto.
+    expect($intake->fresh()->uploads()->count())->toBe($uploadsBefore);
+    $component->call('goToMissing', 'overview_photos', null)
+        ->assertSeeHtml('data-testid="photo-thumb-status"');
+
+    // Nieuwe verplichte buiten-stappen staan open → de balk springt niet naar “bijna klaar”.
+    expect($component->instance()->progressHighWater)->toBeLessThanOrEqual(89);
+});
+
+test('M2: zelfde keuze opnieuw kiezen toont geen foto-melding', function () {
+    $intake = schildersFixIntake();
+    app(SaveIntakeAnswer::class)->handle($intake, 'paint_scope', null, ['value' => 'exterior']);
+    schildersPhoto($intake, 'overview_photos');
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'paint_scope', null)
+        ->set('form.paint_scope.value', 'exterior')
+        ->assertSet('progressExtraNote', '');
+});
+
+test('M3: vóór versturen toont de klant een controle-overzicht met Wijzigen per blok', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake, 'moderate', true);
+    schildersFixAnswerConsent($intake);
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'truth_confirmation', null)
+        ->assertSeeHtml('data-testid="review-answers"')
+        ->assertSee('Klaar om te versturen?')
+        ->assertSee('Kozijnen, Boeidelen / dakgoot')
+        ->assertSee('Tussenwoning')
+        ->assertSee('Jan Jansen')
+        ->assertSee('jan@example.com')
+        ->assertSee('Binnen 1–3 maanden')
+        ->assertSeeHtml('data-testid="review-answer-photos"')
+        ->assertSeeHtml('data-testid="review-edit-work_condition"')
+        ->assertSeeHtml('data-testid="review-edit-site_postal_code"');
+
+    expect(substr_count($component->html(), 'data-testid="review-answer-block"'))->toBeGreaterThanOrEqual(6);
+});
+
+test('M3: Wijzigen brengt je bij de stap en daarna terug op het overzicht zonder te versturen', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake, 'good');
+    schildersFixAnswerConsent($intake);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'truth_confirmation', null)
+        ->call('editFromReview', 'work_condition', null)
+        ->assertSee('Hoe is de staat van het werk?')
+        ->set('form.work_condition.value', 'new_build')
+        ->call('next')
+        ->assertSet('completed', false)
+        ->assertSeeHtml('data-testid="review-answers"')
+        ->assertSee('Nieuwbouw of stucwerk');
+
+    expect($intake->fresh()->status)->not->toBe(IntakeStatus::Completed);
+});
+
+test('M3: de bedankpagina toont alle antwoorden en het foto-overzicht', function () {
+    $intake = schildersFixIntake();
+    $save = app(SaveIntakeAnswer::class);
+    $save->handle($intake, 'paint_scope', null, ['value' => 'both']);
+    $save->handle($intake, 'exterior_surfaces', null, ['values' => ['windows']]);
+    $save->handle($intake, 'dwelling_size', null, ['value' => 'corner']);
+    $save->handle($intake, 'interior_surfaces', null, ['values' => ['stairs']]);
+    $save->handle($intake, 'interior_scale', null, ['text' => 'hal en trap']);
+    $save->handle($intake, 'work_condition', null, ['value' => 'good']);
+    $save->handle($intake, 'access_notes', null, ['values' => ['high_work']]);
+    schildersPhoto($intake, 'overview_photos');
+    $save->handle($intake, 'desired_timing', null, ['value' => 'asap']);
+    $save->handle($intake, 'site_postal_code', null, ['text' => '2037 GR']);
+    $save->handle($intake, 'site_address', null, ['text' => 'Bernadottelaan 273']);
+    $save->handle($intake, 'contact_name', null, ['text' => 'Jan Jansen']);
+    $save->handle($intake, 'contact_phone', null, ['text' => '0612345678']);
+    $save->handle($intake, 'contact_email', null, ['text' => 'jan@example.com']);
+
+    $summary = CustomerCompletionSummary::forIntake($intake->fresh());
+    $labels = collect($summary['answer_groups'])->flatMap(fn (array $group): array => array_column($group['items'], 'label'))->all();
+    expect($labels)->toContain('Omvang binnen (kamers of m²)')
+        ->toContain('Telefoonnummer')
+        ->toContain('E-mailadres')
+        ->toContain('Overzichtsfoto van het werk');
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->set('completed', true)
+        ->assertSeeHtml('data-testid="thank-you-answers"')
+        ->assertSee('Omvang binnen (kamers of m²)')
+        ->assertSee('hal en trap')
+        ->assertSee('Telefoonnummer')
+        ->assertSee('0612345678')
+        ->assertSee('Hoog werk (steiger of hoogwerker nodig?)')
+        ->assertSee('1 foto');
+});
+
+test('M3: airco-bedankpagina houdt zijn eigen samenvatting zonder antwoordblokken', function () {
+    $aircoVersion = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
+    $airco = Intake::factory()->create([
+        'created_by' => User::factory()->create()->id,
+        'intake_template_version_id' => $aircoVersion->id,
+        'status' => IntakeStatus::Sent,
+    ]);
+
+    expect(CustomerCompletionSummary::forIntake($airco->fresh())['answer_groups'])->toBe([]);
+});
+
+test('L4: toestemmingsstap heeft kop Toestemming, eigen ondertitel en de volledige zin bij het vinkje', function () {
+    $intake = schildersFixIntake();
+    schildersFixAnswerExteriorFlow($intake);
+
+    $component = Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->call('goToMissing', 'privacy_consent', null);
+
+    $html = $component->html();
+    $heading = schildersFixHeading($html);
+
+    expect($heading)->toContain('Toestemming')
+        ->and($heading)->not->toContain('verwerking');
+
+    $component
+        ->assertSee('Dan kan Schildersbedrijf De Kwast je aanvraag bekijken en contact opnemen.')
+        ->assertSee('Ik geef toestemming voor verwerking van mijn gegevens en foto’s voor deze opname.')
+        ->assertDontSee('Wanneer wil je het, en hoe kan de schilder je bereiken?');
+});
+
+test('L4: de toestemmingsstap van airco blijft ongewijzigd', function () {
+    $aircoVersion = IntakeTemplate::query()->where('key', 'airco')->firstOrFail()->latestPublishedVersion();
+    $privacy = $aircoVersion->sections->flatMap(fn ($section) => $section->questions)->firstWhere('key', 'privacy_consent');
+
+    expect(\App\Domains\Intake\Support\MustAcceptQuestions::checkboxLabel($privacy))->toBe('Ik geef toestemming');
+});
+
+test('H1/H5: schilders-bedankpagina toont Bekijk dit dossier als schilder en Vraag mijn voorstel aan', function () {
+    $this->blade(
+        '<x-demo-scope-notice variant="complete" :short-customer="true" :installer-return-url="$dossier" :is-schilders="true" :proposal-url="$proposal" />',
+        ['dossier' => 'https://example.test/intakes/12', 'proposal' => 'https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=google#voorstel'],
+    )
+        ->assertSee('Bekijk dit dossier als schilder')
+        ->assertSee('data-testid="demo-view-dossier-as-painter"', false)
+        ->assertSee('href="https://example.test/intakes/12"', false)
+        ->assertSee('Vraag mijn voorstel aan')
+        ->assertSee('href="https://jpwebcreation.nl/schilders/voor-niets-rijden/?utm_source=google#voorstel"', false)
+        ->assertDontSee('Terug naar de opname');
+
+    // Airco-demo: ongewijzigd, geen voorstelknop.
+    $this->blade(
+        '<x-demo-scope-notice variant="complete" :short-customer="true" :installer-return-url="$dossier" />',
+        ['dossier' => 'https://example.test/intakes/12'],
+    )
+        ->assertSee('Terug naar de opname')
+        ->assertDontSee('Bekijk dit dossier als schilder')
+        ->assertDontSee('Vraag mijn voorstel aan');
+});
+
+test('H1: de bedankpagina van een demo-opname toont de dossierknop (zonder sessie geen voorstelknop)', function () {
+    $intake = schildersFixIntake();
+    $intake->forceFill(['is_demo' => true])->save();
+    schildersFixAnswerExteriorFlow($intake);
+
+    Livewire::test(IntakeWizard::class, ['token' => $intake->access_token])
+        ->set('completed', true)
+        ->assertSee('Bekijk dit dossier als schilder')
+        ->assertSeeHtml('data-testid="demo-view-dossier-as-painter"')
+        ->assertSee(route('intakes.show', $intake), false)
+        ->assertDontSee('Terug naar de opname')
+        ->assertDontSeeHtml('data-testid="demo-proposal-cta"');
 });

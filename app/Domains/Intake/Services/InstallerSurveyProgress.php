@@ -22,7 +22,9 @@ final class InstallerSurveyProgress
 
         $updates = [];
 
-        if ($intake->workflow_mode === ContributionMode::Customer) {
+        // Schilders (niet-airco): een bijdrage van de schilder wisselt de werkwijze niet stilletjes
+        // naar “Samen met de klant” — de klant blijft de opname doen (BL-186, L5).
+        if ($intake->workflow_mode === ContributionMode::Customer && $intake->isAircoSurvey()) {
             $updates['workflow_mode'] = ContributionMode::Hybrid;
         }
 

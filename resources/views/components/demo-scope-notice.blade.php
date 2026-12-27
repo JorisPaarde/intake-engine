@@ -2,6 +2,8 @@
     'variant' => 'banner',
     'shortCustomer' => false,
     'installerReturnUrl' => null,
+    'isSchilders' => false,
+    'proposalUrl' => null,
 ])
 
 @if ($variant === 'banner')
@@ -31,11 +33,17 @@
         {{-- Aandachtspunten en AI-debug blijven bij de installateur; niet tonen aan de klant. --}}
 
         {{-- Altijd een zichtbare knop, geen tekstlink midden in een zin (BL-147, UX #16.2). --}}
-        <div class="mt-4">
-            @if ($installerReturnUrl)
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            @if ($installerReturnUrl && $isSchilders)
+                {{-- H1: de demo-klant ziet direct hoe dit dossier er voor de schilder uitziet. --}}
+                <a href="{{ $installerReturnUrl }}" class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-sea px-4 text-sm font-semibold text-white hover:bg-brand-sea/90" data-testid="demo-view-dossier-as-painter">Bekijk dit dossier als schilder</a>
+            @elseif ($installerReturnUrl)
                 <a href="{{ $installerReturnUrl }}" class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-sea px-4 text-sm font-semibold text-white hover:bg-brand-sea/90" data-testid="demo-return-to-workspace">Terug naar de opname</a>
             @else
                 <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-fog bg-white px-4 text-sm font-semibold text-brand-ink hover:bg-brand-mist/40" data-testid="demo-return-home">Naar de homepage</a>
+            @endif
+            @if ($isSchilders && $proposalUrl)
+                <a href="{{ $proposalUrl }}" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-fog bg-white px-4 text-sm font-semibold text-brand-ink hover:bg-brand-mist/40" data-testid="demo-proposal-cta">Vraag mijn voorstel aan</a>
             @endif
         </div>
     </div>

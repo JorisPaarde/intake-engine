@@ -71,10 +71,27 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by((string) $request->ip());
         });
 
+        // Demostart (H2): ruime IP-limiet (CGNAT/kantoor-IP's) + strengere limiet per sessie.
+        // De sessie-sleutel is de eerste sessie-id van deze browser (`demo_start_fingerprint`,
+        // gezet door StartDemoController); die blijft gelijk na `session()->regenerate()`.
         RateLimiter::for('demo-start', function (Request $request) {
-            $perHour = max(1, (int) config('intake.demo.throttle_per_hour', 5));
+            $perHour = max(1, (int) config('intake.demo.throttle_per_hour', 30));
+            $perSession = max(1, (int) config('intake.demo.throttle_per_session_per_hour', 10));
 
-            return Limit::perHour($perHour)->by((string) $request->ip());
+            $limits = [
+                Limit::perHour($perHour)->by('demo-ip:'.$request->ip()),
+            ];
+
+            if ($request->hasSession()) {
+                $fingerprint = $request->session()->get('demo_start_fingerprint');
+                $sessionKey = is_string($fingerprint) && $fingerprint !== ''
+                    ? $fingerprint
+                    : $request->session()->getId();
+
+                $limits[] = Limit::perHour($perSession)->by('demo-session:'.hash('sha256', $sessionKey));
+            }
+
+            return $limits;
         });
 
         RateLimiter::for('product-interest', function (Request $request) {

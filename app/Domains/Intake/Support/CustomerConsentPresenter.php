@@ -74,11 +74,15 @@ final class CustomerConsentPresenter
         }
 
         if (! $this->customerWasAsked($intake, $customerAnswer)) {
+            $notAskedDetail = $intake->isAircoSurvey()
+                ? 'niet gevraagd (installateursopname)'
+                : 'niet gevraagd (opname door de schilder)';
+
             return [
                 'given' => false,
                 'asked' => false,
-                'label' => 'Toestemming klant: niet gevraagd (installateursopname)',
-                'detail' => 'niet gevraagd (installateursopname)',
+                'label' => 'Toestemming klant: '.$notAskedDetail,
+                'detail' => $notAskedDetail,
                 'answered_at' => null,
             ];
         }

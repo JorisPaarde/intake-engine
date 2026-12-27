@@ -103,6 +103,10 @@
         }
         $hasCustomerTaskDraft = $customerTaskDrafts !== [];
         $customerTaskDraftSlotCount = min(5, max(3, count($customerTaskDrafts)));
+        $installerRole = \App\Domains\Intake\Support\SurveyTemplates::installerRoleNoun($intake->templateKey());
+        // Schilders: geen klanttaak zolang de klant de hoofdopname nog doet (de nieuwe link maakt de oude ongeldig).
+        $customerTaskBlockedReason = \App\Domains\Intake\Support\CustomerTaskAvailability::blockedReason($intake);
+        $contributionRoundStatusShown = [];
     @endphp
 
     <div class="py-6 sm:py-8">
@@ -125,7 +129,13 @@
                                         @if (is_string($contribution['response_text'] ?? null) && trim((string) $contribution['response_text']) !== '')
                                             <p class="text-sm font-medium text-gray-950">{{ $contribution['response_text'] }}</p>
                                         @elseif (($contribution['uploads'] ?? []) !== [])
-                                            <p class="text-sm font-medium text-gray-950">Foto-aanvulling ontvangen (ronde {{ $contribution['round_number'] }})</p>
+                                            {{-- Eén statusregel per aanvullingsronde (L5); volgende opdrachten van dezelfde ronde tonen alleen hun opdracht. --}}
+                                            @if (! in_array($contribution['round_number'], $contributionRoundStatusShown, true))
+                                                @php $contributionRoundStatusShown[] = $contribution['round_number']; @endphp
+                                                <p class="text-sm font-medium text-gray-950">Foto-aanvulling ontvangen (ronde {{ $contribution['round_number'] }})</p>
+                                            @else
+                                                <p class="text-sm font-medium text-gray-950">{{ $contribution['prompt'] }}</p>
+                                            @endif
                                         @else
                                             <p class="text-sm font-medium text-gray-950">Aanvulling ontvangen</p>
                                         @endif
@@ -1479,7 +1489,7 @@
                                 Limiet van {{ $maxCustomerRounds }} klantrondes bereikt. Kies nu gericht contact of een locatiebezoek.
                             </p>
                         @endif
-                        @if ($customerTaskFormErrors)
+                        @if ($customerTaskFormErrors && $customerTaskBlockedReason === null)
                             <div class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900" role="alert" data-testid="customer-task-form-errors">
                                 <ul class="list-disc space-y-1 pl-5">
                                     @foreach ($errors->get('contribution_items') as $message)
@@ -1495,6 +1505,11 @@
                                 </ul>
                             </div>
                         @endif
+                        @if ($customerTaskBlockedReason !== null)
+                            <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status" data-testid="customer-task-blocked">
+                                {{ $customerTaskBlockedReason }}
+                            </p>
+                        @else
                         @if ($proposedCustomerTasks->isNotEmpty())
                             <div class="mt-4 space-y-3">
                                 @foreach ($proposedCustomerTasks as $task)
@@ -1563,7 +1578,7 @@
                                                 <option value="{{ $type->value }}" @selected($draftType === $type->value)>{{ $type->label() }}</option>
                                             @endforeach
                                         </select>
-                                        <textarea name="contribution_items[{{ $index }}][prompt]" rows="3" class="mt-2 block w-full rounded-xl border-gray-300 text-sm" placeholder="{{ $index === 0 ? 'Bijv. Maak een leesbare foto van de volledige meterkast.' : 'Nog een concrete opdracht' }}" @if ($draftPrompt !== '') data-testid="customer-task-draft-prompt" @endif>{{ $draftPrompt }}</textarea>
+                                        <textarea name="contribution_items[{{ $index }}][prompt]" rows="3" class="mt-2 block w-full rounded-xl border-gray-300 text-sm" placeholder="{{ $index === 0 ? ($isAircoDossier ? 'Bijv. Maak een leesbare foto van de volledige meterkast.' : 'Bijv. Maak een foto van dichtbij van de beschadigde plek.') : 'Nog een concrete opdracht' }}" @if ($draftPrompt !== '') data-testid="customer-task-draft-prompt" @endif>{{ $draftPrompt }}</textarea>
                                         <select name="contribution_items[{{ $index }}][decision_area_key]" class="mt-2 block min-h-11 w-full rounded-xl border-gray-300 text-sm">
                                             <option value="">Algemene opname</option>
                                             @foreach ($dossier['areas']->where('key', '!=', 'quote') as $area)
@@ -1576,7 +1591,10 @@
                                         @if ($draftSubjectId)
                                             <input type="hidden" name="contribution_items[{{ $index }}][dossier_subject_id]" value="{{ $draftSubjectId }}">
                                         @endif
-                                        @if ($draftType === 'photo')
+                                        @if ($draftType === 'photo' && ! $isAircoDossier)
+                                            {{-- Schilders: geen automatische fotocontrole op airco-onderwerpen (meterkast, stroomroute, gevel/tuin). --}}
+                                            <input type="hidden" name="contribution_items[{{ $index }}][photo_task_subtype]" value="">
+                                        @elseif ($draftType === 'photo')
                                             <label class="mt-2 block text-sm text-gray-700" for="draft-photo-subtype-{{ $index }}">Wat moet de foto laten zien?</label>
                                             <select id="draft-photo-subtype-{{ $index }}" name="contribution_items[{{ $index }}][photo_task_subtype]" class="mt-1 block min-h-11 w-full rounded-xl border-gray-300 text-sm">
                                                 <option value="auto" @selected(! array_key_exists('photo_task_subtype', $slotDraft) || $draftPhotoSubtype === 'auto')>Automatisch (op basis van onderdeel)</option>
@@ -1594,6 +1612,7 @@
                             </form>
                             @endif
                         </details>
+                        @endif
                     </section>
 
                     @if ($isAircoDossier)
@@ -1851,7 +1870,7 @@
                     <section id="workspace-outcome" class="hidden scroll-mt-36 rounded-3xl border border-gray-200 bg-white shadow-sm target:block" data-testid="workspace-outcome">
                         <details @if ($intake->outcome) open @endif>
                             <summary class="cursor-pointer list-none px-5 py-4 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-base font-semibold text-gray-950">Uitkomst na offerte of plaatsing</h3>
+                                <h3 class="text-base font-semibold text-gray-950">{{ $isAircoDossier ? 'Uitkomst na offerte of plaatsing' : 'Uitkomst na offerte of uitvoering' }}</h3>
                                 @if ($intake->outcome)
                                     <p class="mt-1 text-sm text-gray-500" data-testid="outcome-summary-label">
                                         Opgeslagen
@@ -1876,12 +1895,12 @@
                                 <option value="remote_quote" @selected(old('result', $intake->outcome?->result) === 'remote_quote')>Op afstand geoffreerd</option>
                                 <option value="estimate" @selected(old('result', $intake->outcome?->result) === 'estimate')>Prijsindicatie</option>
                                 <option value="site_visit" @selected(old('result', $intake->outcome?->result) === 'site_visit')>Locatiebezoek</option>
-                                <option value="installed" @selected(old('result', $intake->outcome?->result) === 'installed')>Geplaatst</option>
+                                <option value="installed" @selected(old('result', $intake->outcome?->result) === 'installed')>{{ $isAircoDossier ? 'Geplaatst' : 'Uitgevoerd' }}</option>
                                 <option value="rejected" @selected(old('result', $intake->outcome?->result) === 'rejected')>Afgewezen</option>
                             </select>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <x-input-label value="Installateur min." />
+                                    <x-input-label :value="$isAircoDossier ? 'Installateur min.' : 'Schilder min.'" />
                                     <x-text-input name="active_installer_minutes" type="number" min="0" class="mt-1 block w-full" :value="old('active_installer_minutes', $intake->outcome?->active_installer_minutes)" data-testid="outcome-installer-minutes" />
                                 </div>
                                 <div>
@@ -1907,11 +1926,12 @@
                                                 class="mt-0.5 rounded border-gray-300 text-indigo-600"
                                                 @checked(in_array($reason->value, $recordedVisitReasons, true))
                                             >
-                                            <span>{{ $reason->label() }}</span>
+                                            <span>{{ $reason->labelFor($intake->templateKey()) }}</span>
                                         </label>
                                     @endforeach
                                 </div>
                             </fieldset>
+                            @if ($isAircoDossier)
                             <fieldset class="rounded-xl border border-gray-200 p-3">
                                 <label class="flex items-start gap-2 text-xs font-semibold text-gray-700">
                                     <input
@@ -1939,13 +1959,14 @@
                                     @endforeach
                                 </div>
                             </fieldset>
+                            @endif
                             <select name="installation_surprise" class="block min-h-11 w-full rounded-xl border-gray-300">
-                                <option value="">Nog niet geplaatst</option>
+                                <option value="">{{ $isAircoDossier ? 'Nog niet geplaatst' : 'Nog niet uitgevoerd' }}</option>
                                 <option value="none" @selected(old('installation_surprise', $intake->outcome?->installation_surprise) === 'none')>Geen verrassing</option>
                                 <option value="minor" @selected(old('installation_surprise', $intake->outcome?->installation_surprise) === 'minor')>Kleine afwijking / meerwerk</option>
                                 <option value="major" @selected(old('installation_surprise', $intake->outcome?->installation_surprise) === 'major')>Grote afwijking / meerwerk</option>
                             </select>
-                            <textarea name="surprise_notes" rows="3" class="block w-full rounded-xl border-gray-300" placeholder="Wat bleek bij montage anders?">{{ old('surprise_notes', $intake->outcome?->surprise_notes) }}</textarea>
+                            <textarea name="surprise_notes" rows="3" class="block w-full rounded-xl border-gray-300" placeholder="{{ $isAircoDossier ? 'Wat bleek bij montage anders?' : 'Wat bleek bij de uitvoering anders?' }}">{{ old('surprise_notes', $intake->outcome?->surprise_notes) }}</textarea>
                             @if ($selectedOption)
                                 <input type="hidden" name="selected_installation_option_id" value="{{ $selectedOption->id }}">
                             @endif

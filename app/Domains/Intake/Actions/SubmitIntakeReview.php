@@ -103,7 +103,9 @@ final class SubmitIntakeReview
 
             if ($decision === ReviewDecision::NeedMoreInfo) {
                 $intakeUpdates += [
-                    'workflow_mode' => ContributionMode::Hybrid,
+                    'workflow_mode' => (! $intake->isAircoSurvey() && $intake->workflow_mode === ContributionMode::Customer)
+                        ? ContributionMode::Customer
+                        : ContributionMode::Hybrid,
                     'customer_access_enabled' => true,
                     'token_revoked_at' => null,
                     'token_expires_at' => now()->addDays((int) config('intake.token_ttl_days', 60)),

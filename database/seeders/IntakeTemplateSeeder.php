@@ -13,6 +13,15 @@ class IntakeTemplateSeeder extends Seeder
 
     public const SCHILDERS_TEMPLATE_PATH = 'data/templates/schilders/v1.php';
 
+    /**
+     * Alle schilders-versies; de nieuwste gepubliceerde versie wordt voor nieuwe opnames gepind
+     * (gepubliceerde versies zijn immutabel, ADR-0001).
+     */
+    public const ALL_SCHILDERS_TEMPLATE_PATHS = [
+        'data/templates/schilders/v1.php',
+        'data/templates/schilders/v2.php',
+    ];
+
     public const ALL_AIRCO_TEMPLATE_PATHS = [
         'data/templates/airco/v1.php',
         'data/templates/airco/v2.php',
@@ -67,9 +76,11 @@ class IntakeTemplateSeeder extends Seeder
         $profielbeheer = require database_path(self::PROFIELBEHEER_TEMPLATE_PATH);
         $publisher->handle($profielbeheer);
 
-        /** @var array<string, mixed> $schilders */
-        $schilders = require database_path(self::SCHILDERS_TEMPLATE_PATH);
-        $publisher->handle($schilders);
+        foreach (self::ALL_SCHILDERS_TEMPLATE_PATHS as $relativePath) {
+            /** @var array<string, mixed> $schilders */
+            $schilders = require database_path($relativePath);
+            $publisher->handle($schilders);
+        }
     }
 
     /**
