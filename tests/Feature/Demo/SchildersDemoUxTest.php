@@ -33,3 +33,45 @@ it('zet de schildersdemo-ux teksten alleen in de demo', function () {
         ->and($notice)->toContain('text-[#8f3b27]')
         ->and($scroll)->toContain('data-keep-heading-on-error');
 });
+
+it('toont de restpunten alleen in de schildersdemo en laat airco gelijk', function () {
+    $this->get('/demo/start?template=schilders');
+    $user = demoFunnelLatestDemoUser();
+    $intake = demoFunnelFactoryIntake($user, 'schilders');
+    $intake->forceFill(['customer_email' => 'voorbeeld+rest@demo.invalid'])->save();
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
+        ->get(route('intakes.show', $intake))
+        ->assertOk()
+        ->assertSee('Kies hoe je verder wilt')
+        ->assertDontSee('Adresgegevens staan al in de opname')
+        ->assertDontSee('PDF op aanvraag via het formulier hierboven');
+
+    $this->actingAs($user)
+        ->withSession(demoFunnelSession($user, 'schilders', [(int) $intake->id]))
+        ->get(route('intakes.report', $intake))
+        ->assertOk()
+        ->assertSee('familie.jansen@example.com')
+        ->assertDontSee('voorbeeld+rest@demo.invalid');
+
+    expect($intake->fresh()->customer_email)->toBe('voorbeeld+rest@demo.invalid');
+
+    $review = (string) file_get_contents(resource_path('views/livewire/customer/partials/review-answers.blade.php'));
+    expect($review)->toContain('DemoReadableEmail::display');
+
+    $notice = (string) file_get_contents(resource_path('views/components/demo-scope-notice.blade.php'));
+    expect($notice)->toContain('Zo ging het')
+        ->and($notice)->toContain('Dit was een demo. Je hebt afgerond wat je klant na de link invult.');
+
+    $this->get('/demo/start?template=airco');
+    $aircoUser = demoFunnelLatestDemoUser();
+    $airco = demoFunnelFactoryIntake($aircoUser, 'airco');
+
+    $this->actingAs($aircoUser)
+        ->withSession(demoFunnelSession($aircoUser, 'airco', [(int) $airco->id]))
+        ->get(route('intakes.show', $airco))
+        ->assertOk()
+        ->assertSee('Adresgegevens staan al in de opname')
+        ->assertDontSee('Kies hoe je verder wilt');
+});

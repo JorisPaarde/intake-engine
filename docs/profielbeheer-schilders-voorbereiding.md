@@ -23,7 +23,7 @@ Het paginavoorbeeld op jpweb is van marketing/code, niet van deze voorbereiding.
 
 ## PC-12 route van ja naar case
 
-Vastgelegde route, nog niet uitgevoerd:
+Voorgestelde route, nog niet uitgevoerd:
 
 1. Feitenblad uit het profielcheck-dossier: bedrijf, plaats, CID of place_id, telefoon. Dat blad maakt scripts.
 2. Case aanmaken met `entry=brief` en `trial_months=0`.

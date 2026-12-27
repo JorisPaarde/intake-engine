@@ -31,7 +31,7 @@
 
             @if ($intake->is_demo && ! session('public_demo_path_chosen'))
                 <div class="rounded-2xl border border-sky-200 bg-sky-50 px-5 py-4 text-sm text-sky-950" data-demo-anchor="branch-panel">
-                    <p class="font-semibold">Adresgegevens staan al in de opname</p>
+                    <p class="font-semibold">{{ ($intake->is_demo && ! ($isAircoDossier ?? true)) ? 'Kies hoe je verder wilt' : 'Adresgegevens staan al in de opname' }}</p>
                     <p class="mt-1 text-sky-900/80">Doe de opname zelf, of bekijk wat de klant ziet. Er gaat geen e-mail uit in de demo.</p>
                     <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-row-reverse">
                         <form method="POST" action="{{ route('demo.path.choose', $intake) }}" class="flex-1">
@@ -224,7 +224,7 @@
                             @elseif ($coreAwaitingCustomer)
                                 <p class="text-sm text-gray-700" data-testid="core-decision-waiting-note">Je wacht op de aanvulling van de klant. Kies opnieuw zodra die binnen is.</p>
                             @elseif (! $coreReviewable)
-                                <p class="text-sm text-gray-700" data-testid="core-decision-not-ready-note">Offerte voorbereiden en Langsgaan plannen kun je kiezen zodra de opname is verstuurd.</p>
+                                <p class="text-sm text-gray-700" data-testid="core-decision-not-ready-note">{{ ! ($isAircoDossier ?? true) ? 'Offerte voorbereiden, Langsgaan plannen en Aanvraag niet passend kun je kiezen zodra de opname is verstuurd.' : 'Offerte voorbereiden en Langsgaan plannen kun je kiezen zodra de opname is verstuurd.' }}</p>
                             @endif
 
                             <div>
@@ -953,7 +953,7 @@
                                         >
                                             Download PDF
                                         </a>
-                                    @else
+                                    @elseif ($isAircoDossier ?? true)
                                         <span class="inline-flex items-center rounded-md bg-gray-100 px-3 py-2 text-xs font-medium text-gray-600">
                                             PDF op aanvraag via het formulier hierboven
                                         </span>
